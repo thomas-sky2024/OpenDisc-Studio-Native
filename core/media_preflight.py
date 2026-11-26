@@ -88,10 +88,12 @@ def scan_project(project, *, probe_fn: Optional[Callable] = None, progress: Opti
         # Keep existing MVC verifier; ffprobe does not reliably identify dependent views.
         if ref.kind == MEDIA_VIDEO_MVC:
             add('info', 'mvc_skipped'); continue
-        if ref.kind == MEDIA_BG_IMAGE:
+        if ref.kind in (MEDIA_BG_IMAGE, 'script_state', 'script_popup'):
             try:
                 from PIL import Image
                 with Image.open(path) as im:
+                    if ref.kind != MEDIA_BG_IMAGE and (im.format != 'PNG' or not 0 < im.width <= 1920 or not 0 < im.height <= 1080):
+                        raise ValueError('Script button states require PNG artwork within the 1920x1080 canvas')
                     im.verify()
             except Exception as exc:
                 add('error', 'probe_failed', str(exc)[:500])
