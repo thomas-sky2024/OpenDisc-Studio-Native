@@ -10,8 +10,8 @@ from modules.sim_disc import build_simulation_disc
 from modules.bdsim.disc import load_disc
 from modules.bdsim.explore import explore,format_report
 
-def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('project');parser.add_argument('--json',help='write neutral menu JSON to this path');parser.add_argument('--simulate',action='store_true');args=parser.parse_args()
+def main(argv=None):
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('project');parser.add_argument('--json',help='write neutral menu JSON to this path');parser.add_argument('--simulate',action='store_true');args=parser.parse_args(argv)
     try:
         p=load_disc_project(args.project); print(engine_report(p));plan=build_export_plan(p)
         if args.json:

@@ -46,15 +46,20 @@ public struct EngineResult: Sendable { public let output: String; public let sta
 public struct Engine: Sendable {
     public let config: EngineConfiguration
     public init(_ config: EngineConfiguration) { self.config = config }
-    public func run(_ command: EngineCommand) async throws -> EngineResult {
-        try await withCheckedThrowingContinuation { continuation in
+    public func run(_ command: EngineCommand, onOutput: @escaping @Sendable (String) -> Void = { _ in }) async throws -> EngineResult {
+        let cancellation = ProcessCancellation()
+        return try await withTaskCancellationHandler(operation: {
+        try Task.checkCancellation()
+        return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
-                do { continuation.resume(returning: try execute(command)) }
+                do { continuation.resume(returning: try execute(command, cancellation: cancellation, onOutput: onOutput)) }
                 catch { continuation.resume(throwing: error) }
             }
         }
+        }, onCancel: { cancellation.cancel() })
     }
-    private func execute(_ command: EngineCommand) throws -> EngineResult {
+    private func execute(_ command: EngineCommand, cancellation: ProcessCancellation, onOutput: @Sendable (String) -> Void) throws -> EngineResult {
+        try cancellation.check()
         let fm = FileManager.default
         guard fm.isExecutableFile(atPath: config.python.path) else { throw EngineError.invalid("Select an executable Python from the existing S environment in Settings.") }
         let args = command.arguments
@@ -65,12 +70,28 @@ public struct Engine: Sendable {
         guard fm.createFile(atPath: log.path, contents: nil) else { throw EngineError.invalid("Cannot create job log") }
         let handle = try FileHandle(forWritingTo: log); defer { try? handle.close() }
         let process = Process(); process.executableURL = config.python
-        process.arguments = [config.root.appendingPathComponent(args[0]).path] + Array(args.dropFirst())
+        let wrapper = config.root.appendingPathComponent("tools/native_job.py")
+        let readiness = dir.appendingPathComponent("group-ready")
+        let isolated = fm.fileExists(atPath: wrapper.path)
+        process.arguments = (isolated ? [wrapper.path, readiness.path] : []) + [config.root.appendingPathComponent(args[0]).path] + Array(args.dropFirst())
         process.currentDirectoryURL = config.root
         var env = ProcessInfo.processInfo.environment; env["PYTHONPATH"] = config.root.path; env["PYTHONUNBUFFERED"] = "1"; env["OPENBDAUTH_FAKE_BURNER"] = "1"
         env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:" + (env["PATH"] ?? "")
         process.environment = env; process.standardOutput = handle; process.standardError = handle; process.standardInput = FileHandle.nullDevice
-        try process.run(); process.waitUntilExit(); try handle.synchronize()
+        cancellation.install(process, readiness: isolated ? readiness : nil)
+        try cancellation.check(); try process.run(); cancellation.started()
+        let stream = try FileHandle(forReadingFrom: log); defer { try? stream.close() }
+        var pending = Data()
+        repeat {
+            pending.append(try stream.read(upToCount: 65536) ?? Data())
+            if !pending.isEmpty, let text = String(data: pending, encoding: .utf8) { onOutput(text); pending.removeAll(keepingCapacity: true) }
+            if pending.count > 65536 { onOutput(String(decoding: pending, as: UTF8.self)); pending.removeAll(keepingCapacity: true) }
+            if process.isRunning { Thread.sleep(forTimeInterval: 0.05) }
+        } while process.isRunning
+        process.waitUntilExit(); try handle.synchronize()
+        pending.append(try stream.readToEnd() ?? Data())
+        if !pending.isEmpty { onOutput(String(decoding: pending, as: UTF8.self)) }
+        try cancellation.check()
         let reader = try FileHandle(forReadingFrom: log); defer { try? reader.close() }
         let length = try reader.seekToEnd(); if length > 2_000_000 { try reader.seek(toOffset: length - 2_000_000) } else { try reader.seek(toOffset: 0) }
         let output = (length > 2_000_000 ? "[Earlier log omitted]\n" : "") + String(decoding: try reader.readToEnd() ?? Data(), as: UTF8.self)

@@ -7,4 +7,5 @@ let package = Package(
     targets: [.target(name: "StudioCore"),
               .executableTarget(name: "OpenDiscNative", dependencies: ["StudioCore"]),
               .executableTarget(name: "StudioNativeCLI", dependencies: ["StudioCore"]),
-              .testTarget(name: "StudioCoreTests", dependencies: ["StudioCore"])])
+              .testTarget(name: "StudioCoreTests", dependencies: ["StudioCore"]),
+              .testTarget(name: "StudioAppTests", dependencies: ["OpenDiscNative"])])

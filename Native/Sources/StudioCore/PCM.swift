@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-public struct PCMOverview: Sendable {
+public struct PCMOverview: Sendable, Codable {
     public let frames: Int
     public let left: [Double]
     public let right: [Double]
@@ -68,6 +68,7 @@ public enum NativePCM {
         var l=Array(repeating:0.0,count:count),r=l; var done=0
         try h.seek(toOffset:info.offset)
         while done<frames {
+            try Task.checkCancellation()
             let n=min(16384,frames-done); let data=try read(n*4)
             data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
                 for i in 0..<n {

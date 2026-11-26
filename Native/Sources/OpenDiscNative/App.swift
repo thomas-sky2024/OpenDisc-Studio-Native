@@ -28,6 +28,10 @@ enum Workspace: String, CaseIterable, Identifiable {
     @Published var cdSelection: Int?
     @Published var cdDirty = false
     @Published var cdOverview = ""
+    @Published var jobs: [StudioJob] = []
+    @Published var pendingJobs: [PendingStudioJob] = []
+    var jobTask: Task<Void, Never>?
+    var activeJob: UUID?
     init() {
         let env = ProcessInfo.processInfo.environment, defaults = UserDefaults.standard
         let config = RuntimeDiscovery.configuration(environment: env,
@@ -38,10 +42,53 @@ enum Workspace: String, CaseIterable, Identifiable {
     }
     func saveSettings() { UserDefaults.standard.set(root, forKey: "native.n2.root"); UserDefaults.standard.set(python, forKey: "native.python") }
     func run(_ cmd: EngineCommand, name: String, onSuccess: @escaping (String)->Void = {_ in}) {
-        guard !busy else { return }; busy = true; status = name; log = "Running \(name)…\nThe interface remains available; wait for this job before starting another."
+        let id = UUID()
         let engine = Engine(.init(root: URL(fileURLWithPath: root), python: URL(fileURLWithPath: python)))
-        Task { do { let result = try await engine.run(cmd); log = result.output; status = "Completed: \(name)"; busy = false; onSuccess(result.output) } catch { log = error.localizedDescription; status = "Failed: \(name)"; showLog = true; busy = false } }
+        enqueue(id: id, name: name, operation: { [weak self] in
+            let output = try await engine.run(cmd) { chunk in
+                Task { @MainActor [weak self] in
+                    guard let self, self.activeJob == id else { return }; self.log += chunk
+                    if self.log.utf8.count > 2_000_000 { self.log = String(self.log.suffix(500_000)) }
+                }
+            }
+            return output.output
+        }, onSuccess: onSuccess)
     }
+    func runNative(name: String, operation: @escaping @Sendable () throws -> String, onSuccess: @escaping (String) -> Void = { _ in }) {
+        enqueue(name: name, operation: {
+            let worker = Task.detached(priority: .userInitiated) { try operation() }
+            return try await withTaskCancellationHandler(operation: { try await worker.value }, onCancel: { worker.cancel() })
+        }, onSuccess: onSuccess)
+    }
+    private func enqueue(id: UUID = UUID(), name: String, operation: @escaping @Sendable () async throws -> String, onSuccess: @escaping (String) -> Void) {
+        if jobs.count > 100 { jobs.removeAll { ["Completed", "Failed", "Cancelled", "Removed"].contains($0.state) } }
+        jobs.append(StudioJob(id: id, name: name, state: "Queued"))
+        pendingJobs.append(PendingStudioJob(id: id, name: name, operation: operation, success: onSuccess))
+        startNextJob()
+    }
+    private func startNextJob() {
+        guard !busy, !pendingJobs.isEmpty else { return }
+        let job = pendingJobs.removeFirst()
+        busy = true; activeJob = job.id; status = job.name; log = "Running \(job.name)…\n"
+        setJob(job.id, "Running")
+        jobTask = Task {
+            do {
+                let output = try await job.operation(); try Task.checkCancellation()
+                log = output; status = "Completed: \(job.name)"; setJob(job.id, "Completed")
+                busy = false; activeJob = nil; jobTask = nil; job.success(output)
+            } catch is CancellationError {
+                status = "Cancelled: \(job.name)"; setJob(job.id, "Cancelled"); busy = false; activeJob = nil; jobTask = nil
+                log += "\nJob cancelled. Published outputs and source media are retained."
+            } catch {
+                log = error.localizedDescription; status = "Failed: \(job.name)"; setJob(job.id, "Failed"); showLog = true
+                busy = false; activeJob = nil; jobTask = nil
+            }
+            startNextJob()
+        }
+    }
+    private func setJob(_ id: UUID, _ state: String) { if let i = jobs.firstIndex(where: { $0.id == id }) { jobs[i].state = state } }
+    func cancelCurrentJob() { jobTask?.cancel(); status = "Cancelling…" }
+    func removeQueued(_ id: UUID) { pendingJobs.removeAll { $0.id == id }; setJob(id, "Removed") }
     func openProject(_ url: URL, revision: Bool = false, loaded: @escaping () -> Void = {}) {
         if !revision && !confirmDiscardProject() { return }
         run(.inspectProject(url), name: "Open project") { text in
@@ -231,6 +278,7 @@ struct StudioView: View {
             VStack(spacing: 0) {
                 Group { switch studio.workspace ?? .project { case .project: ProjectView(s: studio); case .menu: MenuView(s: studio); case .master: MasterView(s: studio); case .audio: AudioView(s: studio); case .settings: SettingsView(studio: studio).padding(24) } }.frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
                 Divider(); HStack { if studio.busy { ProgressView().controlSize(.small) }; Text(studio.status).font(.caption.weight(.medium)); Spacer(); Text("S authoring engine · native workspace").font(.caption).foregroundStyle(.secondary) }.padding(10)
+                JobsView(studio: studio)
                 DisclosureGroup("Engine log", isExpanded: $studio.showLog) { ScrollView { Text(studio.log).font(.system(.caption,design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity,alignment: .leading).padding(8) }.frame(height: 110) }.padding(.horizontal,12).padding(.bottom,8)
             }
         }.toolbar { ToolbarItem(placement: .primaryAction) { Button { if let u = studio.choose(ext: "bdproj").first { studio.openProject(u); studio.workspace = .project } } label: { Label("Open Project",systemImage: "folder") }.disabled(studio.busy) } }
@@ -251,7 +299,7 @@ struct MasterView: View {
     @ObservedObject var s:Studio; @State private var label="DISC"; @State private var format="iso"; @State private var capacity="BD-50"; @State private var data:URL?; @State private var isData=false
     var body: some View { VStack(alignment:.leading,spacing:18) { Heading(title:"Mastering",subtitle:"Create a standard image for Open Burning Suite — no physical drive access.")
         Form { Toggle("Data disc instead of Blu-ray project",isOn:$isData); if isData { HStack { Text(data?.path ?? "No folder selected"); Button("Choose…") { data=s.choose(directory:true).first } } } else { LabeledContent("Project",value:s.project?.lastPathComponent ?? "No project") }; TextField("Volume label",text:$label); Picker("Format",selection:$format) { ForEach(["iso","folder","package"],id:\.self) {Text($0).tag($0)} }; Picker("Capacity",selection:$capacity) { ForEach(["BD-25","BD-50","BDXL-100","BDXL-128","DVD-5","DVD-9","CD-700"],id:\.self) {Text($0).tag($0)} } }.formStyle(.grouped).disabled(s.busy)
-        HStack { Button("Export Master…") { if let out=s.choose(directory:true).first,let input=(isData ? data : s.project) { s.run(isData ? .dataMaster(input,out,label,format,capacity) : .master(input,out,label,format,capacity),name:"Master export") { text in s.captureOutput(text,fallback:out) } } }.buttonStyle(.borderedProminent).disabled(s.busy || (isData ? data == nil : s.project == nil) || (!isData && !capacity.hasPrefix("BD"))); Button("Verify Package…") { if let u=s.choose(directory:true).first {s.run(.verifyMaster(u),name:"Verify master")} }.disabled(s.busy); Button("Reveal Output") {s.reveal(s.output)}.disabled(s.output == nil); Button("Copy Path") {s.copy(s.output)}.disabled(s.output == nil); Button("SHA-256 File…") { if let u=s.choose().first { s.busy=true;s.status="Hashing file";Task{ do {s.log=try await Task.detached{try nativeSHA256(u)}.value;s.status="SHA-256 complete"} catch{s.log=error.localizedDescription;s.status="Hash failed"};s.busy=false} } }.disabled(s.busy) }; Spacer(); Text("Existing S mastering engine; warnings block export by default. No automatic media transcoding.").font(.caption).foregroundStyle(.secondary)
+        HStack { Button(s.busy ? "Queue Master…" : "Export Master…") { if let out=s.choose(directory:true).first,let input=(isData ? data : s.project) { s.run(isData ? .dataMaster(input,out,label,format,capacity) : .master(input,out,label,format,capacity),name:"Master export") { text in s.captureOutput(text,fallback:out) } } }.buttonStyle(.borderedProminent).disabled((isData ? data == nil : s.project == nil) || (!isData && !capacity.hasPrefix("BD"))); Button("Verify Package…") { if let u=s.choose(directory:true).first {s.run(.verifyMaster(u),name:"Verify master")} }.disabled(s.busy); Button("Reveal Output") {s.reveal(s.output)}.disabled(s.output == nil); Button("Copy Path") {s.copy(s.output)}.disabled(s.output == nil); Button("SHA-256 File…") { if let u=s.choose().first { s.runNative(name:"SHA-256 file",operation:{try nativeSHA256(u)}) } }.disabled(s.busy) }; Spacer(); Text("Existing S mastering engine; warnings block export by default. No automatic media transcoding.").font(.caption).foregroundStyle(.secondary)
     }.padding(24) }
 }
 struct SettingsView: View {

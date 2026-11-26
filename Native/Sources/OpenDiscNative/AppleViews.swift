@@ -39,7 +39,7 @@ struct NativeWaveform: View {
 /// Hash an arbitrary file without loading it entirely into memory.
 func nativeSHA256(_ file: URL) throws -> String {
     let handle=try FileHandle(forReadingFrom:file);defer{try? handle.close()};var hash=SHA256()
-    while let chunk=try handle.read(upToCount:1024*1024), !chunk.isEmpty {hash.update(data:chunk)}
+    while let chunk=try handle.read(upToCount:1024*1024), !chunk.isEmpty {try Task.checkCancellation();hash.update(data:chunk)}
     return hash.finalize().map{String(format:"%02x",$0)}.joined()
 }
 #endif

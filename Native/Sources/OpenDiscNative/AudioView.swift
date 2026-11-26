@@ -78,14 +78,12 @@ struct AudioView: View {
                     Button("Validate Layout") { validate(p) }.disabled(s.busy)
                     Button("Export with Swift…") {
                         guard let parent = s.choose(directory: true).first else { return }
-                        s.busy = true; s.status = "Native CD mastering"
                         let mode = format
-                        Task {
-                            do {
-                                let url = try await Task.detached(priority: .userInitiated) { try NativeAudioCD.export(p, parent: parent, mode: mode) }.value
-                                s.output = url; s.status = "CD master exported"; s.log = url.path
-                            } catch { s.log = error.localizedDescription; s.status = "CD export failed"; s.showLog = true }
-                            s.busy = false
+                        s.runNative(name: "Swift CD mastering", operation: {
+                            try NativeAudioCD.export(p, parent: parent, mode: mode).path
+                        }) { text in
+                            let url = URL(fileURLWithPath: text); s.output = url
+                            s.run(.verifyCD(url), name: "Independent S CD readback")
                         }
                     }.buttonStyle(.borderedProminent).disabled(s.busy)
                     Button("Verify with S…") { if let u = s.choose(directory: true).first { s.run(.verifyCD(u), name: "Independent CD readback") } }.disabled(s.busy)
@@ -113,12 +111,16 @@ struct AudioView: View {
     }
     private func move(_ delta: Int) { guard let selected, let p = project, p.tracks.indices.contains(selected+delta) else { return }; project?.tracks.swapAt(selected, selected+delta); self.selected = selected+delta; dirty = true }
     private func validate(_ project: AudioCDProject) {
-        s.busy = true
-        Task { do { let layout = try await Task.detached { try NativeAudioCD.plan(project) }.value; overview = "\(layout.rows.count) tracks · \(layout.sectors) sectors · \(NativeAudioCD.time(layout.sectors))\n" + layout.warnings.joined(separator: "\n") } catch { overview = error.localizedDescription }; s.busy = false }
+        s.runNative(name: "Validate CD layout", operation: {
+            let layout = try NativeAudioCD.plan(project)
+            return "\(layout.rows.count) tracks · \(layout.sectors) sectors · \(NativeAudioCD.time(layout.sectors))\n" + layout.warnings.joined(separator: "\n")
+        }) { overview = $0 }
     }
     private func waveform(_ source: String) {
-        s.busy = true; waveform = nil
-        Task { do { waveform = try await Task.detached { try NativePCM.analyze(URL(fileURLWithPath: source)) }.value } catch { overview = error.localizedDescription }; s.busy = false }
+        waveform = nil
+        s.runNative(name: "Analyze PCM waveform", operation: {
+            String(decoding: try JSONEncoder().encode(NativePCM.analyze(URL(fileURLWithPath: source))), as: UTF8.self)
+        }) { text in waveform = try? JSONDecoder().decode(PCMOverview.self, from: Data(text.utf8)) }
     }
 }
 #endif

@@ -27,8 +27,8 @@ def main():
                 if sha256(local(root,name).read_bytes()).hexdigest()!=digest:raise ValueError('Changed build asset '+name)
             print(f'PASS: {len(sums)} assets')
         elif args.cmd=='test':
-            import subprocess
-            return subprocess.call([sys.executable,str(ROOT/'tools/visual_menu_check.py'),args.project,'--simulate'])
+            from tools.visual_menu_check import main as check
+            return check([args.project,'--simulate'])
         else:print(json.dumps(build(args.directory,load_disc_project(args.project),args.output,args.simulate),ensure_ascii=False,indent=2))
         return 0
     except Exception as e:print(str(e),file=sys.stderr);return 1
