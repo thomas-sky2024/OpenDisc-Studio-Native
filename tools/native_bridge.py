@@ -7,7 +7,13 @@ from core.disc_model import DiscProject, FilmNode, Chapter, Track as DiscTrack, 
 from modules.audio_cd import CDProject, Track, inspect_wav, save_project
 
 def summary(p):
-    return dict(name=p.settings.project_name,profile=p.authoring_profile,films=[dict(id=f.id,name=f.name,video=f.video_base,audio=len(f.audio_tracks),subtitles=len(f.subtitle_tracks),chapters=len(f.chapters)) for f in p.films],menus=[dict(id=m.id,name=m.name,buttons=len(m.buttons)) for m in p.menus])
+    from dataclasses import asdict
+    return dict(name=p.settings.project_name,profile=p.authoring_profile,start=p.start_target,
+                films=[dict(id=f.id,name=f.name,video=f.video_base,end=f.end_target,
+                            audio=len(f.audio_tracks),subtitles=len(f.subtitle_tracks),chapters=len(f.chapters),
+                            audioItems=[asdict(t) for t in f.audio_tracks],subtitleItems=[asdict(t) for t in f.subtitle_tracks],
+                            chapterItems=[asdict(c) for c in f.chapters]) for f in p.films],
+                menus=[dict(id=m.id,name=m.name,buttons=len(m.buttons)) for m in p.menus])
 
 def save_new(p,dest):
     with dest.open('x'): pass
@@ -42,31 +48,11 @@ def new_project(kind,path,name,files,copy_containers=False):
     return str(dest)
 
 def edit_project(src,dest,operation,film_id,value,lang='und'):
-    from core.native_import import checked
+    from core.native_edit import apply_operation
     p=load_disc_project(src); d=Path(dest).absolute()
     if d.suffix!='.bdproj': raise ValueError('Expected .bdproj')
     if d.exists() or d.is_symlink(): raise ValueError('Choose a new project file')
-    if operation=='add-title':
-        from core.native_import import make_film
-        f=make_film(Path(value).resolve(strict=True),d.parent,copy_containers=False)
-        if not p.films: f.is_main=True;p.start_target=f.id
-        p.films.append(f)
-    else:
-        f=p.film(film_id)
-        if not f: raise ValueError('Select a valid title')
-        if operation=='rename':
-            if not value.strip(): raise ValueError('Title cannot be empty')
-            f.name=value.strip()
-        elif operation in ('audio','subtitle'):
-            path=Path(value).resolve(strict=True);checked(path,operation)
-            if any(t.path==str(path) for t in (f.audio_tracks if operation=='audio' else f.subtitle_tracks)): raise ValueError('Track already attached')
-            if not re.fullmatch('[a-z]{3}',lang): raise ValueError('Use a three-letter ISO language code')
-            (f.audio_tracks if operation=='audio' else f.subtitle_tracks).append(DiscTrack(new_id('track'),str(path),lang))
-        elif operation=='chapter':
-            if not re.fullmatch(r'\d{2}:[0-5]\d:[0-5]\d\.\d{3}',value): raise ValueError('Chapter time must be HH:MM:SS.mmm')
-            if any(c.time==value for c in f.chapters): raise ValueError('Duplicate chapter time')
-            f.chapters.append(Chapter(new_id('chapter'),value));f.chapters.sort(key=lambda c:c.time)
-        else: raise ValueError('Unknown edit operation')
+    apply_operation(p,operation,film_id,value,lang)
     save_new(p,d);return str(d)
 
 def main():

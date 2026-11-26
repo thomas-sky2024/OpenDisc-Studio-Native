@@ -21,6 +21,8 @@ enum Workspace: String, CaseIterable, Identifiable {
     @Published var files: [URL] = []; @Published var selectedFile: URL?; @Published var code = ""; @Published var dirty = false
     @Published var previews: [URL] = []; @Published var preview: URL?; @Published var compiledModel: CompiledMenuModel?
     @Published var cd: URL?; @Published var output: URL?
+    @Published var history = ProjectHistory()
+    @Published var workspace: Workspace? = .project
     init() {
         let env = ProcessInfo.processInfo.environment, defaults = UserDefaults.standard
         let config = RuntimeDiscovery.configuration(environment: env,
@@ -35,10 +37,22 @@ enum Workspace: String, CaseIterable, Identifiable {
         let engine = Engine(.init(root: URL(fileURLWithPath: root), python: URL(fileURLWithPath: python)))
         Task { do { let result = try await engine.run(cmd); log = result.output; status = "Completed: \(name)"; busy = false; onSuccess(result.output) } catch { log = error.localizedDescription; status = "Failed: \(name)"; busy = false } }
     }
-    func openProject(_ url: URL) { run(.inspectProject(url), name: "Open project") { text in
-        do { let s = try JSONDecoder().decode(DiscSummary.self, from: Data(text.utf8)); self.project = url; self.summary = s }
+    func openProject(_ url: URL, revision: Bool = false, loaded: @escaping () -> Void = {}) {
+        if !revision && !confirmDiscardProject() { return }
+        run(.inspectProject(url), name: "Open project") { text in
+        do {
+            let s = try JSONDecoder().decode(DiscSummary.self, from: Data(text.utf8)); self.project = url; self.summary = s
+            if !revision { self.history.reset(url) }; loaded()
+        }
         catch { self.log = "Cannot decode project: \(error)"; self.status = "Project not opened" }
     } }
+    func confirmDiscardProject() -> Bool {
+        guard history.isDirty else { return true }
+        let alert = NSAlert(); alert.messageText = "Save your project changes?"
+        alert.informativeText = "Save a project copy before opening another project."
+        alert.addButton(withTitle: "Keep Editing"); alert.addButton(withTitle: "Discard Changes")
+        return alert.runModal() == .alertSecondButtonReturn
+    }
     func choose(directory: Bool = false, multiple: Bool = false, ext: String? = nil, extensions: [String] = [], message: String? = nil) -> [URL] {
         let p = NSOpenPanel(); p.canChooseDirectories = directory; p.canChooseFiles = !directory; p.allowsMultipleSelection = multiple
         let types = (ext.map { [$0] } ?? extensions).compactMap { UTType(filenameExtension: $0) }
@@ -53,18 +67,64 @@ enum Workspace: String, CaseIterable, Identifiable {
         return p.runModal() == .OK ? p.url : nil
     }
     func newProject(cd isCD: Bool, blank: Bool = false, containers: Bool = false) {
+        if !isCD && !confirmDiscardProject() { return }
         let paths = blank ? [] : choose(multiple: true,
             extensions: isCD ? ["wav"] : containers ? ["mp4", "mov", "mkv", "m2ts", "ts", "m4v"] : ["264", "h264", "avc"],
             message: isCD ? "Select stereo 16-bit / 44.1 kHz PCM WAV tracks" : containers ? "Copy compatible AVC and audio/subtitle streams. AAC and HEVC require externally prepared masters." : "Select AVC elementary streams. For MP4, MOV or MKV use Import Containers.")
         guard (blank || !paths.isEmpty), let dest = saveURL(isCD ? "Album.cdproj" : "Concert.bdproj") else { return }
         let title = dest.deletingPathExtension().lastPathComponent
         run(isCD ? .createCD(dest, paths, title) : containers ? .importDisc(dest, paths, title) : .createDisc(dest, paths, title), name: "Create project") { _ in
-            if isCD { self.cd = dest } else { self.openProject(dest) }
+            if isCD { self.cd = dest } else { self.openProject(dest, revision: true) { self.history.reset(dest) } }
         }
     }
     func editCopy(_ operation: String, film: String, value: String, lang: String = "und") {
-        guard let project, let dest = saveURL(project.deletingPathExtension().lastPathComponent + "-edit.bdproj") else { return }
-        run(.editDisc(project, dest, operation, film, value, lang), name: "Save edited project copy") { _ in self.openProject(dest) }
+        guard !busy, let project else { return }
+        do {
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("OpenDisc-Revisions", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+            let dest = folder.appendingPathComponent(UUID().uuidString + ".bdproj")
+            run(.editDisc(project, dest, operation, film, value, lang), name: "Edit project") { _ in
+                self.openProject(dest, revision: true) { self.history.append(dest) }
+            }
+        } catch { log = error.localizedDescription; status = "Edit failed" }
+    }
+    func saveProjectCopy() {
+        guard let project, let dest = saveURL((summary?.name ?? "Disc") + "-edit.bdproj") else { return }
+        run(.editDisc(project, dest, "copy", "", "", "und"), name: "Save project copy") { _ in
+            self.project = dest; self.history.markSaved(dest)
+        }
+    }
+    func undoProject(_ redo: Bool = false) {
+        guard let url = redo ? history.redoURL : history.undoURL else { return }
+        openProject(url, revision: true) { if redo { self.history.redo() } else { self.history.undo() } }
+    }
+    func undoFocused(_ redo: Bool = false) {
+        if let text = NSApp.keyWindow?.firstResponder as? NSTextView, let manager = text.undoManager {
+            if redo { manager.redo() } else { manager.undo() }
+        } else { undoProject(redo) }
+    }
+    func canClose() -> Bool {
+        if busy { status = "Wait for the current job before closing."; return false }
+        if dirty {
+            let a = NSAlert(); a.messageText = "Save menu source changes?"
+            a.addButton(withTitle: "Save"); a.addButton(withTitle: "Discard"); a.addButton(withTitle: "Cancel")
+            switch a.runModal() {
+            case .alertFirstButtonReturn: saveCode(); if dirty { return false }
+            case .alertSecondButtonReturn: break
+            default: return false
+            }
+        }
+        if history.isDirty {
+            let a = NSAlert(); a.messageText = "Save a copy of your disc project?"
+            a.informativeText = "Your original project has not been overwritten."
+            a.addButton(withTitle: "Save Copy…"); a.addButton(withTitle: "Discard"); a.addButton(withTitle: "Cancel")
+            switch a.runModal() {
+            case .alertFirstButtonReturn: saveProjectCopy(); return false
+            case .alertSecondButtonReturn: return true
+            default: return false
+            }
+        }
+        return true
     }
     func captureOutput(_ text: String, fallback: URL) {
         let last = text.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
@@ -106,77 +166,48 @@ enum Workspace: String, CaseIterable, Identifiable {
 
 @main struct NativeApp: App {
     @StateObject private var studio = Studio()
+    @NSApplicationDelegateAdaptor(StudioAppDelegate.self) private var delegate
     var body: some Scene {
-        WindowGroup("OpenDisc Studio Native") { StudioView(studio: studio).frame(minWidth: 950, minHeight: 660) }
+        Window("OpenDisc Studio Native", id: "studio") {
+            StudioView(studio: studio).frame(minWidth: 950, minHeight: 660)
+                .background(WindowPolicy(studio: studio))
+                .onAppear { delegate.studio = studio }
+        }
         .defaultSize(width: 1280, height: 820)
-        .commands { CommandGroup(replacing: .newItem) { Button("Open Blu-ray Project…") { if let u = studio.choose(ext: "bdproj").first { studio.openProject(u) } }.keyboardShortcut("o").disabled(studio.busy) } }
+        .commands {
+            CommandGroup(replacing: .newItem) {
+                Button("New Empty Project…") { studio.newProject(cd: false, blank: true) }.keyboardShortcut("n").disabled(studio.busy)
+                Button("Open Blu-ray Project…") { if let u = studio.choose(ext: "bdproj").first { studio.openProject(u) } }.keyboardShortcut("o").disabled(studio.busy)
+                Button("Save Project Copy…") { studio.saveProjectCopy() }.keyboardShortcut("s", modifiers: [.command, .shift]).disabled(studio.project == nil || studio.busy)
+                Button("Save Menu Source") { studio.saveCode() }.keyboardShortcut("s").disabled(!studio.dirty || studio.busy)
+            }
+            CommandGroup(replacing: .undoRedo) {
+                Button("Undo") { studio.undoFocused() }.keyboardShortcut("z").disabled(studio.busy)
+                Button("Redo") { studio.undoFocused(true) }.keyboardShortcut("z", modifiers: [.command, .shift]).disabled(studio.busy)
+            }
+        }
         Settings { SettingsView(studio: studio).padding(24).frame(width: 650) }
     }
 }
 struct StudioView: View {
-    @ObservedObject var studio: Studio; @State private var workspace: Workspace? = .project
+    @ObservedObject var studio: Studio
     var body: some View {
         NavigationSplitView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) { Text("OPENDISC").font(.caption.weight(.semibold)).tracking(2); Text("Studio Native").font(.title2.weight(.semibold)); Text("N2 · Hybrid engine").font(.caption).foregroundStyle(.secondary) }.padding(.horizontal, 14).padding(.top, 15)
-                List(Workspace.allCases, selection: $workspace) { w in Label(w.rawValue, systemImage: w.icon).tag(w) }.listStyle(.sidebar)
+                List(Workspace.allCases, selection: $studio.workspace) { w in Label(w.rawValue, systemImage: w.icon).tag(w) }.listStyle(.sidebar)
                 Divider(); Label("Master only · no burning", systemImage: "lock.shield").font(.caption).foregroundStyle(.secondary).padding(12)
             }.navigationSplitViewColumnWidth(min: 190, ideal: 220)
         } detail: {
             VStack(spacing: 0) {
-                Group { switch workspace ?? .project { case .project: ProjectView(s: studio); case .menu: MenuView(s: studio); case .master: MasterView(s: studio); case .audio: AudioView(s: studio); case .settings: SettingsView(studio: studio).padding(24) } }.frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
+                Group { switch studio.workspace ?? .project { case .project: ProjectView(s: studio); case .menu: MenuView(s: studio); case .master: MasterView(s: studio); case .audio: AudioView(s: studio); case .settings: SettingsView(studio: studio).padding(24) } }.frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
                 Divider(); HStack { if studio.busy { ProgressView().controlSize(.small) }; Text(studio.status).font(.caption.weight(.medium)); Spacer(); Text("S authoring engine · native workspace").font(.caption).foregroundStyle(.secondary) }.padding(10)
                 DisclosureGroup("Engine log") { ScrollView { Text(studio.log).font(.system(.caption,design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity,alignment: .leading).padding(8) }.frame(height: 110) }.padding(.horizontal,12).padding(.bottom,8)
             }
-        }.toolbar { ToolbarItem(placement: .primaryAction) { Button { if let u = studio.choose(ext: "bdproj").first { studio.openProject(u); workspace = .project } } label: { Label("Open Project",systemImage: "folder") }.disabled(studio.busy) } }
+        }.toolbar { ToolbarItem(placement: .primaryAction) { Button { if let u = studio.choose(ext: "bdproj").first { studio.openProject(u); studio.workspace = .project } } label: { Label("Open Project",systemImage: "folder") }.disabled(studio.busy) } }
     }
 }
 struct Heading: View { let title: String; let subtitle: String; var body: some View { VStack(alignment:.leading,spacing:4) { Text(title).font(.largeTitle.weight(.semibold)); Text(subtitle).foregroundStyle(.secondary) }.frame(maxWidth:.infinity,alignment:.leading) } }
-struct ProjectView: View {
-    @ObservedObject var s: Studio
-    @State private var selected: String?
-    @State private var value = ""
-    @State private var lang = "und"
-    @State private var player: AVPlayer?
-    @State private var previewName = ""
-    var body: some View { VStack(alignment:.leading,spacing:16) {
-        Heading(title:s.summary?.name ?? "Disc project",subtitle:"Inspect your Blu-ray project and prepare a script menu.")
-        HStack {
-            Button("New Empty…") { s.newProject(cd:false,blank:true) }
-            Button("Import AVC…") { s.newProject(cd:false) }
-            Button("Import Containers…") { s.newProject(cd:false,containers:true) }.buttonStyle(.borderedProminent)
-            Button("Inspect Media…") { if let u=s.choose().first { s.run(.inspectMedia(u),name:"Inspect media") } }
-        }.disabled(s.busy)
-        Text("Container import copies compatible streams into a sibling Media folder. Unsupported codecs or timing offsets block import. No transcoding.").font(.caption).foregroundStyle(.secondary)
-        if let p=s.summary {
-            HStack { Label(p.profile,systemImage:"disc"); Spacer(); Text("\(p.films.count) titles · \(p.menus.count) menus") }.foregroundStyle(.secondary)
-            HSplitView {
-                VStack(alignment:.leading) {
-                    Table(p.films,selection:$selected) { TableColumn("Title",value:\.name); TableColumn("Audio") { f in Text("\(f.audio)") }; TableColumn("Subs") { f in Text("\(f.subtitles)") }; TableColumn("Chapters") { f in Text("\(f.chapters)") } }
-                    Button("Add AVC title…") { if let u=s.choose().first { s.editCopy("add-title",film:"",value:u.path) } }.disabled(s.busy)
-                    Text("Menu pages").font(.headline); List(p.menus) { m in HStack { Text(m.name); Spacer(); Text("\(m.buttons) buttons").foregroundStyle(.secondary) } }.frame(minHeight:60,maxHeight:100)
-                }.frame(minWidth:320)
-                VStack(alignment:.leading,spacing:10) {
-                    Text("TITLE INSPECTOR").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    if let f=p.films.first(where:{$0.id==selected}) {
-                        Text(f.name).font(.headline); Text(f.video ?? "No video").font(.caption).textSelection(.enabled)
-                        TextField("New title name / chapter HH:MM:SS.mmm",text:$value)
-                        HStack { Button("Rename…") {s.editCopy("rename",film:f.id,value:value)}; Button("Add Chapter…") {s.editCopy("chapter",film:f.id,value:value)} }.disabled(s.busy || value.isEmpty)
-                        TextField("Language (ISO 639-2)",text:$lang)
-                        HStack { Button("Attach Audio…") {if let u=s.choose().first {s.editCopy("audio",film:f.id,value:u.path,lang:lang)}}; Button("Attach Subtitle…") {if let u=s.choose().first {s.editCopy("subtitle",film:f.id,value:u.path,lang:lang)}} }.disabled(s.busy)
-                        Text("Edits create a new .bdproj; the previous project is retained.").font(.caption).foregroundStyle(.secondary)
-                    } else { Text("Select a title to edit.").foregroundStyle(.secondary) }
-                    Divider()
-                    Button("Preview Local Media…") { if let u=s.choose().first { player?.pause(); player=AVPlayer(url:u); previewName=u.lastPathComponent } }
-                    if let player { VideoPlayer(player:player).frame(minHeight:120); Text(previewName).font(.caption); Button("Close Preview") {player.pause();self.player=nil} }
-                    Text("AVFoundation preview only; unsupported elementary streams may not play. This is not Blu-ray navigation validation.").font(.caption).foregroundStyle(.secondary)
-                    Spacer(minLength:0)
-                }.frame(minWidth:280)
-            }
-        } else { ContentUnavailableView("No project open",systemImage:"film.stack",description:Text("Open a .bdproj or create a new project.")) }
-
-    }.padding(24) }
-}
 struct MenuView: View {
     @ObservedObject var s: Studio; @State private var template="concert"; @State private var popup=true; @State private var draft=false
     var body: some View { VStack(alignment:.leading,spacing:12) {

@@ -79,7 +79,13 @@ public struct Engine: Sendable {
     }
 }
 public struct DiscSummary: Decodable, Sendable {
-    public struct Film: Decodable, Identifiable, Sendable { public let id: String; public let name: String; public let video: String?; public let audio: Int; public let subtitles: Int; public let chapters: Int }
+    public struct Track: Decodable, Identifiable, Sendable { public let id: String; public let path: String; public let lang: String }
+    public struct Chapter: Decodable, Identifiable, Sendable { public let id: String; public let time: String; public let name: String? }
+    public struct Film: Decodable, Identifiable, Sendable {
+        public let id: String; public let name: String; public let video: String?; public let end: String?
+        public let audio: Int; public let subtitles: Int; public let chapters: Int
+        public let audioItems: [Track]?; public let subtitleItems: [Track]?; public let chapterItems: [Chapter]?
+    }
     public struct Menu: Decodable, Identifiable, Sendable { public let id: String; public let name: String; public let buttons: Int }
-    public let name: String; public let profile: String; public let films: [Film]; public let menus: [Menu]
+    public let name: String; public let profile: String; public let start: String?; public let films: [Film]; public let menus: [Menu]
 }
