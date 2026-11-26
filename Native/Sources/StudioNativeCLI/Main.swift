@@ -7,6 +7,11 @@ import StudioCore
         do {
             let args = Array(CommandLine.arguments.dropFirst())
             switch args.first {
+            case "rle-encode", "rle-decode" where args.count == 4:
+                guard args.count == 4, let width = Int(args[2]), let height = Int(args[3]) else { throw EngineError.invalid("Expected RLE input, width and height") }
+                let input = try Data(contentsOf: URL(fileURLWithPath: args[1]))
+                let output = try args[0] == "rle-encode" ? GraphicsRLE.encode(input, width: width, height: height) : GraphicsRLE.decode(input, width: width, height: height)
+                FileHandle.standardOutput.write(output)
             #if os(macOS)
             case "cd-export" where args.count == 4:
                 let project = try AudioCDProject.load(URL(fileURLWithPath: args[1]))
