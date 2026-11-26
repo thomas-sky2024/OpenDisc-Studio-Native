@@ -10,6 +10,7 @@ def summary(p):
     from dataclasses import asdict
     return dict(name=p.settings.project_name,profile=p.authoring_profile,start=p.start_target,
                 films=[dict(id=f.id,name=f.name,video=f.video_base,end=f.end_target,
+                            frameRate=(f.video_details or {}).get('fps_raw'),
                             audio=len(f.audio_tracks),subtitles=len(f.subtitle_tracks),chapters=len(f.chapters),
                             audioItems=[asdict(t) for t in f.audio_tracks],subtitleItems=[asdict(t) for t in f.subtitle_tracks],
                             chapterItems=[asdict(c) for c in f.chapters]) for f in p.films],
@@ -58,6 +59,7 @@ def edit_project(src,dest,operation,film_id,value,lang='und'):
 def main():
     p=argparse.ArgumentParser(description=__doc__); sub=p.add_subparsers(dest='cmd',required=True)
     i=sub.add_parser('inspect');i.add_argument('project')
+    m=sub.add_parser('preview-markers');m.add_argument('project');m.add_argument('film');m.add_argument('settings')
     for kind in ('new-disc','new-cd','import-disc'):
         a=sub.add_parser(kind);a.add_argument('project');a.add_argument('--name',required=True);a.add_argument('files',nargs='*')
     a=sub.add_parser('edit');a.add_argument('source');a.add_argument('destination');a.add_argument('operation');a.add_argument('film');a.add_argument('value');a.add_argument('--lang',default='und')
@@ -69,6 +71,9 @@ def main():
             print(new_project('new-disc' if argv[0]=='import-disc' else argv[0],argv[1],argv[3],argv[j+1:],argv[0]=='import-disc'));return 0
         a=p.parse_args(argv)
         if a.cmd=='inspect': print(json.dumps(summary(load_disc_project(a.project)),ensure_ascii=False))
+        elif a.cmd=='preview-markers':
+            from core.native_edit import marker_preview
+            print(json.dumps(marker_preview(load_disc_project(a.project), a.film, json.loads(a.settings)), ensure_ascii=False))
         elif a.cmd=='edit': print(edit_project(a.source,a.destination,a.operation,a.film,a.value,a.lang))
         else: print(new_project('new-disc' if a.cmd=='import-disc' else a.cmd,a.project,a.name,a.files,a.cmd=='import-disc'))
         return 0

@@ -1,6 +1,6 @@
 """Native import: explicit stream-copy, immutable originals, strict profile gate."""
 from pathlib import Path
-import subprocess, re
+import math, subprocess, re
 from core.media_preflight import probe
 from core.professional_media import inspect_file, inspect_streams
 from core.disc_model import FilmNode, Track, new_id
@@ -19,6 +19,7 @@ def checked(path,kind):
 def make_film(source, assets, *, copy_containers=False):
     src=Path(source); ext=src.suffix.lower()
     film=FilmNode(new_id('film'),name=src.stem)
+    duration = None
     if ext in RAW:
         checked(src,'video'); film.video_base=str(src)
     elif ext in CONTAINERS:
@@ -29,6 +30,10 @@ def make_film(source, assets, *, copy_containers=False):
         videos=[s for s in streams if s.get('codec_type')=='video' and not (s.get('disposition') or {}).get('attached_pic')]
         if len(videos)!=1: raise ValueError(f'{src.name}: select a container with exactly one video stream; demux multi-video or MVC externally.')
         v=videos[0]; extlist=[(v,'.264','video')]
+        try:
+            duration = float(v.get('duration') or 0)
+        except (TypeError, ValueError):
+            pass
         for s in streams:
             kind=s.get('codec_type'); codec=s.get('codec_name')
             if kind not in ('audio','subtitle'): continue
@@ -67,5 +72,7 @@ def make_film(source, assets, *, copy_containers=False):
     else: raise ValueError(f'{src.name}: unsupported input. Use AVC .264/.h264/.avc or explicitly import compatible MP4/MOV/MKV/M2TS/TS/M4V; HEVC/UHD is not implemented.')
     details=VideoTools().probe_video_details(film.video_base)
     if not details.get('width') or not details.get('height') or not details.get('fps_raw'): raise ValueError('Video timing could not be determined')
+    if duration is not None and math.isfinite(duration) and duration > 0:
+        details['duration'] = duration
     film.fps=details['fps'];film.video_details=details;film.compliance_warnings=details.get('warnings',[])
     return film

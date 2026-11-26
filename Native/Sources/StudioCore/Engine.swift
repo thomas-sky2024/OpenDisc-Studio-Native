@@ -18,6 +18,7 @@ public enum EngineCommand: Sendable {
     case inspectCD(URL), validateCD(URL), exportCD(URL, URL, String), verifyCD(URL)
     case createDisc(URL, [URL], String), createCD(URL, [URL], String), importDisc(URL, [URL], String)
     case editDisc(URL, URL, String, String, String, String)
+    case previewMarkers(URL, String, String)
     public var arguments: [String] {
         switch self {
         case .diagnostics: return ["tools/runtime_diagnostics.py"]
@@ -38,6 +39,7 @@ public enum EngineCommand: Sendable {
         case .createDisc(let p, let files, let name): return ["tools/native_bridge.py", "new-disc", p.path, "--name", name, "--"] + files.map(\.path)
         case .importDisc(let p, let files, let name): return ["tools/native_bridge.py", "import-disc", p.path, "--name", name, "--"] + files.map(\.path)
         case .editDisc(let p, let o, let op, let id, let value, let lang): return ["tools/native_bridge.py", "edit", p.path, o.path, op, id, value, "--lang", lang]
+        case .previewMarkers(let p, let id, let settings): return ["tools/native_bridge.py", "preview-markers", p.path, id, settings]
         case .createCD(let p, let files, let name): return ["tools/native_bridge.py", "new-cd", p.path, "--name", name, "--"] + files.map(\.path)
         }
     }
@@ -109,6 +111,7 @@ public struct DiscSummary: Decodable, Sendable {
     public struct Chapter: Decodable, Identifiable, Sendable { public let id: String; public let time: String; public let name: String? }
     public struct Film: Decodable, Identifiable, Sendable {
         public let id: String; public let name: String; public let video: String?; public let end: String?
+        public let frameRate: String?
         public let audio: Int; public let subtitles: Int; public let chapters: Int
         public let audioItems: [Track]?; public let subtitleItems: [Track]?; public let chapterItems: [Chapter]?
     }

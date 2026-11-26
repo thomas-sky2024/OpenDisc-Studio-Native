@@ -24,6 +24,15 @@ def uncompiled(project):
         raise ValueError('Edit the original project and rebuild its script menu after structural changes')
 
 
+def marker_preview(project, film_id, data):
+    from core.marker_edl import preview_markers
+    uncompiled(project)
+    film = project.film(film_id)
+    if not film:
+        raise ValueError('Select a valid title')
+    return preview_markers(film, data['path'], data['fps'], data['start'], data['mode'])
+
+
 def apply_operation(project, operation, film_id, value, lang='und'):
     from core.native_import import checked, make_film
     from core.disc_edit import remove_nodes, move_track
@@ -72,6 +81,26 @@ def apply_operation(project, operation, film_id, value, lang='und'):
         if any(Path(t.path).resolve() == path for t in items):
             raise ValueError('Track already attached')
         items.append(Track(new_id('track'), str(path), language(lang)))
+    elif operation == 'import-markers':
+        data = json.loads(value)
+        preview = marker_preview(project, film_id, data)
+        if preview['digest'] != data['digest']:
+            raise ValueError('The EDL changed. Preview it again before importing.')
+        selected = set(data['selected'])
+        eligible = {row['id']: row for row in preview['rows'] if row['eligible']}
+        if not selected or not selected.issubset(eligible):
+            raise ValueError('Select valid markers from a current preview')
+        existing = {c.time: c for c in f.chapters}
+        rows = [row for key, row in eligible.items() if key in selected]
+        if len(f.chapters) + sum(row['time'] not in existing for row in rows) > 999:
+            raise ValueError('A title can contain up to 999 chapters')
+        for row in rows:
+            time, name = row['time'], row['name'] or None
+            if time in existing:
+                existing[time].name = name
+            else:
+                f.chapters.append(Chapter(new_id('chapter'), time, name))
+        f.chapters.sort(key=lambda c: c.time)
     elif operation in ('chapter', 'edit-chapter'):
         uncompiled(project)
         data = json.loads(value) if operation == 'edit-chapter' else dict(time=value, name=None)

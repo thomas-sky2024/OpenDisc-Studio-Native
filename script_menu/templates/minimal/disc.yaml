@@ -10,6 +10,11 @@ pages:
     file: songs.html
     each: songs
     per_page: 6
+  - id: chapters
+    file: chapters.html
+    each: chapters
+    requires: chapters
+    per_page: 6
 # To enable full experimental HDMV popup, uncomment the following block:
 # popup:
 #   - id: root

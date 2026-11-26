@@ -46,16 +46,23 @@ def context(project):
 
 def expand(defs,songs,current=None):
     out=[]
+    chapters = [dict(chapter, title_id=title['id'], title_name=title['name'])
+                for title in songs for chapter in title['chapters']] if current is None else current['chapters']
     for d in defs:
         requires=d.get('requires')
-        if requires:
-            if current is None:raise ValueError('requires is supported on popup pages only')
-            if not current[requires]:continue
         collection=d.get('each')
+        if requires:
+            if current is not None:
+                if not current[requires]:continue
+            elif (requires, collection) != ('chapters', 'chapters'):
+                raise ValueError('Main pages support requires only with each: chapters')
+            elif not chapters:
+                continue
         if collection:
             if collection=='songs': items=songs
+            elif collection=='chapters': items=chapters
             elif current is not None: items=current[collection]
-            else:raise ValueError('Stream/chapter pagination requires a popup context')
+            else:raise ValueError('Stream pagination requires a popup context')
             n=d.get('per_page',6); count=max(1,math.ceil(len(items)/n))
             for i in range(count):
                 pid=d['id'] if i==0 else f"{d['id']}-{i+1}"

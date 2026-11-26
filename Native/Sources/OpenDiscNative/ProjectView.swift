@@ -14,6 +14,7 @@ struct ProjectView: View {
     @State private var language = "und"
     @State private var itemKind = "audio"
     @State private var selectedItem: String?
+    @State private var markerTitle: DiscSummary.Film?
     @StateObject private var playback = SourcePlayback()
 
     var body: some View {
@@ -114,6 +115,11 @@ struct ProjectView: View {
             }
             .onAppear { if selected == nil { selected = s.summary?.films.first?.id }; syncSelection() }
             .onDisappear { playback.stop() }
+            .sheet(item: $markerTitle) { title in
+                if let project = s.project {
+                    MarkerImportView(studio: s, project: project, title: title)
+                }
+            }
     }
     private var creationControls: some View {
         HStack {
@@ -152,6 +158,8 @@ struct ProjectView: View {
             Text("Audio").tag("audio"); Text("Subtitles").tag("subtitle"); Text("Chapters").tag("chapter")
         }.pickerStyle(.segmented).onChange(of: itemKind) { _, _ in selectedItem = nil }
         if itemKind == "chapter" {
+            Button { markerTitle = f } label: { Label("Import Resolve Markers…", systemImage: "list.bullet.rectangle") }
+                .disabled(s.busy)
             List(f.chapterItems ?? [], selection: $selectedItem) { c in VStack(alignment: .leading) { Text(c.name ?? "Chapter"); Text(c.time).font(.caption.monospaced()).foregroundStyle(.secondary) }.tag(c.id) }
                 .frame(height: 120)
             TextField("HH:MM:SS.mmm", text: $chapterTime).textFieldStyle(.roundedBorder)

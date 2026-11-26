@@ -48,9 +48,24 @@ def main():
         job('native_bridge.py', 'import-disc', temp / 'rejected.bdproj', '--name', 'Rejected', '--', bad, okay=False)
         assert not (temp / 'rejected.bdproj').exists() and not list(temp.glob('rejected-Media-*'))
         assert hashlib.sha256(good.read_bytes()).digest() == digest
+        markers = temp / 'timeline.edl'
+        markers.write_text('001  001  V  C  01:00:00:12  01:00:00:13  01:00:00:12  01:00:00:13\n'
+                           '|C:ResolveColorBlue |M:Chapter test |D:1\n')
+        film = summary['films'][0]['id']
+        settings = dict(path=str(markers), fps='24', start='01:00:00:00', mode='auto')
+        preview = json.loads(job('native_bridge.py', 'preview-markers', project, film, json.dumps(settings)).stdout)
+        row = preview['rows'][0]
+        assert preview['durationKnown'] and row['eligible'] and row['time'] == '00:00:00.500'
+        with_chapters = temp / 'with-chapters.bdproj'
+        job('native_bridge.py', 'edit', project, with_chapters, 'import-markers', film,
+            json.dumps(dict(settings, digest=preview['digest'], selected=[row['id']])))
         menu = temp / 'Menu'; output = temp / 'Compiled'
         job('script_menu.py', 'init', menu, '--template', 'minimal', '--popup')
-        job('script_menu.py', 'build', menu, project, output, '--simulate')
+        job('script_menu.py', 'build', menu, with_chapters, output, '--simulate')
+        model = json.loads((output / 'menu-model.json').read_text())
+        page = next(page for page in model['pages'] if page['id'] == 'chapters')
+        assert any(button['label'] == 'Chapter test' and button['action'].startswith(f'chapter:{film}:')
+                   for button in page['buttons'])
         job('script_menu.py', 'test', output / 'compiled.bdproj')
         job('script_menu.py', 'verify', output)
         bluray = job('master_disc.py', 'export', '--project', output / 'compiled.bdproj', '--out', temp / 'bdmasters', '--label', 'CONCERT', '--format', 'package', '--capacity', 'BD-25', '--allow-warnings').stdout.strip().splitlines()[-1]

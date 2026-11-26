@@ -6,7 +6,7 @@ import AppKit
 struct MenuView: View {
     @ObservedObject var s: Studio
     @State private var template = "concert"
-    @State private var popup = true
+    @State private var popup = false
     @State private var draft = false
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

@@ -1,4 +1,4 @@
-# OpenDisc Studio Native 0.3.1 (development)
+# OpenDisc Studio Native 0.3.2 (development)
 
 SwiftUI + AppKit frontend for Apple Silicon, built and tested using the macOS 27.2 SDK. The retained Python S engine remains the authoring reference. Swift modules are introduced with differential tests. GPL-3.0; no MCP, physical burning UI or automatic main video/audio encoding.
 
@@ -30,6 +30,15 @@ The standalone app includes `Licenses/native-runtime-inventory.json`, original n
 - **Mastering:** Python UDF/BDMV/ISO builder and independent UDF readback retained. Capacity/storage checks and safe staging remain authoritative. Queue captures the selected input/configuration. Native and Python jobs run serially, expose streamed logs, can be removed/cancelled, and continue after failures. TERM allows existing Python cleanup; unresponsive process groups are force-stopped after a grace period, so cleanup is best effort for a forced stop.
 
 Close/quit protects unsaved menu, album and disc edits. Project revisions live in the temporary OpenDisc-Revisions directory; this is not reboot-proof recovery. Save a project copy for durable storage. Menu-source and CD-layout undo are text/system undo and explicit edits respectively; album-wide undo/history is not implemented.
+
+## Resolve timeline markers
+
+1. In the Resolve Media Pool, right-click the timeline and choose **Timelines → Export → Timeline Markers to EDL**.
+2. In OpenDisc, select the video title and open **Chapters → Import Resolve Markers…**. Select the EDL, confirm the **Resolve timeline FPS**, and enter the timecode of the first frame in the exported video. For a render of the whole timeline, this is its start timecode. For a trimmed render, use the first rendered frame.
+3. **Preview** shows each marker's chapter name, source timecode and title-relative offset. Auto uses the EDL header or semicolon notation for counting mode. For a drop-frame EDL with colon notation and no header, select **Drop-frame** explicitly. Import the checked rows as one undoable edit. Existing names and IDs are preserved. A named marker at an unnamed chapter supplies its missing label.
+4. In **Script Menu**, create a new template and use **Build + Test…**. Built-in templates add **Chapter Selection** when the project has chapters. Existing template folders can adopt the `chapters.html` file and corresponding entries in `disc.yaml` and `main.html` from a new template. Custom main pages can iterate over `titles` and `title.chapters` or paginate with `each: chapters`. Each paginated item exposes `id`, `name`, `time`, `title_id` and `title_name`. Link it with `chapter:<title_id>:<id>`. The optional HDMV Pop-up pilot keeps its existing video restrictions.
+
+Every chapter belongs to one video title. A title can have multiple chapters, alternative audio tracks and subtitle tracks. Chapter buttons seek within the associated title, using that title's streams. The template's legacy `songs` variable lists titles for compatibility with concert menus.
 
 ## Validation
 
