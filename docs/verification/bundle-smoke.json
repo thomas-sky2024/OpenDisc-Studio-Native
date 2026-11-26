@@ -1,0 +1,127 @@
+{
+  "relocated": true,
+  "path": "system tools only; bundled backend/tools/browser",
+  "workflows": [
+    {
+      "tool": "runtime_diagnostics.py",
+      "command": "diagnostics",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "native_bridge.py",
+      "command": "new-disc",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "native_bridge.py",
+      "command": "inspect",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "native_bridge.py",
+      "command": "import-disc",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "native_bridge.py",
+      "command": "inspect",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "native_bridge.py",
+      "command": "import-disc",
+      "exit_code": 1,
+      "expected_rejection": true,
+      "passed": true
+    },
+    {
+      "tool": "script_menu.py",
+      "command": "init",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "script_menu.py",
+      "command": "build",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "script_menu.py",
+      "command": "test",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "script_menu.py",
+      "command": "verify",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "master_disc.py",
+      "command": "export",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "master_disc.py",
+      "command": "verify",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "master_disc.py",
+      "command": "export",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "master_disc.py",
+      "command": "verify",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "native_bridge.py",
+      "command": "new-cd",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "audio_cd_master.py",
+      "command": "export",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    },
+    {
+      "tool": "audio_cd_master.py",
+      "command": "verify",
+      "exit_code": 0,
+      "expected_rejection": false,
+      "passed": true
+    }
+  ],
+  "post_run_signature": "codesign --verify --deep --strict passed",
+  "bytecode_mutation": false
+}

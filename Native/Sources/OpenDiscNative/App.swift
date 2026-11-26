@@ -19,6 +19,7 @@ enum Workspace: String, CaseIterable, Identifiable {
     @Published var busy = false; @Published var log = "Ready. Original media is never automatically transcoded."; @Published var status = "Ready"
     @Published var source: URL?; @Published var build: URL?; @Published var compiled: URL?
     @Published var files: [URL] = []; @Published var selectedFile: URL?; @Published var code = ""; @Published var dirty = false
+    var loadedCode = ""
     @Published var previews: [URL] = []; @Published var preview: URL?; @Published var compiledModel: CompiledMenuModel?
     @Published var cd: URL?; @Published var output: URL?
     @Published var history = ProjectHistory()
@@ -43,12 +44,13 @@ enum Workspace: String, CaseIterable, Identifiable {
     func saveSettings() { UserDefaults.standard.set(root, forKey: "native.n2.root"); UserDefaults.standard.set(python, forKey: "native.python") }
     func run(_ cmd: EngineCommand, name: String, onSuccess: @escaping (String)->Void = {_ in}) {
         let id = UUID()
+        let receiver = self
         let engine = Engine(.init(root: URL(fileURLWithPath: root), python: URL(fileURLWithPath: python)))
-        enqueue(id: id, name: name, operation: { [weak self] in
+        enqueue(id: id, name: name, operation: {
             let output = try await engine.run(cmd) { chunk in
-                Task { @MainActor [weak self] in
-                    guard let self, self.activeJob == id else { return }; self.log += chunk
-                    if self.log.utf8.count > 2_000_000 { self.log = String(self.log.suffix(500_000)) }
+                Task { @MainActor [receiver] in
+                    guard receiver.activeJob == id else { return }; receiver.log += chunk
+                    if receiver.log.utf8.count > 2_000_000 { receiver.log = String(receiver.log.suffix(500_000)) }
                 }
             }
             return output.output
@@ -192,6 +194,22 @@ enum Workspace: String, CaseIterable, Identifiable {
         do { try cdProject.saveNew(url); cd = url; cdDirty = false }
         catch { log = error.localizedDescription; showLog = true }
     }
+    func openDocument(_ url: URL) {
+        if busy { status = "Wait for the current job before opening a document."; return }
+        if url.pathExtension.lowercased() == "cdproj" {
+            if cdDirty { workspace = .audio; status = "Save your current album before opening another."; return }
+            do { cdProject = try AudioCDProject.load(url); cd = url; cdSelection = cdProject?.tracks.isEmpty == false ? 0 : nil; workspace = .audio }
+            catch { log = error.localizedDescription; showLog = true }
+        } else if url.pathExtension.lowercased() == "bdproj" { workspace = .project; openProject(url) }
+    }
+    func activateMenuAction(_ action: String) {
+        let parts = action.split(separator: ":", maxSplits: 1).map(String.init)
+        if parts.count == 2, ["menu", "page"].contains(parts[0]), let preview {
+            let scope = parts[0] == "menu" ? build?.appendingPathComponent("menus") : preview.deletingLastPathComponent().deletingLastPathComponent()
+            if let scope, let next = previews.first(where: { $0.deletingLastPathComponent() == scope.appendingPathComponent(parts[1]) && $0.lastPathComponent == preview.lastPathComponent }) { self.preview = next }
+        }
+        status = "Menu action: " + action
+    }
     func captureOutput(_ text: String, fallback: URL) {
         let last = text.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
         let candidate = URL(fileURLWithPath: last)
@@ -201,7 +219,7 @@ enum Workspace: String, CaseIterable, Identifiable {
     func copy(_ url: URL?) { if let url { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(url.path, forType: .string) } }
     func loadSource(_ dir: URL) {
         guard !dirty else { status = "Save source before switching folders"; return }
-        source = dir; files = []; selectedFile = nil; code = ""; previews = []; preview = nil; build = nil; compiled = nil
+        source = dir; files = []; selectedFile = nil; code = ""; previews = []; preview = nil; build = nil; compiled = nil; compiledModel = nil
         // Only edit regular source files inside the selected root, no symlinks.
         let root = dir.resolvingSymlinksInPath().standardizedFileURL.path
         if let e = FileManager.default.enumerator(at: dir, includingPropertiesForKeys: [.isRegularFileKey,.isSymbolicLinkKey], options: [.skipsHiddenFiles,.skipsPackageDescendants]) {
@@ -215,12 +233,16 @@ enum Workspace: String, CaseIterable, Identifiable {
     }
     func openFile(_ file: URL) {
         guard !dirty else { status = "Save current file before switching"; return }
-        do { guard let source, file.resolvingSymlinksInPath().path.hasPrefix(source.resolvingSymlinksInPath().path + "/"), ((try file.resourceValues(forKeys: [.fileSizeKey])).fileSize ?? Int.max) <= 1_000_000 else { throw EngineError.invalid("Source is outside project or too large") }; code = try String(contentsOf: file, encoding: .utf8); selectedFile = file }
+        do { guard let source, file.resolvingSymlinksInPath().path.hasPrefix(source.resolvingSymlinksInPath().path + "/"), ((try file.resourceValues(forKeys: [.fileSizeKey])).fileSize ?? Int.max) <= 1_000_000 else { throw EngineError.invalid("Source is outside project or too large") }; code = try String(contentsOf: file, encoding: .utf8); loadedCode = code; selectedFile = file }
         catch { status = error.localizedDescription }
     }
     func saveCode() {
         guard let selectedFile, let source, selectedFile.resolvingSymlinksInPath().path.hasPrefix(source.resolvingSymlinksInPath().path + "/") else { return }
-        do { try code.write(to: selectedFile, atomically: true, encoding: .utf8); dirty = false; status = "Source saved — rebuild required"; build = nil; compiled = nil; previews = []; preview = nil }
+        do {
+            guard try String(contentsOf: selectedFile, encoding: .utf8) == loadedCode else { throw EngineError.invalid("Source changed on disk. Preserve your edits and reopen the file before saving.") }
+            guard code.utf8.count <= 1_000_000 else { throw EngineError.invalid("Source exceeds the editor's 1 MB limit") }
+            try code.write(to: selectedFile, atomically: true, encoding: .utf8); loadedCode = code; dirty = false; status = "Source saved — rebuild required"; build = nil; compiled = nil; compiledModel = nil; previews = []; preview = nil
+        }
         catch { status = error.localizedDescription }
     }
     func applyGeometry(_ page: CompiledMenuModel.Page, button: String, box: [Int]) {
@@ -244,12 +266,14 @@ enum Workspace: String, CaseIterable, Identifiable {
     @StateObject private var studio = Studio()
     @NSApplicationDelegateAdaptor(StudioAppDelegate.self) private var delegate
     var body: some Scene {
-        Window("OpenDisc Studio Native", id: "studio") {
+        WindowGroup("OpenDisc Studio Native", id: "studio") {
             StudioView(studio: studio).frame(minWidth: 950, minHeight: 660)
                 .background(WindowPolicy(studio: studio))
-                .onAppear { delegate.studio = studio }
+                .onAppear { delegate.studio = studio; LaunchMetrics.recordIfRequested() }
+                .onOpenURL { studio.openDocument($0) }
         }
         .defaultSize(width: 1280, height: 820)
+        .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("New Empty Project…") { studio.newProject(cd: false, blank: true) }.keyboardShortcut("n").disabled(studio.busy)
@@ -270,14 +294,14 @@ struct StudioView: View {
     var body: some View {
         NavigationSplitView {
             VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) { Text("OPENDISC").font(.caption.weight(.semibold)).tracking(2); Text("Studio Native").font(.title2.weight(.semibold)); Text("N2 · Hybrid engine").font(.caption).foregroundStyle(.secondary) }.padding(.horizontal, 14).padding(.top, 15)
+                VStack(alignment: .leading, spacing: 4) { Text("OPENDISC").font(.caption.weight(.semibold)).tracking(2); Text("Studio Native").font(.title2.weight(.semibold)); Text("Disc authoring").font(.caption).foregroundStyle(.secondary) }.padding(.horizontal, 14).padding(.top, 15)
                 List(Workspace.allCases, selection: $studio.workspace) { w in Label(w.rawValue, systemImage: w.icon).tag(w) }.listStyle(.sidebar)
                 Divider(); Label("Master only · no burning", systemImage: "lock.shield").font(.caption).foregroundStyle(.secondary).padding(12)
             }.navigationSplitViewColumnWidth(min: 190, ideal: 220)
         } detail: {
             VStack(spacing: 0) {
                 Group { switch studio.workspace ?? .project { case .project: ProjectView(s: studio); case .menu: MenuView(s: studio); case .master: MasterView(s: studio); case .audio: AudioView(s: studio); case .settings: SettingsView(studio: studio).padding(24) } }.frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
-                Divider(); HStack { if studio.busy { ProgressView().controlSize(.small) }; Text(studio.status).font(.caption.weight(.medium)); Spacer(); Text("S authoring engine · native workspace").font(.caption).foregroundStyle(.secondary) }.padding(10)
+                Divider(); HStack { if studio.busy { ProgressView().controlSize(.small) }; Text(studio.status).font(.caption.weight(.medium)); Spacer(); Text("Local authoring · Original media retained").font(.caption).foregroundStyle(.secondary) }.padding(10)
                 JobsView(studio: studio)
                 DisclosureGroup("Engine log", isExpanded: $studio.showLog) { ScrollView { Text(studio.log).font(.system(.caption,design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity,alignment: .leading).padding(8) }.frame(height: 110) }.padding(.horizontal,12).padding(.bottom,8)
             }
@@ -285,16 +309,6 @@ struct StudioView: View {
     }
 }
 struct Heading: View { let title: String; let subtitle: String; var body: some View { VStack(alignment:.leading,spacing:4) { Text(title).font(.largeTitle.weight(.semibold)); Text(subtitle).foregroundStyle(.secondary) }.frame(maxWidth:.infinity,alignment:.leading) } }
-struct MenuView: View {
-    @ObservedObject var s: Studio; @State private var template="concert"; @State private var popup=true; @State private var draft=false
-    var body: some View { VStack(alignment:.leading,spacing:12) {
-        Heading(title:"Script Menu",subtitle:"HTML · CSS · YAML  /  HDMV compiler preview")
-        HStack { Picker("Template",selection:$template) { ForEach(["concert","cinema","minimal"],id:\.self) { Text($0).tag($0) } }.frame(width:185); Toggle("Pop-up",isOn:$popup); Button("New…") { if let u=s.saveURL("ConcertMenu") { s.run(.initMenu(u,template,popup),name:"Create template") { _ in s.loadSource(u) } } }; Button("Open Source…") { if let u=s.choose(directory:true).first { s.loadSource(u) } }; Spacer(); Button("Save Source") { s.saveCode() }.disabled(!s.dirty); Button("Validate") { if let src=s.source { s.run(.validateMenu(src),name:"Validate source") } }.disabled(s.source == nil || s.dirty); Button("Build + Test…") { if let p=s.project,let src=s.source,let out=s.saveURL("CompiledMenu-\(UUID().uuidString.prefix(6))") { s.run(.buildMenu(src,p,out),name:"Compile HDMV") { _ in s.loadBuild(out) } } }.buttonStyle(.borderedProminent).disabled(s.project == nil || s.source == nil || s.dirty) }.disabled(s.busy)
-        HSplitView { VStack(alignment:.leading) { Text("SOURCE").font(.caption.weight(.semibold)).foregroundStyle(.secondary); List(s.files,id:\.self) { f in Button { s.openFile(f) } label: { Label(f.lastPathComponent,systemImage:"doc.text").foregroundStyle(s.selectedFile == f ? Color.accentColor : Color.primary) }.buttonStyle(.plain).disabled(s.dirty) }.frame(minHeight:100,maxHeight:155); SourceEditor(text:Binding(get:{s.code},set:{s.code=$0;s.dirty=true}), file:s.selectedFile, editable:s.selectedFile != nil && !s.busy) }.frame(minWidth:260)
-            VStack(alignment:.leading) { Toggle("Draft HTML (inline only)",isOn:$draft).disabled(s.selectedFile?.pathExtension != "html"); if draft && s.selectedFile?.pathExtension == "html" { DraftWebView(html:s.code) } else { Text("COMPILED PREVIEW").font(.caption.weight(.semibold)).foregroundStyle(.secondary); Picker("Page",selection:$s.preview) { Text("None").tag(URL?.none); ForEach(s.previews,id:\.self) { u in Text(u.path.replacingOccurrences(of:(s.build?.path ?? "")+"/",with:"")).tag(Optional(u)) } }.labelsHidden(); if let p=s.preview,let image=NSImage(contentsOf:p) { CompiledCanvas(image:image,preview:p,root:s.build,page:s.compiledModel?.page(for:p),canEdit:!s.dirty && !s.busy,apply:{page,button,box in s.applyGeometry(page,button:button,box:box)},activate:{action in s.status="Menu action: " + action}).id(p) } else { ContentUnavailableView("No compiled preview",systemImage:"rectangle.on.rectangle",description:Text("Build a script menu to view the rendered pages.")) } }; HStack { Button("Test") { if let u=s.compiled {s.run(.testMenu(u),name:"Test menu")} }; Button("Verify") { if let u=s.build {s.run(.verifyMenu(u),name:"Verify menu")} }; Button("Reveal Build") { s.reveal(s.build) }; Button("Open Compiled Project") { if let u=s.compiled { s.openProject(u) } } }.disabled(s.build == nil || s.busy) }.frame(minWidth:300) }
-        Text("Draft preview does not expand Jinja or load external CSS/assets. Compiled preview updates after build. BD-J and runtime CSS animation are not supported. Script source remains authoritative.").font(.caption).foregroundStyle(.secondary)
-    }.padding(24) }
-}
 struct MasterView: View {
     @ObservedObject var s:Studio; @State private var label="DISC"; @State private var format="iso"; @State private var capacity="BD-50"; @State private var data:URL?; @State private var isData=false
     var body: some View { VStack(alignment:.leading,spacing:18) { Heading(title:"Mastering",subtitle:"Create a standard image for Open Burning Suite — no physical drive access.")

@@ -21,4 +21,17 @@ final class RuntimeTests: XCTestCase {
         XCTAssertEqual(c.root.path, "/custom")
         XCTAssertEqual(c.python.path, "/python")
     }
+    func testBundledRuntimeIsRelativeAndRejectsTraversal() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("tools"), withIntermediateDirectories: true)
+        try Data().write(to: root.appendingPathComponent("tools/native_bridge.py"))
+        try Data().write(to: root.appendingPathComponent("runtime"))
+        try #"{"python":"runtime","escape":"../elsewhere","absolute":"/usr/bin/python3"}"#.write(to: root.appendingPathComponent("runtime.json"), atomically: true, encoding: .utf8)
+        let paths = RuntimeDiscovery.bundledPaths(at: root)
+        XCTAssertEqual(paths["python"]?.path, root.resolvingSymlinksInPath().appendingPathComponent("runtime").path)
+        XCTAssertNil(paths["escape"]); XCTAssertNil(paths["absolute"])
+        let c = RuntimeDiscovery.configuration(environment: [:], savedRoot: "/missing", savedPython: "/old/python", executable: root.appendingPathComponent("App"), workingDirectory: root)
+        XCTAssertEqual(c.root.path, root.path); XCTAssertEqual(c.python, paths["python"])
+    }
 }

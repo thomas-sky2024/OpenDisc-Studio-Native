@@ -1,4 +1,8 @@
-# Handoff verification
+# Historical Linux handoff log
+
+Current Mac verification is in [NATIVE_AUDIT.md](NATIVE_AUDIT.md). The supplied GitHub handoff ZIP contains 408 baseline files here; the 404 count below is the previous author’s snapshot count.
+
+# Original handoff verification
 
 Fresh local verification, Linux x86_64:
 - `PYTHONPATH=. python tests/test_native_bridge.py -v`: 5 passed.

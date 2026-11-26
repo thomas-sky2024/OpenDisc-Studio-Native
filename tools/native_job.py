@@ -26,6 +26,7 @@ def main():
         raise ValueError('Expected readiness file and local tool script')
     readiness, script, *arguments = argv
     root = Path(os.environ.get('OPENDISC_BACKEND') or (Path(sys.executable).resolve().parents[1] if getattr(sys, 'frozen', False) else Path(__file__).resolve().parents[1])).resolve()
+    sys.dont_write_bytecode = True
     sys.path.insert(0, str(root))
     tool = Path(script).resolve(strict=True)
     allowed = {'native_bridge.py', 'runtime_diagnostics.py', 'inspect_media.py', 'script_menu.py', 'master_disc.py', 'audio_cd_master.py'}

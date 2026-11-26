@@ -5,7 +5,7 @@ import hashlib, os
 
 def readback_udf(image, expected):
     """Return a scoped status. Missing optional library is not a successful readback."""
-    name=find_library('udfread')
+    name=os.environ.get('OPENDISC_UDFREAD') or find_library('udfread')
     # Finder and Python launched outside a login shell do not search Homebrew's
     # library directory. Prefer the selected system library, then local installs.
     if not name and __import__('sys').platform == 'darwin':

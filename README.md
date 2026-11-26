@@ -1,6 +1,6 @@
 # OpenDisc Studio Native
 
-**N2+ development snapshot — macOS / Apple Silicon authoring workstation**
+**Native 0.3.1 development — macOS / Apple Silicon authoring workstation**
 
 GPL-3.0 derivative of OpenBDAuth. The SwiftUI/AppKit frontend calls the retained Python S authoring engine via a local CLI bridge. The original OpenBDAuth documentation is preserved in [README.upstream.md](README.upstream.md), [German README](README.de.md) and [CHANGELOG.md](CHANGELOG.md). See [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). This is an independent source snapshot, not the upstream Git history or an official upstream release.
 
@@ -35,7 +35,7 @@ swift test
 swift run OpenDiscNative
 ```
 
-For the existing Mac environment, replace the `OPENDISC_PYTHON` value with `$HOME/Downloads/Bluray-burn/OpenDisc-Studio-M1A/.venv/bin/python` and skip new environment setup if its dependencies are already installed. Set the backend root and Python executable in Settings if launching from Finder. Local `.app`/`.dmg` scripts are `Native/build-macos.sh` and `Native/build-dmg.sh`; they are development packaging, not standalone/notarized distribution.
+For the existing Mac environment, replace the `OPENDISC_PYTHON` value with `$HOME/Downloads/Bluray-burn/OpenDisc-Studio-M1A/.venv/bin/python` and skip new environment setup if its dependencies are already installed. Set the backend root and Python executable in Settings if launching from Finder. Local packaging scripts are `Native/build-macos.sh --standalone` and `Native/build-dmg.sh`. Standalone packaging includes the Python CLI runtime, tools and Chromium; it is ad-hoc signed and is not a notarized distribution. See Native/README.md for build dependencies.
 
 ## Workflow
 
@@ -43,4 +43,6 @@ Import pre-encoded Blu-ray-compatible media (raw AVC or explicit container strea
 
 ## Status
 
-N2+ is a partial native migration. SwiftUI/AppKit/WebKit/AVKit code needs macOS SDK validation. No Metal editor, complete native CD/ISO/HDMV engine, BD-J runtime, UHD authoring, or self-contained distribution yet. MCP is intentionally deferred. Do not mistake BDMV simulation or checksum verification for physical disc playback certification.
+The native app now builds against the real Apple SDK and supports non-destructive title editing/history, an AppKit source editor and source-preserving menu canvas, AVFoundation preview, differential-tested Swift CD mastering, a cancellable job queue and a relocatable backend bundle. N1–N9 progress and exact evidence are recorded in [docs/NATIVE_AUDIT.md](docs/NATIVE_AUDIT.md); remaining items are explicitly listed in [docs/NATIVE_HANDOFF.md](docs/NATIVE_HANDOFF.md).
+
+The Python S authoring engine remains the reference for BDMV, UDF/ISO and HDMV. The initial Swift HDMV/PGS RLE module is byte-equivalent in tested fixtures. BD-J runtime, UHD authoring, full Swift binary-engine migration, distribution notarization and physical disc playback certification remain outstanding. MCP is intentionally deferred.

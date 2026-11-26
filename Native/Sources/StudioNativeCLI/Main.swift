@@ -7,7 +7,7 @@ import StudioCore
         do {
             let args = Array(CommandLine.arguments.dropFirst())
             switch args.first {
-            case "rle-encode", "rle-decode" where args.count == 4:
+            case "rle-encode", "rle-decode":
                 guard args.count == 4, let width = Int(args[2]), let height = Int(args[3]) else { throw EngineError.invalid("Expected RLE input, width and height") }
                 let input = try Data(contentsOf: URL(fileURLWithPath: args[1]))
                 let output = try args[0] == "rle-encode" ? GraphicsRLE.encode(input, width: width, height: height) : GraphicsRLE.decode(input, width: width, height: height)
@@ -34,7 +34,7 @@ import StudioCore
                 let info = try NativePCM.analyze(URL(fileURLWithPath: args[1]))
                 print("{\"frames\":\(info.frames),\"seconds\":\(info.seconds),\"sectorAligned\":\(info.sectorAligned)}")
             default:
-                throw EngineError.invalid("Usage: StudioNativeCLI menu-nav model.json | menu-patch source.html buttonID '[x,y,w,h]' | pcm-info file.wav")
+                throw EngineError.invalid("Usage: StudioNativeCLI menu-nav model.json | menu-patch source.html buttonID '[x,y,w,h]' | pcm-info file.wav | cd-plan album.cdproj | cd-export album.cdproj output-folder bin|wav|both | rle-encode|rle-decode input width height")
             }
         } catch {
             FileHandle.standardError.write(Data((error.localizedDescription + "\n").utf8)); exit(1)

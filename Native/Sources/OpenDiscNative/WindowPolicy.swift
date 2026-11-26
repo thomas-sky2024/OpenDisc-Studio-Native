@@ -14,14 +14,27 @@ struct WindowPolicy: NSViewRepresentable {
     let studio: Studio
     @MainActor final class Coordinator: NSObject, NSWindowDelegate {
         let studio: Studio
+        var previous: NSWindowDelegate?
         init(_ studio: Studio) { self.studio = studio }
-        func windowShouldClose(_ sender: NSWindow) -> Bool { studio.canClose() }
+        // SwiftUI owns the scene/window lifecycle delegate. Preserve every
+        // callback except the explicit close check instead of replacing it.
+        override func responds(to selector: Selector!) -> Bool { super.responds(to: selector) || previous?.responds(to: selector) == true }
+        override func forwardingTarget(for selector: Selector!) -> Any? {
+            previous?.responds(to: selector) == true ? previous : super.forwardingTarget(for: selector)
+        }
+        func windowShouldClose(_ sender: NSWindow) -> Bool {
+            studio.canClose() && previous?.windowShouldClose?(sender) != false
+        }
     }
     final class Host: NSView {
         weak var coordinator: Coordinator?
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            window?.delegate = coordinator
+            if let window, let coordinator, window.delegate !== coordinator {
+                coordinator.previous = window.delegate
+                window.delegate = coordinator
+                DispatchQueue.main.async { [weak window] in window?.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
+            }
         }
     }
     func makeCoordinator() -> Coordinator { Coordinator(studio) }

@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Exercise a relocated standalone bundle with no Homebrew/Python PATH dependency."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import wave
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('bundle', type=Path)
+    parser.add_argument('--report', type=Path, required=True)
+    args = parser.parse_args()
+    source = args.bundle.resolve()
+    with tempfile.TemporaryDirectory(prefix='opendisc-relocation-') as folder:
+        temp = Path(folder).resolve()
+        copied = temp / source.name
+        shutil.copytree(source, copied, symlinks=True)
+        backend = copied / 'Contents/Resources/Backend' if copied.suffix == '.app' else copied
+        paths = json.loads((backend / 'runtime.json').read_text())
+        env = dict(os.environ, PATH='/usr/bin:/bin:/usr/sbin:/sbin', PYTHONPATH='', PYTHONDONTWRITEBYTECODE='1',
+                   OPENDISC_BACKEND=str(backend), OPENBDAUTH_FAKE_BURNER='1', OPENDISC_CHROMIUM=str(backend / paths['chromium']))
+        env.pop('PYTHONHOME', None); env.pop('OPENDISC_PYTHON', None)
+        if 'udfread' in paths: env['OPENDISC_UDFREAD'] = str(backend / paths['udfread'])
+        events = []
+        def job(tool, *arguments, okay=True):
+            command = [str(backend / paths['python']), str(backend / 'tools/native_job.py'), str(temp / 'group-ready'), str(backend / 'tools' / tool), *map(str, arguments)]
+            result = subprocess.run(command, cwd=temp, env=env, text=True, capture_output=True, timeout=120)
+            events.append(dict(tool=tool, arguments=list(map(str, arguments)), status=result.returncode, stdout=result.stdout[-10000:], stderr=result.stderr[-10000:]))
+            args.report.parent.mkdir(parents=True, exist_ok=True); args.report.write_text(json.dumps(events, indent=2))
+            if (result.returncode == 0) != okay: raise AssertionError(result.stdout + '\n' + result.stderr)
+            return result
+        job('runtime_diagnostics.py')
+        empty = temp / 'empty.bdproj'; job('native_bridge.py', 'new-disc', empty, '--name', 'Empty', '--')
+        inspected = job('native_bridge.py', 'inspect', empty); assert not json.loads(inspected.stdout)['films']
+        ffmpeg = backend / 'tools/macos/ffmpeg'
+        good = temp / 'AVC-AC3.mp4'; bad = temp / 'AVC-AAC.mp4'
+        subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-f', 'lavfi', '-i', 'color=s=1920x1080:r=24', '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000', '-t', '1', '-c:v', 'libx264', '-threads', '2', '-pix_fmt', 'yuv420p', '-level:v', '4.1', '-c:a', 'ac3', str(good)], check=True, env=env, timeout=30)
+        subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(good), '-c:v', 'copy', '-c:a', 'aac', str(bad)], check=True, env=env, timeout=30)
+        digest = hashlib.sha256(good.read_bytes()).digest()
+        project = temp / 'import.bdproj'; job('native_bridge.py', 'import-disc', project, '--name', 'Concert', '--', good)
+        summary = json.loads(job('native_bridge.py', 'inspect', project).stdout); assert len(summary['films']) == 1 and summary['films'][0]['audio'] == 1
+        job('native_bridge.py', 'import-disc', temp / 'rejected.bdproj', '--name', 'Rejected', '--', bad, okay=False)
+        assert not (temp / 'rejected.bdproj').exists() and not list(temp.glob('rejected-Media-*'))
+        assert hashlib.sha256(good.read_bytes()).digest() == digest
+        menu = temp / 'Menu'; output = temp / 'Compiled'
+        job('script_menu.py', 'init', menu, '--template', 'minimal', '--popup')
+        job('script_menu.py', 'build', menu, project, output, '--simulate')
+        job('script_menu.py', 'test', output / 'compiled.bdproj')
+        job('script_menu.py', 'verify', output)
+        bluray = job('master_disc.py', 'export', '--project', output / 'compiled.bdproj', '--out', temp / 'bdmasters', '--label', 'CONCERT', '--format', 'package', '--capacity', 'BD-25', '--allow-warnings').stdout.strip().splitlines()[-1]
+        job('master_disc.py', 'verify', bluray)
+        assert (Path(bluray) / 'Disc-Structure/BDMV/index.bdmv').is_file()
+        assert list(Path(bluray).glob('*.iso'))
+        if 'udfread' in paths: assert json.loads((Path(bluray) / 'Reports/manifest.json').read_text())['checks']['readback']['status'] == 'PASS'
+        assert hashlib.sha256(good.read_bytes()).digest() == digest
+        data = temp / 'data'; data.mkdir(); (data / 'hello.txt').write_text('OpenDisc standalone mastering')
+        master = job('master_disc.py', 'export', '--data', data, '--out', temp / 'masters', '--label', 'STANDALONE', '--format', 'iso', '--capacity', 'BD-25').stdout.strip().splitlines()[-1]
+        job('master_disc.py', 'verify', master)
+        report = json.loads((Path(master) / 'Reports/manifest.json').read_text())
+        if 'udfread' in paths: assert report['checks']['readback']['status'] == 'PASS'
+        pcm = temp / 'source.wav'
+        with wave.open(str(pcm), 'wb') as out:
+            out.setparams((2, 2, 44100, 300*588, 'NONE', 'not compressed')); out.writeframes(b'\x01\x00\xff\xff' * 300*588)
+        cd = temp / 'album.cdproj'; job('native_bridge.py', 'new-cd', cd, '--name', 'Album', '--', pcm)
+        cdmaster = job('audio_cd_master.py', 'export', cd, temp / 'cdmasters', '--format', 'both').stdout.strip().splitlines()[-1]
+        job('audio_cd_master.py', 'verify', cdmaster)
+        if copied.suffix == '.app': subprocess.run(['codesign', '--verify', '--deep', '--strict', str(copied)], check=True)
+        assert not list(backend.rglob('__pycache__')), 'Backend mutated the signed bundle with bytecode caches'
+        print(f'PASS: {len(events)} standalone CLI workflows in relocated {source.name}')
+
+
+if __name__ == '__main__': main()

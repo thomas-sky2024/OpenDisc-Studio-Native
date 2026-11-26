@@ -81,7 +81,11 @@ struct CompiledCanvas: View {
                             ForEach(0..<4) { i in
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(["X", "Y", "Width", "Height"][i]).font(.caption2).foregroundStyle(.secondary)
-                                    TextField("", value: Binding(get: { box[i] }, set: { box[i] = $0 }), format: .number).textFieldStyle(.roundedBorder)
+                                    TextField("", value: Binding(get: { box[i] }, set: { value in
+                                        box[i] = value
+                                        box[2] = min(1920, max(8, box[2])); box[3] = min(1080, max(8, box[3]))
+                                        box[0] = min(1920-box[2], max(0, box[0])); box[1] = min(1080-box[3], max(0, box[1]))
+                                    }), format: .number).textFieldStyle(.roundedBorder)
                                 }
                             }
                         }.disabled(!canEdit)

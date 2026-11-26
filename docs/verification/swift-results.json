@@ -1,0 +1,20 @@
+{
+  "sdk": "macOS 27.2",
+  "compiler": "Apple Swift 6.4.2",
+  "architecture": "arm64",
+  "core_tests": 17,
+  "app_tests": 5,
+  "failures": 0,
+  "warnings_in_final_build": 0,
+  "cases": [
+    "AVFoundation load/seek/fallback",
+    "real subprocess streaming/cancel/child termination/finally cleanup",
+    "native PCM export cancel/staging cleanup",
+    "queue FIFO/failure/removal/cancel continuation",
+    "project undo branch/save",
+    "runtime and bundled path containment",
+    "external editor conflict",
+    "geometry source buffer before save",
+    "SwiftUI delegate forwarding"
+  ]
+}

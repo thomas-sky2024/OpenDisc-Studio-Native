@@ -9,4 +9,4 @@ try:
     from PySide6.QtCore import qVersion
     print('PySide6:',PySide6.__version__,'Qt:',qVersion())
 except ImportError:
-    print('PySide6: MISSING')
+    print('Qt reference GUI: not bundled (native frontend)' if getattr(sys,'frozen',False) else 'PySide6: MISSING')

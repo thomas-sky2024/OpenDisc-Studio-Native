@@ -76,6 +76,11 @@ public struct Engine: Sendable {
         process.arguments = (isolated ? [wrapper.path, readiness.path] : []) + [config.root.appendingPathComponent(args[0]).path] + Array(args.dropFirst())
         process.currentDirectoryURL = config.root
         var env = ProcessInfo.processInfo.environment; env["PYTHONPATH"] = config.root.path; env["PYTHONUNBUFFERED"] = "1"; env["OPENBDAUTH_FAKE_BURNER"] = "1"
+        env["OPENDISC_BACKEND"] = config.root.path
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        let bundled = RuntimeDiscovery.bundledPaths(at: config.root)
+        if let chromium = bundled["chromium"] { env["OPENDISC_CHROMIUM"] = chromium.path }
+        if let udfread = bundled["udfread"] { env["OPENDISC_UDFREAD"] = udfread.path }
         env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:" + (env["PATH"] ?? "")
         process.environment = env; process.standardOutput = handle; process.standardError = handle; process.standardInput = FileHandle.nullDevice
         cancellation.install(process, readiness: isolated ? readiness : nil)

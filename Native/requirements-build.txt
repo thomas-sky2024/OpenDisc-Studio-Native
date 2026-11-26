@@ -1,0 +1,2 @@
+# Verified local packaging tool; runtime dependencies remain in the root requirements.
+pyinstaller==6.22.3

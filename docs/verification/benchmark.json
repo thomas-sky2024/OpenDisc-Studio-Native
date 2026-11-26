@@ -1,0 +1,93 @@
+{
+  "method": "Compare empty native/Qt workspace launch and peak RSS, and waveform task latency.\n\nReadiness is a workspace callback, not a measured display scanout/first paint.\nNative initial RSS excludes the on-demand Python backend. No physical drives.\n",
+  "runs": 3,
+  "summary": {
+    "native": {
+      "median_startup_seconds": 0.46056908299942734,
+      "median_peak_rss_mib": 105.4375
+    },
+    "qt_reference": {
+      "median_startup_seconds": 0.7021069999973406,
+      "median_peak_rss_mib": 167.125
+    },
+    "waveform_native": {
+      "median_task_seconds": 0.022863124999275897
+    },
+    "waveform_s": {
+      "median_task_seconds": 0.15462104199832538
+    }
+  },
+  "records": {
+    "native": [
+      {
+        "activation_policy": 0,
+        "os": "Version 27.2.1 (Build 26B131)",
+        "peak_rss_bytes": 110575616,
+        "phase": "workspace appeared",
+        "windows": [
+          {
+            "main": false,
+            "title": "OpenDisc Studio Native",
+            "visible": true
+          }
+        ],
+        "startup_seconds": 0.46056908299942734
+      },
+      {
+        "activation_policy": 0,
+        "os": "Version 27.2.1 (Build 26B131)",
+        "peak_rss_bytes": 110559232,
+        "phase": "workspace appeared",
+        "windows": [
+          {
+            "main": false,
+            "title": "OpenDisc Studio Native",
+            "visible": true
+          }
+        ],
+        "startup_seconds": 0.48877100000390783
+      },
+      {
+        "activation_policy": 0,
+        "os": "Version 27.2.1 (Build 26B131)",
+        "peak_rss_bytes": 110542848,
+        "phase": "workspace appeared",
+        "windows": [
+          {
+            "main": false,
+            "title": "OpenDisc Studio Native",
+            "visible": true
+          }
+        ],
+        "startup_seconds": 0.4405597500008298
+      }
+    ],
+    "qt_reference": [
+      {
+        "phase": "workspace appeared",
+        "peak_rss_bytes": 175423488,
+        "startup_seconds": 0.7262298339992412
+      },
+      {
+        "phase": "workspace appeared",
+        "peak_rss_bytes": 175210496,
+        "startup_seconds": 0.7021069999973406
+      },
+      {
+        "phase": "workspace appeared",
+        "peak_rss_bytes": 175243264,
+        "startup_seconds": 0.691265667002881
+      }
+    ],
+    "waveform_native": [
+      0.034366416999546345,
+      0.019593749995692633,
+      0.022863124999275897
+    ],
+    "waveform_s": [
+      0.15515774999948917,
+      0.15462104199832538,
+      0.1531810000014957
+    ]
+  }
+}

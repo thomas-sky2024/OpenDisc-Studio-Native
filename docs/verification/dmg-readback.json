@@ -1,0 +1,9 @@
+{
+  "image": "OpenDisc Studio Native 0.3.1-arm64.dmg",
+  "bytes": 260441903,
+  "sha256": "e5ed38b4cad1473b5b6f6608f68d7dd657c075b4058a20305df90004d6a9b811",
+  "app_version": "0.3.1",
+  "architecture": "arm64",
+  "signature": "ad-hoc; deep/strict verified after read-only mount",
+  "payload_matches": true
+}

@@ -34,22 +34,16 @@ The `native-n2-baseline` Git tag represents the original 404-file Native N2 rele
 2. Reproduce original N1 error: `Engine exited with 1 / Expected supported Blu-ray video elementary stream or M2TS`. N2 provides New Empty and explicit Import Containers. Run native bridge tests and verify real AVC + AC-3 MP4 import, AAC rejection with actionable message, rollback and source SHA-256. N2 was not yet confirmed on user's Mac. Verify UI file selection and both success and error paths.
 3. Run `PYTHONPATH=. OPENBDAUTH_FAKE_BURNER=1 QT_QPA_PLATFORM=offscreen python tools/test_script_release.py` with dependencies/Chromium installed; record passed, failed and skipped counts. `--gui` requests legacy Qt GUI tests if available. Keep real disc tests manual and separate.
 
-## Remaining milestones (do not mark complete without evidence)
+## Current continuation state
 
-| Stage | Current state / next acceptance criteria |
-|---|---|
-| N1 | Core bridge and project fix exist. Confirm actual macOS build, launch, project creation and diagnostics. |
-| N2 | Partial library and inspector. Complete reorder/delete/undo, non-destructive save, drag/drop, title/audio/subtitle/chapter editing, responsive layout and keyboard shortcuts. |
-| N3 | HTML/CSS/YAML editor + inline WebKit draft, compiled Chromium preview. Add syntax highlighting, full template-aware preview with local assets, diagnostics and remote interaction; preserve canonical compiler output. |
-| N4 | Read-only menu geometry. Implement editable canvas/selection/layers and pop-up preview; choose AppKit/Core Graphics/Metal based on measured needs. Avoid destructive HTML round-trip. |
-| N5 | Local AVKit preview source. Verify playback and seeking on Mac, explicit unsupported-codec fallback, no silent conversion of master assets. |
-| N6 | Native WAV parser/waveform only. Implement CD layout/editor and native BIN/CUE/WAV/CUE output with byte-exact PCM and independent readback against M4. Verify CUE semantics/physical compatibility separately. |
-| N7 | Native SHA-256 source, Python export. Add cancellable job queue, storage preflight, safe staging/cache and verification; retain Python UDF builder until equivalent Swift module is proven. |
-| N8 | Python HDMV retained; experimental popup. Port binary modules only with independent parser/fixture comparison, simulation and playback tests. BD-J runtime/Xlet/BDJO remains unimplemented. |
-| N9 | Developer app/DMG scripts only. Build on ARM64 macOS, verify Finder launch and SDK, bundle legal dependencies, measure startup/RAM/preview performance against S; standalone packaging and signing/notarization remain. |
+The real macOS continuation is documented in [NATIVE_AUDIT.md](NATIVE_AUDIT.md), including exact tests and remaining acceptance criteria for N1–N9. The supplied ZIP created a new 408-file Git baseline here; upstream history was not supplied.
+
+Implemented since the N2 snapshot: runtime discovery and actual Create Project GUI verification; non-destructive project revisions/undo and title/track/chapter editing; AppKit source editor and geometry-to-HTML canvas; AVFoundation preview checks; byte-equivalent Swift Audio CD mastering; cancellable serial jobs with streamed logs and child cleanup; an independently verified RLE port; and standalone ARM64 packaging with the Python backend, tools, Chromium, licenses and corresponding source.
+
+Next work must use the remaining-criteria table in the audit. Preserve the Python reference and add independent fixtures before replacing further modules. BD-J/Xlet/BDJO, full Swift UDF/HDMV migration, reboot recovery, richer canvas/graph tools and distribution notarization remain outstanding. Keep physical-player/CD-Text tests separate from software integrity checks.
 
 Future product milestones: UHD/BD-J and DVD-Video authoring are not implemented; retain as roadmap, not claimed capabilities.
 
 ## Validation boundary
 
-Historical S release reports 360 selected tests; N2 did not rerun the full suite. N2 archived logs report 7 Swift and 11 Python tests on Linux. See handoff verification log for this repository's fresh tests. Apple SDK, actual GUI, playback, and optical media are not covered by Linux tests. No certification of BDA/Red Book compliance. The optional GitHub Native CI workflow is unrun until pushed and triggered.
+The old Linux logs remain historical. Real Apple SDK, local GUI, AVFoundation, full Python regression and relocated-backend results are in NATIVE_AUDIT.md. Optical media/hardware certification and remote CI are not covered by these local checks. The GitHub workflow has not been pushed or triggered here.
