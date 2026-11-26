@@ -12,7 +12,7 @@ public enum MenuSourcePatch {
         let patch = """
         \(begin)
         <style>
-        #\(buttonID), #\(buttonID):focus, #\(buttonID):active {
+        [id="\(buttonID)"], [id="\(buttonID)"]:focus, [id="\(buttonID)"]:active {
           position: absolute !important;
           left: \(box[0])px !important; top: \(box[1])px !important;
           width: \(box[2])px !important; height: \(box[3])px !important;

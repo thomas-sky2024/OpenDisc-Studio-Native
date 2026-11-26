@@ -37,9 +37,12 @@ class NativeMenuParityTests(unittest.TestCase):
 
     def test_canvas_patch_rebuilds_canonical_menu(self):
         source = self.root / 'source'; init_template(source, 'minimal')
-        main = source / 'main.html'; original = main.read_text()
+        main = source / 'main.html'
+        # HTML IDs may begin with a digit; a raw #1play CSS selector is invalid.
+        original = main.read_text().replace('id="play"', 'id="1play"'); main.write_text(original)
+        manifest = source / 'disc.yaml'; manifest.write_text(manifest.read_text().replace('default: play', 'default: 1play'))
         box = [104, 600, 520, 100]
-        result = subprocess.run([str(CLI), 'menu-patch', str(main), 'play', json.dumps(box)], check=True, capture_output=True, text=True)
+        result = subprocess.run([str(CLI), 'menu-patch', str(main), '1play', json.dumps(box)], check=True, capture_output=True, text=True)
         self.assertIn(original, result.stdout); main.write_text(result.stdout)
         # Simulator needs a title reference; it creates placeholder playlists.
         media = self.root / 'simulation-placeholder.264'; media.write_bytes(b'placeholder')
@@ -47,7 +50,7 @@ class NativeMenuParityTests(unittest.TestCase):
         output = self.root / 'compiled'; build(source, project, output, True)
         model = json.loads((output / 'menu-model.json').read_text())
         page = next(p for p in model['pages'] if p['id'] == 'main')
-        self.assertEqual(next(b['box'] for b in page['buttons'] if b['id'] == 'play'), box)
+        self.assertEqual(next(b['box'] for b in page['buttons'] if b['id'] == '1play'), box)
         self.assertEqual(page['source_file'], 'main.html')
         self.assertTrue(json.loads((output / 'report.json').read_text())['simulation']['ok'])
 

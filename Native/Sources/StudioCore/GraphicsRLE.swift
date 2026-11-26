@@ -17,8 +17,8 @@ public enum GraphicsRLE {
             try Task.checkCancellation()
             var i = y*width; let end = i+width
             while i < end {
-                let color = pixels[i]; var length = 1
-                while i+length < end && pixels[i+length] == color && length < 16383 { length += 1 }
+                let color = pixels[pixels.startIndex+i]; var length = 1
+                while i+length < end && pixels[pixels.startIndex+i+length] == color && length < 16383 { length += 1 }
                 if color != 0 && length == 1 { output.append(color) }
                 else {
                     output.append(0)
@@ -38,7 +38,7 @@ public enum GraphicsRLE {
         var output = Data(); output.reserveCapacity(count); var i = 0
         func read() throws -> UInt8 {
             guard i < encoded.count else { throw EngineError.invalid("Truncated graphics RLE") }
-            defer { i += 1 }; return encoded[i]
+            defer { i += 1 }; return encoded[encoded.startIndex+i]
         }
         for _ in 0..<height {
             try Task.checkCancellation(); var line = 0
