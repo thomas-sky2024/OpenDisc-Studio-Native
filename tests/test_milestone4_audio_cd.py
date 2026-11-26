@@ -5,7 +5,7 @@ from modules.audio_cd import *
 
 class AudioCDTest(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup); self.root=Path(self.tmp.name);self.dest=self.root/'out'
+        self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup); self.root=Path(self.tmp.name).resolve();self.dest=self.root/'out'
         self.a=self.wav('a.wav',300*588,(-1234,2345)); self.b=self.wav('b.wav',450*588,(32767,-32768))
     def wav(self,name,n,values=(1,2),rate=44100,width=2,channels=2):
         p=self.root/name

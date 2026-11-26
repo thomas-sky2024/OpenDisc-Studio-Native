@@ -23,9 +23,11 @@ enum Workspace: String, CaseIterable, Identifiable {
     @Published var cd: URL?; @Published var output: URL?
     init() {
         let env = ProcessInfo.processInfo.environment, defaults = UserDefaults.standard
-        let base = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads/Bluray-burn")
-        root = env["OPENDISC_BACKEND"] ?? defaults.string(forKey: "native.n2.root") ?? base.appendingPathComponent("OpenDisc-Studio-Native-N2").path
-        python = env["OPENDISC_PYTHON"] ?? defaults.string(forKey: "native.python") ?? base.appendingPathComponent("OpenDisc-Studio-M1A/.venv/bin/python").path
+        let config = RuntimeDiscovery.configuration(environment: env,
+            savedRoot: defaults.string(forKey: "native.n2.root"), savedPython: defaults.string(forKey: "native.python"),
+            executable: Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0]),
+            resources: Bundle.main.resourceURL, workingDirectory: URL(fileURLWithPath: FileManager.default.currentDirectoryPath))
+        root = config.root.path; python = config.python.path
     }
     func saveSettings() { UserDefaults.standard.set(root, forKey: "native.n2.root"); UserDefaults.standard.set(python, forKey: "native.python") }
     func run(_ cmd: EngineCommand, name: String, onSuccess: @escaping (String)->Void = {_ in}) {
@@ -37,14 +39,24 @@ enum Workspace: String, CaseIterable, Identifiable {
         do { let s = try JSONDecoder().decode(DiscSummary.self, from: Data(text.utf8)); self.project = url; self.summary = s }
         catch { self.log = "Cannot decode project: \(error)"; self.status = "Project not opened" }
     } }
-    func choose(directory: Bool = false, multiple: Bool = false, ext: String? = nil) -> [URL] {
+    func choose(directory: Bool = false, multiple: Bool = false, ext: String? = nil, extensions: [String] = [], message: String? = nil) -> [URL] {
         let p = NSOpenPanel(); p.canChooseDirectories = directory; p.canChooseFiles = !directory; p.allowsMultipleSelection = multiple
-        if let ext, let type = UTType(filenameExtension: ext) { p.allowedContentTypes = [type] }
+        let types = (ext.map { [$0] } ?? extensions).compactMap { UTType(filenameExtension: $0) }
+        if !types.isEmpty { p.allowedContentTypes = types }
+        p.message = message ?? "Choose local files"
         return p.runModal() == .OK ? p.urls : []
     }
-    func saveURL(_ name: String) -> URL? { let p = NSSavePanel(); p.nameFieldStringValue = name; p.canCreateDirectories = true; return p.runModal() == .OK ? p.url : nil }
+    func saveURL(_ name: String) -> URL? {
+        let p = NSSavePanel(); p.nameFieldStringValue = name; p.canCreateDirectories = true
+        let ext = URL(fileURLWithPath: name).pathExtension
+        if ["bdproj", "cdproj"].contains(ext), let type = UTType(filenameExtension: ext) { p.allowedContentTypes = [type] }
+        return p.runModal() == .OK ? p.url : nil
+    }
     func newProject(cd isCD: Bool, blank: Bool = false, containers: Bool = false) {
-        let paths = blank ? [] : choose(multiple: true, ext: isCD ? "wav" : nil); guard (blank || !paths.isEmpty), let dest = saveURL(isCD ? "Album.cdproj" : "Concert.bdproj") else { return }
+        let paths = blank ? [] : choose(multiple: true,
+            extensions: isCD ? ["wav"] : containers ? ["mp4", "mov", "mkv", "m2ts", "ts", "m4v"] : ["264", "h264", "avc"],
+            message: isCD ? "Select stereo 16-bit / 44.1 kHz PCM WAV tracks" : containers ? "Copy compatible AVC and audio/subtitle streams. AAC and HEVC require externally prepared masters." : "Select AVC elementary streams. For MP4, MOV or MKV use Import Containers.")
+        guard (blank || !paths.isEmpty), let dest = saveURL(isCD ? "Album.cdproj" : "Concert.bdproj") else { return }
         let title = dest.deletingPathExtension().lastPathComponent
         run(isCD ? .createCD(dest, paths, title) : containers ? .importDisc(dest, paths, title) : .createDisc(dest, paths, title), name: "Create project") { _ in
             if isCD { self.cd = dest } else { self.openProject(dest) }
