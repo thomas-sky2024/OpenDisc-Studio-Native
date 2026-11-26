@@ -1,0 +1,35 @@
+version: 1
+engine: hdmv
+main: main
+end_mode: chain
+pages:
+  - id: main
+    file: main.html
+    default: play
+  - id: songs
+    file: songs.html
+    each: songs
+    per_page: 6
+# To enable full experimental HDMV popup, uncomment the following block:
+# popup:
+#   - id: root
+#     file: popup-full.html
+#   - id: songs
+#     file: popup-songs.html
+#     each: songs
+#     per_page: 6
+#   - id: chapters
+#     file: popup-chapters.html
+#     each: chapters
+#     requires: chapters
+#     per_page: 6
+#   - id: audio
+#     file: popup-audio.html
+#     each: audio
+#     requires: audio
+#     per_page: 6
+#   - id: subtitles
+#     file: popup-subtitles.html
+#     each: subtitles
+#     requires: subtitles
+#     per_page: 6

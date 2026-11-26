@@ -1,0 +1,7 @@
+body { background:transparent; }
+button { background:rgba(20,28,40,.94); width:320px; height:76px; font-size:30px; }
+button:active { background:#e6c78b; }
+.bar { position:absolute; bottom:90px; left:100px; display:flex; gap:18px; }
+.panel { position:absolute; left:100px; bottom:210px; display:grid; grid-template-columns:800px 800px; gap:18px; }
+.panel button { width:800px; }
+.controls { position:absolute; bottom:90px; left:100px; display:flex; gap:18px; }

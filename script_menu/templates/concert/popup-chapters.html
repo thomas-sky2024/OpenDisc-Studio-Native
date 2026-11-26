@@ -1,0 +1,3 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="popup.css"></head><body><div class="panel">
+{% for item in items %}<button id="item{{ loop.index }}" data-action="chapter:{{ item.id }}">{{ item.name }}</button>{% endfor %}
+</div><div class="controls"><button id="back" data-action="page:root">Back</button><button id="close" data-action="close">Resume</button>{% if previous %}<button id="prev" data-action="page:{{ previous }}">Previous</button>{% endif %}{% if next %}<button id="next" data-action="page:{{ next }}">Next</button>{% endif %}</div></body></html>

@@ -1,0 +1,32 @@
+name: Native macOS development checks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      OPENBDAUTH_FAKE_BURNER: '1'
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          brew install ffmpeg
+          python -m pip install -r requirements.txt -r script_menu/requirements.txt
+      - name: Native bridge and import tests
+        run: |
+          python tests/test_native_bridge.py -v
+          python tests/test_native_n2.py -v
+      - name: Build and test against Apple SDK
+        working-directory: Native
+        run: |
+          swift --version
+          xcrun --sdk macosx --show-sdk-path
+          swift test
+          swift build -c release

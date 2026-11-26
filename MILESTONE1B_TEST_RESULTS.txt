@@ -1,0 +1,39 @@
+test_disc_roundtrip_unicode (__main__.AtomicProjectSave.test_disc_roundtrip_unicode) ... ok
+test_failed_first_save_does_not_create_partial_project (__main__.AtomicProjectSave.test_failed_first_save_does_not_create_partial_project) ... ok
+test_failed_flush_preserves_existing (__main__.AtomicProjectSave.test_failed_flush_preserves_existing) ... ok
+test_failed_replace_preserves_existing (__main__.AtomicProjectSave.test_failed_replace_preserves_existing) ... ok
+test_legacy_roundtrip (__main__.AtomicProjectSave.test_legacy_roundtrip) ... ok
+test_preserves_mode_on_success (__main__.AtomicProjectSave.test_preserves_mode_on_success) ... ok
+test_serialization_error_preserves_existing (__main__.AtomicProjectSave.test_serialization_error_preserves_existing) ... ok
+test_symlink_still_points_to_target (__main__.AtomicProjectSave.test_symlink_still_points_to_target) ... ok
+test_25gb_boundary (__main__.DualLayerPreflight.test_25gb_boundary) ... ok
+test_50gb_iso_rejected_on_25gb (__main__.DualLayerPreflight.test_50gb_iso_rejected_on_25gb) ... ok
+test_50gb_rewritable_exact_capacity (__main__.DualLayerPreflight.test_50gb_rewritable_exact_capacity) ... ok
+test_50gb_rewritable_one_sector_too_large (__main__.DualLayerPreflight.test_50gb_rewritable_one_sector_too_large) ... ok
+test_macos_synthetic_dual_layer_status (__main__.DualLayerPreflight.test_macos_synthetic_dual_layer_status) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.014s
+
+OK
+test_abrupt_process_exit_releases_lock_and_keeps_snapshot (__main__.RecoveryTests.test_abrupt_process_exit_releases_lock_and_keeps_snapshot) ... ok
+test_absolute_media_path_unchanged (__main__.RecoveryTests.test_absolute_media_path_unchanged) ... ok
+test_active_sessions_not_offered (__main__.RecoveryTests.test_active_sessions_not_offered) ... ok
+test_clean_close_removes_only_owned_snapshot (__main__.RecoveryTests.test_clean_close_removes_only_owned_snapshot) ... ok
+test_corrupt_snapshot_is_not_deleted (__main__.RecoveryTests.test_corrupt_snapshot_is_not_deleted) ... ok
+test_failed_cleanup_releases_lock (__main__.RecoveryTests.test_failed_cleanup_releases_lock) ... ok
+test_failed_first_write_leaves_no_snapshot (__main__.RecoveryTests.test_failed_first_write_leaves_no_snapshot) ... ok
+test_failed_write_keeps_previous_snapshot (__main__.RecoveryTests.test_failed_write_keeps_previous_snapshot) ... ok
+test_latest_snapshot_replaces_prior (__main__.RecoveryTests.test_latest_snapshot_replaces_prior) ... ok
+test_media_paths_keep_original_location (__main__.RecoveryTests.test_media_paths_keep_original_location) ... ok
+test_multiple_sessions_sorted_newest_first (__main__.RecoveryTests.test_multiple_sessions_sorted_newest_first) ... ok
+test_only_one_process_can_claim (__main__.RecoveryTests.test_only_one_process_can_claim) ... ok
+test_original_is_untouched (__main__.RecoveryTests.test_original_is_untouched) ... ok
+test_recovered_project_can_save_separately (__main__.RecoveryTests.test_recovered_project_can_save_separately) ... ok
+test_unnamed_unicode_roundtrip (__main__.RecoveryTests.test_unnamed_unicode_roundtrip) ... ok
+test_unsupported_schema_is_not_deleted (__main__.RecoveryTests.test_unsupported_schema_is_not_deleted) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.921s
+
+OK

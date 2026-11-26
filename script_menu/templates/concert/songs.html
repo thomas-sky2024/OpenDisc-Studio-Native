@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="theme.css"></head><body><main>
+<p>PAGE {{ page }} / {{ pages }}</p><h1>Song Selection</h1>
+<div class="grid">{% for song in songs %}<button id="song{{ song.number }}" data-action="title:{{ song.id }}">{{ song.number }}. {{ song.name }}</button>{% endfor %}</div>
+<div class="footer"><button id="home" data-action="menu:main">Main Menu</button>{% if previous %}<button id="previous" data-action="menu:{{ previous }}">Previous</button>{% endif %}{% if next %}<button id="next" data-action="menu:{{ next }}">Next</button>{% endif %}</div>
+</main></body></html>

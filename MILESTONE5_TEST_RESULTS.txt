@@ -1,0 +1,497 @@
+test_arm64_header (__main__.RuntimeTests.test_arm64_header) ... ok
+test_cache_changed_file (__main__.RuntimeTests.test_cache_changed_file) ... ok
+test_cache_parameter_isolation (__main__.RuntimeTests.test_cache_parameter_isolation) ... ok
+test_cache_reuses (__main__.RuntimeTests.test_cache_reuses) ... ok
+test_change_during_compute (__main__.RuntimeTests.test_change_during_compute) ... ok
+test_clear (__main__.RuntimeTests.test_clear) ... ok
+test_clear_inflight (__main__.RuntimeTests.test_clear_inflight) ... ok
+test_disabled_cache (__main__.RuntimeTests.test_disabled_cache) ... ok
+test_finder_homebrew_fallback (__main__.RuntimeTests.test_finder_homebrew_fallback) ... ok
+test_lru (__main__.RuntimeTests.test_lru) ... ok
+test_missing (__main__.RuntimeTests.test_missing) ... ok
+test_no_mutation (__main__.RuntimeTests.test_no_mutation) ... ok
+test_real_waveform (__main__.RuntimeTests.test_real_waveform) ... ok
+test_report_missing_tools (__main__.RuntimeTests.test_report_missing_tools) ... ok
+test_theme_mapping (__main__.RuntimeTests.test_theme_mapping) ... ok
+test_truncated_header (__main__.RuntimeTests.test_truncated_header) ... ok
+test_universal_header (__main__.RuntimeTests.test_universal_header) ... ok
+test_unknown_header (__main__.RuntimeTests.test_unknown_header) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.018s
+
+OK
+test_both_payload_exact (__main__.AudioCDTest.test_both_payload_exact) ... ok
+test_capacity (__main__.AudioCDTest.test_capacity) ... ok
+test_changed_source (__main__.AudioCDTest.test_changed_source) ... ok
+test_cleanup_on_failure (__main__.AudioCDTest.test_cleanup_on_failure) ... ok
+test_cli (__main__.AudioCDTest.test_cli) ... ok
+test_continuous_album_ranges (__main__.AudioCDTest.test_continuous_album_ranges) ... ok
+test_cue_tamper (__main__.AudioCDTest.test_cue_tamper) ... ok
+test_double_pregap_blocked (__main__.AudioCDTest.test_double_pregap_blocked) ... ok
+test_extensible_pcm (__main__.AudioCDTest.test_extensible_pcm) ... ok
+test_ffmpeg_independent_decode (__main__.AudioCDTest.test_ffmpeg_independent_decode) ... ok
+test_first_pregap_blocked (__main__.AudioCDTest.test_first_pregap_blocked) ... ok
+test_full_scale_reporting (__main__.AudioCDTest.test_full_scale_reporting) ... ok
+test_gapless (__main__.AudioCDTest.test_gapless) ... ok
+test_invalid_isrc (__main__.AudioCDTest.test_invalid_isrc) ... ok
+test_limit (__main__.AudioCDTest.test_limit) ... ok
+test_metadata (__main__.AudioCDTest.test_metadata) ... ok
+test_metadata_injection (__main__.AudioCDTest.test_metadata_injection) ... ok
+test_minimum_duration (__main__.AudioCDTest.test_minimum_duration) ... ok
+test_mono (__main__.AudioCDTest.test_mono) ... ok
+test_no_overwrite (__main__.AudioCDTest.test_no_overwrite) ... ok
+test_padding_explicit (__main__.AudioCDTest.test_padding_explicit) ... ok
+test_pcm_metadata (__main__.AudioCDTest.test_pcm_metadata) ... ok
+test_project_roundtrip (__main__.AudioCDTest.test_project_roundtrip) ... ok
+test_recorded_gap_bytes (__main__.AudioCDTest.test_recorded_gap_bytes) ... ok
+test_recorded_index00 (__main__.AudioCDTest.test_recorded_index00) ... ok
+test_relative_project_source (__main__.AudioCDTest.test_relative_project_source) ... ok
+test_silent_pregap (__main__.AudioCDTest.test_silent_pregap) ... ok
+test_source_trim (__main__.AudioCDTest.test_source_trim) ... ok
+test_tamper_detected (__main__.AudioCDTest.test_tamper_detected) ... ok
+test_truncated (__main__.AudioCDTest.test_truncated) ... ok
+test_unaligned_needs_permission (__main__.AudioCDTest.test_unaligned_needs_permission) ... ok
+test_unicode_warning (__main__.AudioCDTest.test_unicode_warning) ... ok
+test_wav_only (__main__.AudioCDTest.test_wav_only) ... ok
+test_waveform (__main__.AudioCDTest.test_waveform) ... ok
+test_wrong_depth (__main__.AudioCDTest.test_wrong_depth) ... ok
+test_wrong_rate (__main__.AudioCDTest.test_wrong_rate) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 2.930s
+
+OK
+test_bad_udf_descriptor (__main__.MasterTests.test_bad_udf_descriptor) ... ok
+test_bd_folder_structure (__main__.MasterTests.test_bd_folder_structure) ... ok
+test_capacity_bound (__main__.MasterTests.test_capacity_bound) ... ok
+test_capacity_iso_overhead (__main__.MasterTests.test_capacity_iso_overhead) ... ok
+test_capacity_payload (__main__.MasterTests.test_capacity_payload) ... ok
+test_data_cd_requires_correct_fs (__main__.MasterTests.test_data_cd_requires_correct_fs) ... ok
+test_data_folder (__main__.MasterTests.test_data_folder) ... ok
+test_data_iso (__main__.MasterTests.test_data_iso) ... ok
+test_data_package (__main__.MasterTests.test_data_package) ... ok
+test_extra_file (__main__.MasterTests.test_extra_file) ... ok
+test_independent_readback (__main__.MasterTests.test_independent_readback) ... ok
+test_invalid_bd (__main__.MasterTests.test_invalid_bd) ... ok
+test_iso9660_descriptor (__main__.MasterTests.test_iso9660_descriptor) ... ok
+test_no_free_space (__main__.MasterTests.test_no_free_space) ... ok
+test_no_output_inside_source (__main__.MasterTests.test_no_output_inside_source) ... ok
+test_no_overwrite (__main__.MasterTests.test_no_overwrite) ... ok
+test_profile_not_implemented (__main__.MasterTests.test_profile_not_implemented) ... ok
+test_project_bridge (__main__.MasterTests.test_project_bridge) ... ok
+test_project_error_preserves_existing (__main__.MasterTests.test_project_error_preserves_existing) ... ok
+test_symlink (__main__.MasterTests.test_symlink) ... ok
+test_tamper (__main__.MasterTests.test_tamper) ... ok
+test_writer_failure (__main__.MasterTests.test_writer_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.254s
+
+OK
+=== test_milestone1_safety ===
+test_disc_roundtrip_unicode (__main__.AtomicProjectSave.test_disc_roundtrip_unicode) ... ok
+test_failed_first_save_does_not_create_partial_project (__main__.AtomicProjectSave.test_failed_first_save_does_not_create_partial_project) ... ok
+test_failed_flush_preserves_existing (__main__.AtomicProjectSave.test_failed_flush_preserves_existing) ... ok
+test_failed_replace_preserves_existing (__main__.AtomicProjectSave.test_failed_replace_preserves_existing) ... ok
+test_legacy_roundtrip (__main__.AtomicProjectSave.test_legacy_roundtrip) ... ok
+test_preserves_mode_on_success (__main__.AtomicProjectSave.test_preserves_mode_on_success) ... ok
+test_serialization_error_preserves_existing (__main__.AtomicProjectSave.test_serialization_error_preserves_existing) ... ok
+test_symlink_still_points_to_target (__main__.AtomicProjectSave.test_symlink_still_points_to_target) ... ok
+test_25gb_boundary (__main__.DualLayerPreflight.test_25gb_boundary) ... ok
+test_50gb_iso_rejected_on_25gb (__main__.DualLayerPreflight.test_50gb_iso_rejected_on_25gb) ... ok
+test_50gb_rewritable_exact_capacity (__main__.DualLayerPreflight.test_50gb_rewritable_exact_capacity) ... ok
+test_50gb_rewritable_one_sector_too_large (__main__.DualLayerPreflight.test_50gb_rewritable_one_sector_too_large) ... ok
+test_macos_synthetic_dual_layer_status (__main__.DualLayerPreflight.test_macos_synthetic_dual_layer_status) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.019s
+
+OK
+=== test_milestone1b_recovery ===
+test_abrupt_process_exit_releases_lock_and_keeps_snapshot (__main__.RecoveryTests.test_abrupt_process_exit_releases_lock_and_keeps_snapshot) ... ok
+test_absolute_media_path_unchanged (__main__.RecoveryTests.test_absolute_media_path_unchanged) ... ok
+test_active_sessions_not_offered (__main__.RecoveryTests.test_active_sessions_not_offered) ... ok
+test_clean_close_removes_only_owned_snapshot (__main__.RecoveryTests.test_clean_close_removes_only_owned_snapshot) ... ok
+test_corrupt_snapshot_is_not_deleted (__main__.RecoveryTests.test_corrupt_snapshot_is_not_deleted) ... ok
+test_failed_cleanup_releases_lock (__main__.RecoveryTests.test_failed_cleanup_releases_lock) ... ok
+test_failed_first_write_leaves_no_snapshot (__main__.RecoveryTests.test_failed_first_write_leaves_no_snapshot) ... ok
+test_failed_write_keeps_previous_snapshot (__main__.RecoveryTests.test_failed_write_keeps_previous_snapshot) ... ok
+test_latest_snapshot_replaces_prior (__main__.RecoveryTests.test_latest_snapshot_replaces_prior) ... ok
+test_media_paths_keep_original_location (__main__.RecoveryTests.test_media_paths_keep_original_location) ... ok
+test_multiple_sessions_sorted_newest_first (__main__.RecoveryTests.test_multiple_sessions_sorted_newest_first) ... ok
+test_only_one_process_can_claim (__main__.RecoveryTests.test_only_one_process_can_claim) ... ok
+test_original_is_untouched (__main__.RecoveryTests.test_original_is_untouched) ... ok
+test_recovered_project_can_save_separately (__main__.RecoveryTests.test_recovered_project_can_save_separately) ... ok
+test_unnamed_unicode_roundtrip (__main__.RecoveryTests.test_unnamed_unicode_roundtrip) ... ok
+test_unsupported_schema_is_not_deleted (__main__.RecoveryTests.test_unsupported_schema_is_not_deleted) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.750s
+
+OK
+=== test_milestone1d_media ===
+test_1080i50_not_progressive_warning (__main__.MediaTests.test_1080i50_not_progressive_warning) ... ok
+test_1080p60_warns (__main__.MediaTests.test_1080p60_warns) ... ok
+test_audio_codec_mismatch (__main__.MediaTests.test_audio_codec_mismatch) ... ok
+test_audio_sample_rate_warning (__main__.MediaTests.test_audio_sample_rate_warning) ... ok
+test_bad_background_image (__main__.MediaTests.test_bad_background_image) ... ok
+test_empty_file (__main__.MediaTests.test_empty_file) ... ok
+test_empty_track (__main__.MediaTests.test_empty_track) ... ok
+test_gate_allows_warnings (__main__.MediaTests.test_gate_allows_warnings) ... ok
+test_gate_blocks_and_reports (__main__.MediaTests.test_gate_blocks_and_reports) ... ok
+test_hevc_rejected (__main__.MediaTests.test_hevc_rejected) ... ok
+test_menu_background_audio_can_be_aac (__main__.MediaTests.test_menu_background_audio_can_be_aac) ... ok
+test_missing_file (__main__.MediaTests.test_missing_file) ... ok
+test_mvc_not_probed (__main__.MediaTests.test_mvc_not_probed) ... ok
+test_pcm_warning (__main__.MediaTests.test_pcm_warning) ... ok
+test_probe_command_bounded_and_bad_json (__main__.MediaTests.test_probe_command_bounded_and_bad_json) ... ok
+test_probe_timeout_blocks (__main__.MediaTests.test_probe_timeout_blocks) ... ok
+test_real_generated_avc_and_ac3 (__main__.MediaTests.test_real_generated_avc_and_ac3) ... ok
+test_same_path_probed_once_and_no_mutation (__main__.MediaTests.test_same_path_probed_once_and_no_mutation) ... ok
+test_srt_uses_actual_converter_parser (__main__.MediaTests.test_srt_uses_actual_converter_parser) ... ok
+test_subtitle_codec_mismatch (__main__.MediaTests.test_subtitle_codec_mismatch) ... ok
+test_truehd_with_ac3_core_is_not_falsely_blocked (__main__.MediaTests.test_truehd_with_ac3_core_is_not_falsely_blocked) ... ok
+test_valid_video_audio_pgs (__main__.MediaTests.test_valid_video_audio_pgs) ... ok
+test_video_warnings_do_not_block (__main__.MediaTests.test_video_warnings_do_not_block) ... ok
+test_wrong_stream_rejected (__main__.MediaTests.test_wrong_stream_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.501s
+
+OK
+=== test_milestone1dp_media ===
+test_1080i50_allowed (__main__.ProfileTests.test_1080i50_allowed) ... ok
+test_1080p50_preserves_source_cadence_in_advice (__main__.ProfileTests.test_1080p50_preserves_source_cadence_in_advice) ... ok
+test_3d_without_dependent_view_blocks (__main__.ProfileTests.test_3d_without_dependent_view_blocks) ... ok
+test_aac_not_bd_audio (__main__.ProfileTests.test_aac_not_bd_audio) ... ok
+test_ac3_bad_rate_and_bitrate (__main__.ProfileTests.test_ac3_bad_rate_and_bitrate) ... ok
+test_bad_raster_pixel_level (__main__.ProfileTests.test_bad_raster_pixel_level) ... ok
+test_cd_profile_bad_rate (__main__.ProfileTests.test_cd_profile_bad_rate) ... ok
+test_cd_profile_valid_but_not_implemented (__main__.ProfileTests.test_cd_profile_valid_but_not_implemented) ... ok
+test_container_advice_demux (__main__.ProfileTests.test_container_advice_demux) ... ok
+test_data_profile_never_claims_export (__main__.ProfileTests.test_data_profile_never_claims_export) ... ok
+test_dts_hd_profile_is_reported (__main__.ProfileTests.test_dts_hd_profile_is_reported) ... ok
+test_hevc_hd_rejects_with_avc_advice (__main__.ProfileTests.test_hevc_hd_rejects_with_avc_advice) ... ok
+test_mpeg2_and_vc1_legal_but_not_implemented (__main__.ProfileTests.test_mpeg2_and_vc1_legal_but_not_implemented) ... ok
+test_multiple_video_tracks_block (__main__.ProfileTests.test_multiple_video_tracks_block) ... ok
+test_mvc_ambiguous_raw_rate_not_blocked (__main__.ProfileTests.test_mvc_ambiguous_raw_rate_not_blocked) ... ok
+test_no_mutation (__main__.ProfileTests.test_no_mutation) ... ok
+test_preserve_lpcm_96k (__main__.ProfileTests.test_preserve_lpcm_96k) ... ok
+test_probe_error (__main__.ProfileTests.test_probe_error) ... ok
+test_profile_roundtrip_and_legacy_default (__main__.ProfileTests.test_profile_roundtrip_and_legacy_default) ... ok
+test_raw_doubled_rate_not_blocked (__main__.ProfileTests.test_raw_doubled_rate_not_blocked) ... ok
+test_real_96k_pcm (__main__.ProfileTests.test_real_96k_pcm) ... ok
+test_truehd_with_core (__main__.ProfileTests.test_truehd_with_core) ... ok
+test_uhd_bad_pixel_advises_main10 (__main__.ProfileTests.test_uhd_bad_pixel_advises_main10) ... ok
+test_uhd_is_inspection_only_not_false_invalid_codec (__main__.ProfileTests.test_uhd_is_inspection_only_not_false_invalid_codec) ... ok
+test_unknown_profile_blocks_project (__main__.ProfileTests.test_unknown_profile_blocks_project) ... ok
+test_valid_avc_metadata_not_certified (__main__.ProfileTests.test_valid_avc_metadata_not_certified) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.190s
+
+OK
+=== test_milestone1e_burn ===
+test_capabilities_preserve_reported_tokens (__main__.CapabilityTests.test_capabilities_preserve_reported_tokens) ... ok
+test_duplicate_models_blocked (__main__.CapabilityTests.test_duplicate_models_blocked) ... ok
+test_firmware (__main__.CapabilityTests.test_firmware) ... ok
+test_invalid_speeds (__main__.CapabilityTests.test_invalid_speeds) ... ok
+test_large_media_no_fixed_50gb_limit (__main__.CapabilityTests.test_large_media_no_fixed_50gb_limit) ... ok
+test_negative_sector_count_rejected (__main__.CapabilityTests.test_negative_sector_count_rejected) ... ok
+test_prefix_and_duplicate_path_not_used (__main__.CapabilityTests.test_prefix_and_duplicate_path_not_used) ... ok
+test_report_capacity_exact (__main__.CapabilityTests.test_report_capacity_exact) ... ok
+test_stale_speed_falls_back (__main__.CapabilityTests.test_stale_speed_falls_back) ... ok
+test_unique_device (__main__.CapabilityTests.test_unique_device) ... ok
+test_unknown_not_inferred (__main__.CapabilityTests.test_unknown_not_inferred) ... ok
+test_unresolved_blocks_preflight (__main__.CapabilityTests.test_unresolved_blocks_preflight) ... ok
+test_burn_uses_explicit_device_and_verify_flags (__main__.TargetTests.test_burn_uses_explicit_device_and_verify_flags) ... ok
+test_hash_matches_and_detects_change (__main__.TargetTests.test_hash_matches_and_detects_change) ... ok
+test_hash_rejects_directory (__main__.TargetTests.test_hash_rejects_directory) ... ok
+test_media_changed_blocks (__main__.TargetTests.test_media_changed_blocks) ... ok
+test_speed_changed_blocks (__main__.TargetTests.test_speed_changed_blocks) ... ok
+test_target_changed_blocks_before_popen (__main__.TargetTests.test_target_changed_blocks_before_popen) ... ok
+test_unconfirmed_erase_blocks (__main__.TargetTests.test_unconfirmed_erase_blocks) ... ok
+test_valid_target (__main__.TargetTests.test_valid_target) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.007s
+
+OK
+=== test_video_compliance ===
+test_anamorphic_aspect_ratio_dar (__main__.TestVideoCompliance.test_anamorphic_aspect_ratio_dar)
+1920x1080 mit DAR 2.39:1 (oder 1312:549) muss als anamorph erkannt werden. ... ok
+test_anamorphic_aspect_ratio_sar (__main__.TestVideoCompliance.test_anamorphic_aspect_ratio_sar)
+1920x1080 mit ungleichem SAR (z. B. 82:61) muss als anamorph erkannt werden. ... ok
+test_compliant_1080i50 (__main__.TestVideoCompliance.test_compliant_1080i50)
+1080i50 (Interlaced 25 fps / 50 Halbbilder) ist voll BD-ROM konform und erzeugt keine Warnung. ... ok
+test_compliant_1080p24 (__main__.TestVideoCompliance.test_compliant_1080p24)
+Ein standardkonformer 1080p24 Film (16:9, SAR 1:1) darf keine Warnungen erzeugen. ... ok
+test_compliant_720p50 (__main__.TestVideoCompliance.test_compliant_720p50)
+720p50 ist ein gültiges BD-Format (1280x720 50p). ... ok
+test_detect_h264_psf (__main__.TestVideoCompliance.test_detect_h264_psf)
+Testet die Erkennung von Fake-Interlaced / 25PsF anhand von SEI Optionen und SPS Header. ... ok
+test_exact_30_fps_hint (__main__.TestVideoCompliance.test_exact_30_fps_hint)
+Exakt 30/60 fps (statt 30000/1001) bekommt einen Hinweis auf den Tonversatz, NTSC-Raten nicht. ... ok
+test_multiple_warnings (__main__.TestVideoCompliance.test_multiple_warnings)
+Ein Stream mit 1080p25 UND 2.39:1 anamorph erzeugt beide Warnungen. ... ok
+test_non_standard_resolution (__main__.TestVideoCompliance.test_non_standard_resolution)
+Ein beschnittener Stream wie 1920x800 muss als unkonform gemeldet werden. ... ok
+test_probe_video_details_on_instance (__main__.TestVideoCompliance.test_probe_video_details_on_instance)
+Die Videoanalyse beim Import liest die ffprobe-Werte (v1.17.5: verwaistes @classmethod ließ jeden Import scheitern). ... ok
+test_project_state_warnings_aggregation (__main__.TestVideoCompliance.test_project_state_warnings_aggregation)
+Prüft get_all_compliance_warnings() im ProjectState. ... ok
+test_unofficial_1080p25 (__main__.TestVideoCompliance.test_unofficial_1080p25)
+1080p25 (Progressive) ist außerhalb der BD-ROM Spezifikation und muss gewarnt werden. ... ok
+test_unofficial_1080p30 (__main__.TestVideoCompliance.test_unofficial_1080p30)
+1080p30 (Progressive 29.97/30 fps) muss gewarnt werden. ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.014s
+
+OK
+=== test_milestone2a_objects ===
+test_background_inheritance (__main__.ObjectTests.test_background_inheritance) ... ok
+test_content_target (__main__.ObjectTests.test_content_target) ... ok
+test_default_focus (__main__.ObjectTests.test_default_focus) ... ok
+test_empty_menu (__main__.ObjectTests.test_empty_menu) ... ok
+test_geometry (__main__.ObjectTests.test_geometry) ... ok
+test_list_is_readonly_and_keeps_order (__main__.ObjectTests.test_list_is_readonly_and_keeps_order) ... ok
+test_navigation_targets (__main__.ObjectTests.test_navigation_targets) ... ok
+test_search (__main__.ObjectTests.test_search) ... ok
+test_subtitle_off_is_valid (__main__.ObjectTests.test_subtitle_off_is_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.008s
+
+OK
+=== test_menu_layout ===
+test_button_spec_nav_commands (__main__.TestMenuLayout.test_button_spec_nav_commands) ... ok
+test_grid_2x2_navigation (__main__.TestMenuLayout.test_grid_2x2_navigation) ... ok
+test_grid_with_odd_buttons (__main__.TestMenuLayout.test_grid_with_odd_buttons) ... ok
+test_single_button_column (__main__.TestMenuLayout.test_single_button_column) ... ok
+test_template_audio_menu (__main__.TestMenuLayout.test_template_audio_menu) ... ok
+test_template_chapter_menu (__main__.TestMenuLayout.test_template_chapter_menu) ... ok
+test_template_main_menu (__main__.TestMenuLayout.test_template_main_menu) ... ok
+test_three_button_column (__main__.TestMenuLayout.test_three_button_column) ... ok
+test_two_button_column_wrap_around (__main__.TestMenuLayout.test_two_button_column_wrap_around) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK
+=== test_menu_guides ===
+test_remove (__main__.TestEditing.test_remove) ... ok
+test_round_trip_and_cleanup (__main__.TestEditing.test_round_trip_and_cleanup) ... ok
+test_anchors (__main__.TestGeometry.test_anchors) ... ok
+test_diagonal_and_same_edge (__main__.TestGeometry.test_diagonal_and_same_edge) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.010s
+
+OK
+=== test_igs_compiler ===
+test_compile_two_button_menu (__main__.TestIGSCompiler.test_compile_two_button_menu) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.051s
+
+OK
+=== test_igs_palette ===
+test_black_pixel (__main__.TestIGSPalette.test_black_pixel) ... ok
+test_entry_255_stays_transparent (__main__.TestIGSPalette.test_entry_255_stays_transparent)
+Eintrag 255 wird nie vergeben (Panasonic löscht die Grafikebene damit). ... ok
+test_palette_builder_image (__main__.TestIGSPalette.test_palette_builder_image) ... ok
+test_pds_payload_length (__main__.TestIGSPalette.test_pds_payload_length) ... ok
+test_transparency (__main__.TestIGSPalette.test_transparency) ... ok
+test_white_pixel (__main__.TestIGSPalette.test_white_pixel) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK
+=== test_project_io ===
+test_add_and_remove_titles (__main__.TestProjectIO.test_add_and_remove_titles)
+Prüft das Hinzufügen und Entfernen von Titeln sowie den Schutz von Titel 0. ... ok
+test_backward_compatibility_properties (__main__.TestProjectIO.test_backward_compatibility_properties)
+Prüft, dass bestehende Properties direkt auf Title 0 und Title 1 delegieren. ... ok
+test_media_title_dict (__main__.TestProjectIO.test_media_title_dict)
+Prüft Serialisierung und Deserialisierung eines MediaTitle Objekts. ... ok
+test_save_and_load_project_file (__main__.TestProjectIO.test_save_and_load_project_file)
+Prüft Speichern und Laden eines gesamten Projekts als .bdproj JSON-Datei. ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+OK
+=== test_menu_author ===
+test_assemble_hdmv_disc_structure (__main__.TestMenuAuthor.test_assemble_hdmv_disc_structure) ... ok
+test_create_button_image (__main__.TestMenuAuthor.test_create_button_image) ... ok
+test_create_default_background (__main__.TestMenuAuthor.test_create_default_background) ... ok
+test_extra_meta_builder (__main__.TestMenuAuthor.test_extra_meta_builder) ... ok
+test_generate_menu_subclip_chapter_and_audio_specs (__main__.TestMenuAuthor.test_generate_menu_subclip_chapter_and_audio_specs) ... ok
+test_generate_menu_subclip_single_button (__main__.TestMenuAuthor.test_generate_menu_subclip_single_button) ... ok
+test_generate_menu_subclip_two_buttons (__main__.TestMenuAuthor.test_generate_menu_subclip_two_buttons) ... ok
+test_generate_menu_subclip_with_custom_specs (__main__.TestMenuAuthor.test_generate_menu_subclip_with_custom_specs) ... ok
+test_get_clpi_stc_range_and_pts_sync (__main__.TestMenuAuthor.test_get_clpi_stc_range_and_pts_sync) ... ok
+test_inject_menu_into_bdmv (__main__.TestMenuAuthor.test_inject_menu_into_bdmv) ... ok
+test_menu_media_and_duration_config (__main__.TestMenuAuthor.test_menu_media_and_duration_config) ... ok
+test_probe_media_duration_none (__main__.TestMenuAuthor.test_probe_media_duration_none) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 9.256s
+
+OK
+=== test_milestone2_studio ===
+test_center (__main__.StudioTests.test_center) ... ok
+test_default_style_fields_omitted (__main__.StudioTests.test_default_style_fields_omitted) ... ok
+test_existing_chapter_id_preserved (__main__.StudioTests.test_existing_chapter_id_preserved) ... ok
+test_existing_chapter_times_not_overwritten (__main__.StudioTests.test_existing_chapter_times_not_overwritten) ... ok
+test_fit_keeps_geometry (__main__.StudioTests.test_fit_keeps_geometry) ... ok
+test_fit_right_bottom (__main__.StudioTests.test_fit_right_bottom) ... ok
+test_grid (__main__.StudioTests.test_grid) ... ok
+test_grid_layout_inside_safe (__main__.StudioTests.test_grid_layout_inside_safe) ... ok
+test_igs_export_preset (__main__.StudioTests.test_igs_export_preset) ... ok
+test_motion_gate_rejects_mp4 (__main__.StudioTests.test_motion_gate_rejects_mp4) ... ok
+test_motion_report (__main__.StudioTests.test_motion_report) ... ok
+test_navigation_report (__main__.StudioTests.test_navigation_report) ... ok
+test_oversize (__main__.StudioTests.test_oversize) ... ok
+test_preset_roundtrip_and_preview (__main__.StudioTests.test_preset_roundtrip_and_preview) ... ok
+test_reject_too_many_before_change (__main__.StudioTests.test_reject_too_many_before_change) ... ok
+test_song_invalid (__main__.StudioTests.test_song_invalid) ... ok
+test_song_menu_pages (__main__.StudioTests.test_song_menu_pages) ... ok
+test_song_parse (__main__.StudioTests.test_song_parse) ... ok
+test_svg_allow_static (__main__.StudioTests.test_svg_allow_static) ... ok
+test_svg_reject_active_external (__main__.StudioTests.test_svg_reject_active_external) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.119s
+
+OK
+=== test_milestone2fg ===
+test_chain (__main__.Tests.test_chain) ... ok
+test_custom_end_reject (__main__.Tests.test_custom_end_reject) ... ok
+test_duplicate_reject (__main__.Tests.test_duplicate_reject) ... ok
+test_iso_structure (__main__.Tests.test_iso_structure) ... ok
+test_multi_item (__main__.Tests.test_multi_item) ... ok
+test_multi_mismatch (__main__.Tests.test_multi_mismatch) ... ok
+test_order (__main__.Tests.test_order) ... ok
+test_pages (__main__.Tests.test_pages) ... ok
+test_patch_preserves (__main__.Tests.test_patch_preserves) ... ok
+test_reject_3d (__main__.Tests.test_reject_3d) ... ok
+test_reject_existing_ig (__main__.Tests.test_reject_existing_ig) ... ok
+test_reject_fps (__main__.Tests.test_reject_fps) ... ok
+test_setting_roundtrip (__main__.Tests.test_setting_roundtrip) ... ok
+test_sim_popup (__main__.Tests.test_sim_popup) ... ok
+test_single (__main__.Tests.test_single) ... ok
+test_title_and_subtitles (__main__.Tests.test_title_and_subtitles) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.429s
+
+OK
+=== test_bdsim ===
+test_old_set_button_page_is_arithmetic (__main__.TestCommands.test_old_set_button_page_is_arithmetic) ... ok
+test_text_of_system_commands (__main__.TestCommands.test_text_of_system_commands) ... ok
+test_3d_film_without_output_mode_is_reported_on_3d_tv_only (__main__.TestDiscSimulation.test_3d_film_without_output_mode_is_reported_on_3d_tv_only) ... ok
+test_chapter_button_with_playlist_command_is_reported (__main__.TestDiscSimulation.test_chapter_button_with_playlist_command_is_reported) ... ok
+test_chapter_buttons_start_the_title (__main__.TestDiscSimulation.test_chapter_buttons_start_the_title) ... ok
+test_clean_disc_has_no_errors_or_warnings (__main__.TestDiscSimulation.test_clean_disc_has_no_errors_or_warnings) ... ok
+test_language_page_checks (__main__.TestDiscSimulation.test_language_page_checks) ... ok
+test_missing_bdmv (__main__.TestDiscSimulation.test_missing_bdmv) ... ok
+test_player_keys (__main__.TestDiscSimulation.test_player_keys) ... ok
+test_reads_structure (__main__.TestDiscSimulation.test_reads_structure) ... ok
+test_regression_v176_extras_button (__main__.TestDiscSimulation.test_regression_v176_extras_button) ... ok
+test_remote_choice_survives_return_to_menu (__main__.TestDiscSimulation.test_remote_choice_survives_return_to_menu)
+v1.8.6: Im Film per Fernbedienung gewählte Spuren gelten beim nächsten Start weiter. ... ok
+test_stream_choice_in_menu_is_warned (__main__.TestDiscSimulation.test_stream_choice_in_menu_is_warned)
+Disc A (v1.8.3): SetStream im Menü verwirft der Sony, wenn die Menü-Playlist die Spur nicht hat. ... ok
+test_top_menu_key_from_film (__main__.TestDiscSimulation.test_top_menu_key_from_film) ... ok
+test_top_menu_resume_after_chapter_start (__main__.TestDiscSimulation.test_top_menu_resume_after_chapter_start)
+Disc A (v1.8.3, Sony UBP-X700): Kapitel über JumpObject hinterließen eine nie verworfene Unterbrechung. ... ok
+test_unguarded_output_mode_is_hinted (__main__.TestDiscSimulation.test_unguarded_output_mode_is_hinted) ... ok
+test_unreachable_button_by_arrows (__main__.TestDiscSimulation.test_unreachable_button_by_arrows) ... ok
+test_audio_only_set_stream_turns_subtitles_off_like_libbluray (__main__.TestMachine.test_audio_only_set_stream_turns_subtitles_off_like_libbluray) ... ok
+test_guarded_output_mode_skipped_on_2d_player (__main__.TestMachine.test_guarded_output_mode_skipped_on_2d_player) ... ok
+test_ignored_operand_is_reported (__main__.TestMachine.test_ignored_operand_is_reported) ... ok
+test_jump_to_missing_title_is_reported (__main__.TestMachine.test_jump_to_missing_title_is_reported) ... ok
+test_menu_takes_over_streams_of_last_film (__main__.TestMachine.test_menu_takes_over_streams_of_last_film) ... ok
+test_old_set_button_page_is_reported (__main__.TestMachine.test_old_set_button_page_is_reported) ... ok
+test_playlist_command_in_button_is_rejected (__main__.TestMachine.test_playlist_command_in_button_is_rejected) ... ok
+test_register_arithmetic_and_compare_skip (__main__.TestMachine.test_register_arithmetic_and_compare_skip) ... ok
+test_set_button_page_ends_button_commands (__main__.TestMachine.test_set_button_page_ends_button_commands) ... ok
+test_set_output_mode_needs_3d_player (__main__.TestMachine.test_set_output_mode_needs_3d_player) ... ok
+test_set_stream_needs_two_operands (__main__.TestMachine.test_set_stream_needs_two_operands)
+v1.8.4 schrieb SetStream mit einem Operanden (0x31 …); der Sony ignorierte ihn. ... ok
+test_set_stream_writes_psr (__main__.TestMachine.test_set_stream_writes_psr) ... ok
+test_title_applies_chapter_and_stream_choice (__main__.TestMachine.test_title_applies_chapter_and_stream_choice) ... ok
+test_title_turns_subtitles_off (__main__.TestMachine.test_title_turns_subtitles_off) ... ok
+test_title_without_choice_plays_from_start (__main__.TestMachine.test_title_without_choice_plays_from_start) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 1.942s
+
+OK
+Warnung: Keine Kapitelmarke für 'None' in 00001.mpls gefunden, verwende Marke 0.
+Warnung: Keine Kapitelmarke für 'None' in 00001.mpls gefunden, verwende Marke 1.
+Warnung: Keine Kapitelmarke für 'None' in 00001.mpls gefunden, verwende Marke 0.
+Warnung: Keine Kapitelmarke für 'None' in 00001.mpls gefunden, verwende Marke 1.
+Warnung: Keine Kapitelmarke für 'None' in 00001.mpls gefunden, verwende Marke 0.
+Warnung: Keine Kapitelmarke für 'None' in 00001.mpls gefunden, verwende Marke 1.
+=== test_bdsim_scratch ===
+test_conditional_write_does_not_count (__main__.TestScratchRegisters.test_conditional_write_does_not_count) ... ok
+test_read_before_write_is_live (__main__.TestScratchRegisters.test_read_before_write_is_live) ... ok
+test_start_page_scratch (__main__.TestScratchRegisters.test_start_page_scratch) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+=== test_hdmv_opcodes ===
+test_3d_profile_check (__main__.TestHDMVOpcodes.test_3d_profile_check)
+3D-Profilprüfung vor SetOutputMode (Maske wie in libbluray). ... ok
+test_jump_object (__main__.TestHDMVOpcodes.test_jump_object) ... ok
+test_jump_title (__main__.TestHDMVOpcodes.test_jump_title) ... ok
+test_matches_reference_commands (__main__.TestHDMVOpcodes.test_matches_reference_commands)
+Byte-genaue Form der Befehle, wie sie Player erwarten (auf dem Sony UBP-X700 geprüft). ... ok
+test_play_playlist (__main__.TestHDMVOpcodes.test_play_playlist) ... ok
+test_play_playlist_at_mark (__main__.TestHDMVOpcodes.test_play_playlist_at_mark) ... ok
+test_register_commands (__main__.TestHDMVOpcodes.test_register_commands) ... ok
+test_set_button_page (__main__.TestHDMVOpcodes.test_set_button_page) ... ok
+test_set_output_mode (__main__.TestHDMVOpcodes.test_set_output_mode) ... ok
+test_set_stream_audio_and_subtitle (__main__.TestHDMVOpcodes.test_set_stream_audio_and_subtitle) ... ok
+test_set_stream_audio_only (__main__.TestHDMVOpcodes.test_set_stream_audio_only) ... ok
+test_set_stream_subtitle_off (__main__.TestHDMVOpcodes.test_set_stream_subtitle_off) ... ok
+test_set_stream_subtitle_on (__main__.TestHDMVOpcodes.test_set_stream_subtitle_on) ... ok
+test_set_system_commands_are_not_register_arithmetic (__main__.TestHDMVOpcodes.test_set_system_commands_are_not_register_arithmetic) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.001s
+
+OK
+=== test_sim_disc ===
+test_background_duration_in_whole_frames (__main__.TestPlaceholders.test_background_duration_in_whole_frames)
+Wie ffmpeg/tsMuxeR: 10 s bei 23,976 fps sind 240 Bilder = 450450 Takte (gemessen am echten Export). ... ok
+test_film_playlist_3d (__main__.TestPlaceholders.test_film_playlist_3d) ... ok
+test_film_playlist_like_tsmuxer (__main__.TestPlaceholders.test_film_playlist_like_tsmuxer) ... ok
+test_3d_film (__main__.TestSimulationDisc.test_3d_film)
+Disc B: 3D-Hauptfilm – Playlist mit 3D-Erweiterung, Clip-Nummern wie nach dem 3D-Muxen. ... ok
+test_disc_a_chapters_and_languages (__main__.TestSimulationDisc.test_disc_a_chapters_and_languages)
+Disc A: Kapitelmenü über zwei Seiten, Ton & Untertitel. Jeder Kapitel-Button startet an ... ok
+test_disc_without_menu (__main__.TestSimulationDisc.test_disc_without_menu) ... ok
+test_export_problems_are_reported (__main__.TestSimulationDisc.test_export_problems_are_reported) ... ok
+test_menu_background_image (__main__.TestSimulationDisc.test_menu_background_image) ... ok
+test_runs_without_external_tools (__main__.TestSimulationDisc.test_runs_without_external_tools)
+Weder tsMuxeR noch ffmpeg/ffprobe: kein Prozess wird gestartet. ... ok
+test_several_films (__main__.TestSimulationDisc.test_several_films) ... ok
+test_starter_project (__main__.TestSimulationDisc.test_starter_project) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.039s
+
+OK
+Selected release test groups completed successfully.
+
+Additional test_external_tools.py: 8/8 OK.
+GUI: not run (PySide6 missing).
+Benchmark: 60s stereo synthetic PCM, 600 bins: 0.15845s, 0.00071s, 0.00072s (Linux x86_64).

@@ -1,0 +1,41 @@
+=== New headless regression tests ===
+test_disc_roundtrip_unicode (__main__.AtomicProjectSave.test_disc_roundtrip_unicode) ... ok
+test_failed_first_save_does_not_create_partial_project (__main__.AtomicProjectSave.test_failed_first_save_does_not_create_partial_project) ... ok
+test_failed_flush_preserves_existing (__main__.AtomicProjectSave.test_failed_flush_preserves_existing) ... ok
+test_failed_replace_preserves_existing (__main__.AtomicProjectSave.test_failed_replace_preserves_existing) ... ok
+test_legacy_roundtrip (__main__.AtomicProjectSave.test_legacy_roundtrip) ... ok
+test_preserves_mode_on_success (__main__.AtomicProjectSave.test_preserves_mode_on_success) ... ok
+test_serialization_error_preserves_existing (__main__.AtomicProjectSave.test_serialization_error_preserves_existing) ... ok
+test_symlink_still_points_to_target (__main__.AtomicProjectSave.test_symlink_still_points_to_target) ... ok
+test_25gb_boundary (__main__.DualLayerPreflight.test_25gb_boundary) ... ok
+test_50gb_iso_rejected_on_25gb (__main__.DualLayerPreflight.test_50gb_iso_rejected_on_25gb) ... ok
+test_50gb_rewritable_exact_capacity (__main__.DualLayerPreflight.test_50gb_rewritable_exact_capacity) ... ok
+test_50gb_rewritable_one_sector_too_large (__main__.DualLayerPreflight.test_50gb_rewritable_one_sector_too_large) ... ok
+test_macos_synthetic_dual_layer_status (__main__.DualLayerPreflight.test_macos_synthetic_dual_layer_status) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.017s
+
+OK
+=== Legacy project tests ===
+test_add_and_remove_titles (__main__.TestProjectIO.test_add_and_remove_titles)
+Prüft das Hinzufügen und Entfernen von Titeln sowie den Schutz von Titel 0. ... ok
+test_backward_compatibility_properties (__main__.TestProjectIO.test_backward_compatibility_properties)
+Prüft, dass bestehende Properties direkt auf Title 0 und Title 1 delegieren. ... ok
+test_media_title_dict (__main__.TestProjectIO.test_media_title_dict)
+Prüft Serialisierung und Deserialisierung eines MediaTitle Objekts. ... ok
+test_save_and_load_project_file (__main__.TestProjectIO.test_save_and_load_project_file)
+Prüft Speichern und Laden eines gesamten Projekts als .bdproj JSON-Datei. ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+OK
+=== Selected Qt-free upstream tests (bypass Qt-only package teardown) ===
+.....................s..s.
+----------------------------------------------------------------------
+Ran 26 tests in 0.030s
+
+OK (skipped=2)
+=== Syntax compilation ===
+OK

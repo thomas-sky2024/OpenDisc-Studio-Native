@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="popup.css"></head><body><div class="bar">
+<button id="resume" data-action="close">Resume</button><button id="songs" data-action="page:songs">Songs</button>
+{% if current.chapters %}<button id="chapters" data-action="page:chapters">Chapters</button>{% endif %}
+{% if current.audio %}<button id="audio" data-action="page:audio">Audio</button>{% endif %}
+{% if current.subtitles %}<button id="subtitles" data-action="page:subtitles">Subtitles</button>{% endif %}
+</div></body></html>

@@ -1,0 +1,4 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="theme.css"></head><body><main>
+<p>THE LIVE COLLECTION</p><h1>The Collection</h1>
+<nav><button id="play" data-action="title:{{ titles[0].id }}">{% if end_mode == 'single' %}Play First Title{% elif end_mode == 'repeat' %}Repeat Playlist{% elif end_mode == 'keep' %}Play First Title{% else %}Play All{% endif %}</button><button id="songs" data-action="menu:songs">Song Selection</button></nav>
+</main></body></html>

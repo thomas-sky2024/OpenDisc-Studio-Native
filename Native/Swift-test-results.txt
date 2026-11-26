@@ -1,0 +1,64 @@
+[0/1] Planning build
+Building for debugging...
+[0/15] Write sources
+[3/15] Write swift-version--1BA0962812E73E12.txt
+[5/17] Emitting module StudioCore
+[6/17] Compiling StudioCore MenuModel.swift
+[7/18] Wrapping AST for StudioCore for debugging
+[9/25] Compiling OpenDiscNative AppleViews.swift
+[10/25] Compiling OpenDiscNative App.swift
+[11/25] Emitting module OpenDiscNative
+[12/26] Wrapping AST for OpenDiscNative for debugging
+[13/26] Write Objects.LinkFileList
+[15/26] Compiling StudioCoreTests MenuTests.swift
+[16/26] Compiling StudioCoreTests EngineTests.swift
+[17/26] Compiling StudioCoreTests PCMTests.swift
+[18/26] Emitting module StudioCoreTests
+[19/27] /mnt/data/n2work/OpenDisc-Studio-Native/Native/.build/x86_64-unknown-linux-gnu/debug/OpenDiscNativePackageDiscoveredTests.derived/all-discovered-tests.swift
+[20/28] Write sources
+[21/28] Wrapping AST for StudioCoreTests for debugging
+[23/31] Compiling OpenDiscNativePackageDiscoveredTests StudioCoreTests.swift
+[24/31] Emitting module OpenDiscNativePackageDiscoveredTests
+[25/31] Compiling OpenDiscNativePackageDiscoveredTests all-discovered-tests.swift
+[25/32] Linking OpenDiscNative
+[27/32] /mnt/data/n2work/OpenDisc-Studio-Native/Native/.build/x86_64-unknown-linux-gnu/debug/OpenDiscNativePackageTests.derived/runner.swift
+[28/33] Write sources
+[29/33] Wrapping AST for OpenDiscNativePackageDiscoveredTests for debugging
+[31/35] Compiling OpenDiscNativePackageTests runner.swift
+[32/35] Emitting module OpenDiscNativePackageTests
+[33/35] Write Objects.LinkFileList
+[34/35] Linking OpenDiscNativePackageTests.xctest
+Build complete! (1.74s)
+Test Suite 'All tests' started at 2026-11-26 09:04:31.802
+Test Suite 'debug.xctest' started at 2026-11-26 09:04:31.803
+Test Suite 'EngineTests' started at 2026-11-26 09:04:31.803
+Test Case 'EngineTests.testArguments' started at 2026-11-26 09:04:31.803
+Test Case 'EngineTests.testArguments' passed (0.001 seconds)
+Test Case 'EngineTests.testJSON' started at 2026-11-26 09:04:31.804
+Test Case 'EngineTests.testJSON' passed (0.103 seconds)
+Test Case 'EngineTests.testMissingPython' started at 2026-11-26 09:04:31.907
+Test Case 'EngineTests.testMissingPython' passed (0.102 seconds)
+Test Case 'EngineTests.testProcessArgumentsAndFailure' started at 2026-11-26 09:04:32.008
+Test Case 'EngineTests.testProcessArgumentsAndFailure' passed (0.132 seconds)
+Test Suite 'EngineTests' passed at 2026-11-26 09:04:32.140
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.337 (0.337) seconds
+Test Suite 'MenuTests' started at 2026-11-26 09:04:32.140
+Test Case 'MenuTests.testPageLookup' started at 2026-11-26 09:04:32.140
+Test Case 'MenuTests.testPageLookup' passed (0.001 seconds)
+Test Suite 'MenuTests' passed at 2026-11-26 09:04:32.141
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PCMTests' started at 2026-11-26 09:04:32.141
+Test Case 'PCMTests.testPCM' started at 2026-11-26 09:04:32.141
+Test Case 'PCMTests.testPCM' passed (0.002 seconds)
+Test Case 'PCMTests.testWrongRate' started at 2026-11-26 09:04:32.143
+Test Case 'PCMTests.testWrongRate' passed (0.001 seconds)
+Test Suite 'PCMTests' passed at 2026-11-26 09:04:32.144
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'debug.xctest' passed at 2026-11-26 09:04:32.144
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.341 (0.341) seconds
+Test Suite 'All tests' passed at 2026-11-26 09:04:32.144
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.341 (0.341) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.1 (c9d57c83568b06d)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

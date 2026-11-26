@@ -1,0 +1,11 @@
+test_aac_rejected_without_artifacts (__main__.NativeImportTests.test_aac_rejected_without_artifacts) ... ok
+test_container_requires_consent (__main__.NativeImportTests.test_container_requires_consent) ... ok
+test_edit_copy (__main__.NativeImportTests.test_edit_copy) ... ok
+test_empty (__main__.NativeImportTests.test_empty) ... ok
+test_real_avc_ac3_import (__main__.NativeImportTests.test_real_avc_ac3_import) ... ok
+test_rollback_batch (__main__.NativeImportTests.test_rollback_batch) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.154s
+
+OK

@@ -1,0 +1,86 @@
+test_alias_yaml (__main__.ScriptTests.test_alias_yaml) ... ok
+test_asset_outside (__main__.ScriptTests.test_asset_outside) ... ok
+test_bad_action (__main__.ScriptTests.test_bad_action) ... ok
+test_bdj_blocked (__main__.ScriptTests.test_bdj_blocked) ... ok
+test_duplicate_yaml (__main__.ScriptTests.test_duplicate_yaml) ... ok
+test_html_and_popup_binary (__main__.ScriptTests.test_html_and_popup_binary) ... ok
+test_named_actions (__main__.ScriptTests.test_named_actions) ... ok
+test_no_overwrite (__main__.ScriptTests.test_no_overwrite) ... ok
+test_pagination (__main__.ScriptTests.test_pagination) ... ok
+test_reject_animation (__main__.ScriptTests.test_reject_animation) ... ok
+test_reject_external_asset (__main__.ScriptTests.test_reject_external_asset) ... ok
+test_reject_script_and_no_publish (__main__.ScriptTests.test_reject_script_and_no_publish) ... ok
+test_schema (__main__.ScriptTests.test_schema) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 23.136s
+
+OK
+
+Regression log (selected release groups):
+Ran 18 tests in 0.574s
+OK
+Ran 18 tests in 0.019s
+OK
+Ran 36 tests in 2.963s
+OK
+Ran 22 tests in 0.272s
+OK
+=== test_milestone1_safety ===
+Ran 13 tests in 0.017s
+OK
+=== test_milestone1b_recovery ===
+Ran 16 tests in 0.813s
+OK
+=== test_milestone1d_media ===
+Ran 24 tests in 0.452s
+OK
+=== test_milestone1dp_media ===
+Ran 26 tests in 0.203s
+OK
+=== test_milestone1e_burn ===
+Ran 20 tests in 0.010s
+OK
+=== test_video_compliance ===
+Ran 13 tests in 0.012s
+OK
+=== test_milestone2a_objects ===
+Ran 9 tests in 0.008s
+OK
+=== test_menu_layout ===
+Ran 9 tests in 0.001s
+OK
+=== test_menu_guides ===
+Ran 4 tests in 0.006s
+OK
+=== test_igs_compiler ===
+Ran 1 test in 0.052s
+OK
+=== test_igs_palette ===
+Ran 6 tests in 0.002s
+OK
+=== test_project_io ===
+Ran 4 tests in 0.003s
+OK
+=== test_menu_author ===
+Ran 12 tests in 10.067s
+OK
+=== test_milestone2_studio ===
+Ran 20 tests in 0.144s
+OK
+=== test_milestone2fg ===
+Ran 16 tests in 1.488s
+OK
+=== test_bdsim ===
+Ran 32 tests in 2.014s
+OK
+=== test_bdsim_scratch ===
+Ran 3 tests in 0.000s
+OK
+=== test_hdmv_opcodes ===
+Ran 14 tests in 0.000s
+OK
+=== test_sim_disc ===
+Ran 11 tests in 1.547s
+OK
+Selected release test groups completed successfully.
