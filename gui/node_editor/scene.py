@@ -1145,7 +1145,12 @@ class NodeScene(QGraphicsScene):
         frame_id = frame.frame_id
         act = menu.addAction(tr("graph_frame_rename"))
         act.triggered.connect(lambda: self.rename_frame(frame_id))
-        colors = menu.addMenu(tr("graph_color"))
+        # Keep the Python wrapper alive as well as its Qt parent. PySide 6.11
+        # can otherwise delete this submenu when a temporary action.menu()
+        # wrapper is collected before the next access.
+        colors = QMenu(tr("graph_color"), menu)
+        menu.addMenu(colors)
+        menu._frame_colors = colors
         for color, key in zip(FRAME_COLORS, FRAME_COLOR_KEYS):
             name = tr("graph_color_" + key)
             pix = QtGui.QPixmap(14, 14)

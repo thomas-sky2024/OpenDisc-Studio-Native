@@ -14,7 +14,7 @@ BADGE = re.compile(r"\[!\[Version ([^\]]+)\]\(https://img\.shields\.io/badge/Ver
 
 class TestReadmeVersion(unittest.TestCase):
     def test_badge_matches_app_version(self):
-        for name in ("README.md", "README.de.md"):
+        for name in ("README.upstream.md", "README.de.md"):
             with self.subTest(readme=name):
                 with open(os.path.join(ROOT, name), encoding="utf-8") as f:
                     match = BADGE.search(f.read())

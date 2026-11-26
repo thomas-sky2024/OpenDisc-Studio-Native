@@ -6,7 +6,7 @@ from modules.master_readback import readback_udf
 
 class MasterTests(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name).resolve()
         self.src=self.root/'data';self.src.mkdir();(self.src/'hello.txt').write_text('Hello');(self.src/'nested').mkdir();(self.src/'nested'/'music.flac').write_bytes(bytes(range(256))*20);(self.src/'empty').mkdir();self.out=self.root/'out'
     def make(self,mode='package',**kw): return master(self.out,'A / Album',mode,data_source=self.src,**kw)
     def manifest(self,p): return json.loads((p/'Reports'/'manifest.json').read_text())

@@ -460,7 +460,8 @@ class TestBurnFlow(unittest.TestCase):
 class TestWindowsInApp(unittest.TestCase):
     def test_backend_selected_on_windows(self):
         from modules.burn import get_backend
-        with mock.patch.object(sys, "platform", "win32"), \
+        with mock.patch.dict(os.environ, {"OPENBDAUTH_FAKE_BURNER": "0"}), \
+                mock.patch.object(sys, "platform", "win32"), \
                 mock.patch.object(windows, "_comtypes", lambda: None):
             backend = get_backend()
         self.assertIsInstance(backend, windows.WindowsBackend)

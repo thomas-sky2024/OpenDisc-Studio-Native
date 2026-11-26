@@ -265,7 +265,8 @@ class TestRealXorriso(unittest.TestCase):
 class TestLinuxInApp(unittest.TestCase):
     def test_backend_selected_on_linux(self):
         from modules.burn import get_backend
-        with mock.patch.object(sys, "platform", "linux"), \
+        with mock.patch.dict(os.environ, {"OPENBDAUTH_FAKE_BURNER": "0"}), \
+                mock.patch.object(sys, "platform", "linux"), \
                 mock.patch.object(linux, "xorriso_path", return_value="/usr/bin/xorriso"):
             backend = get_backend()
         self.assertIsInstance(backend, linux.LinuxBackend)

@@ -44,6 +44,12 @@ class PrepareCase(unittest.TestCase):
         self.win.show()
         self.page = self.win.prepare_page
         self.ctrl = self.win.controller
+        # The newer metadata gate emits recommendations via an instance modal.
+        # Keep actual inspection enabled, collect its reports without waiting for
+        # a human to dismiss an offscreen dialog during queue tests.
+        self.media_reports = []
+        self.page.importer.media_report.disconnect(self.win.show_media_report)
+        self.page.importer.media_report.connect(self.media_reports.append)
         self.warnings, self.messages = [], []
         self.page.status.connect(self.messages.append)
         patcher = mock.patch.object(QMessageBox, "warning", side_effect=lambda *a: self.warnings.append(a[2]))

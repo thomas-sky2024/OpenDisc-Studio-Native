@@ -133,7 +133,8 @@ class TestExportDialog(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.ctrl.set_settings("Ziel", output_path=os.path.join(tmp.name, "ziel"))
-        with mock.patch("core.media_preflight.export_gate", return_value=False) as gate, \
+        with mock.patch("core.professional_media.project_reports", return_value=[]), \
+                mock.patch("core.media_preflight.export_gate", return_value=False) as gate, \
                 mock.patch("modules.disc_export.export_disc") as mux:
             self.dialog.start_export()
             self.dialog.thread.wait()
@@ -157,7 +158,8 @@ class TestExportDialog(unittest.TestCase):
             return True, "ok"
 
         self.assertFalse(self.dialog.btn_simulate.isVisibleTo(self.dialog))
-        with mock.patch("core.media_preflight.export_gate", return_value=True), \
+        with mock.patch("core.professional_media.project_reports", return_value=[]), \
+                mock.patch("core.media_preflight.export_gate", return_value=True), \
                 mock.patch("modules.disc_export.export_disc", side_effect=fake_export):
             self.dialog.start_export()
             self.dialog.thread.wait()
