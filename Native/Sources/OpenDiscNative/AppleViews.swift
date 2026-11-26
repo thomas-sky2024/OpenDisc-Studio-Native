@@ -43,30 +43,3 @@ func nativeSHA256(_ file: URL) throws -> String {
     return hash.finalize().map{String(format:"%02x",$0)}.joined()
 }
 #endif
-#if os(macOS)
-struct CompiledCanvas: View {
-    let image:NSImage
-    let page:CompiledMenuModel.Page?
-    @State private var selected:String?
-    @State private var showBounds=true
-    var body:some View { VStack(alignment:.leading,spacing:6) {
-        Toggle("Button bounds",isOn:$showBounds).toggleStyle(.checkbox)
-        GeometryReader { proxy in
-            let w=min(proxy.size.width,proxy.size.height*16/9), h=w*9/16
-            ZStack {
-                Image(nsImage:image).resizable().frame(width:w,height:h)
-                if showBounds, let page {
-                    ForEach(page.buttons) { b in
-                        if b.box.count==4, b.box[2]>0, b.box[3]>0, b.box[0]>=0,b.box[1]>=0,b.box[0]+b.box[2]<=1920,b.box[1]+b.box[3]<=1080 {
-                            Button { selected=b.id } label: {
-                                Rectangle().fill(Color.accentColor.opacity(selected==b.id ? 0.30 : 0.06)).overlay(Rectangle().stroke(selected==b.id ? Color.yellow : Color.accentColor,lineWidth:1))
-                            }.buttonStyle(.plain).frame(width:Double(b.box[2])*w/1920,height:Double(b.box[3])*h/1080).position(x:(Double(b.box[0])+Double(b.box[2])/2)*w/1920,y:(Double(b.box[1])+Double(b.box[3])/2)*h/1080)
-                        }
-                    }
-                }
-            }.frame(width:w,height:h).frame(maxWidth:.infinity,maxHeight:.infinity)
-        }.background(Color.black)
-        if let b=page?.buttons.first(where:{$0.id==selected}) { Text("\(b.label) · \(b.action)").font(.caption).textSelection(.enabled);Text("Bounds: \(b.box.map(String.init).joined(separator:", "))").font(.caption.monospaced()).foregroundStyle(.secondary) }
-    } }
-}
-#endif

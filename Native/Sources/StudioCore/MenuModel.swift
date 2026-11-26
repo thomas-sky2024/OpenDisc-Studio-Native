@@ -6,9 +6,13 @@ public struct CompiledMenuModel: Decodable, Sendable {
             public let id:String, action:String, label:String
             public let box:[Int]
             public let nav:[String:String]
+            public let images:[String:String]?
         }
         public let id:String
         public let buttons:[Button]
+        public let source_file:String?
+        public let background:String?
+        public let `default`:String?
     }
     public let pages:[Page]
     public let popups:[String:[Page]]

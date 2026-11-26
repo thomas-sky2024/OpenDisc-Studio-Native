@@ -14,8 +14,7 @@ struct ProjectView: View {
     @State private var language = "und"
     @State private var itemKind = "audio"
     @State private var selectedItem: String?
-    @State private var player: AVPlayer?
-    @State private var previewName = ""
+    @StateObject private var playback = SourcePlayback()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -82,12 +81,14 @@ struct ProjectView: View {
                                 Text("SOURCE PREVIEW").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                                 Spacer()
                                 Button("Choose…") {
-                                    if let u = s.choose().first { player?.pause(); player = AVPlayer(url: u); previewName = u.lastPathComponent }
+                                    if let u = s.choose().first { Task { await playback.load(u) } }
                                 }
                             }
-                            if let player {
+                            if let player = playback.player {
                                 VideoPlayer(player: player).frame(height: 180)
-                                HStack { Text(previewName).font(.caption).lineLimit(1); Spacer(); Button("Close") { player.pause(); self.player = nil } }
+                                HStack { Text(playback.message).font(.caption).lineLimit(1); Spacer(); Button("Close") { playback.stop() } }
+                            } else {
+                                Text(playback.message).font(.caption).foregroundStyle(.secondary)
                             }
                             Text("AVFoundation source preview. Raw AVC and unsupported codecs require a compatible preview file.")
                                 .font(.caption).foregroundStyle(.secondary)
@@ -112,7 +113,7 @@ struct ProjectView: View {
                 syncSelection()
             }
             .onAppear { if selected == nil { selected = s.summary?.films.first?.id }; syncSelection() }
-            .onDisappear { player?.pause() }
+            .onDisappear { playback.stop() }
     }
     private var creationControls: some View {
         HStack {

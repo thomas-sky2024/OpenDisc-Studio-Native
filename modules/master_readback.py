@@ -6,6 +6,10 @@ import hashlib, os
 def readback_udf(image, expected):
     """Return a scoped status. Missing optional library is not a successful readback."""
     name=find_library('udfread')
+    # Finder and Python launched outside a login shell do not search Homebrew's
+    # library directory. Prefer the selected system library, then local installs.
+    if not name and __import__('sys').platform == 'darwin':
+        name=next((p for p in ('/opt/homebrew/lib/libudfread.dylib','/usr/local/lib/libudfread.dylib') if os.path.isfile(p)),None)
     if not name: return {'status':'NOT_RUN','reason':'Optional libudfread not available; verify mounted ISO separately.'}
     try: lib=C.CDLL(name)
     except OSError as e: return {'status':'NOT_RUN','reason':str(e)}

@@ -8,10 +8,26 @@ public struct PCMOverview: Sendable {
     public var seconds: Double { Double(frames) / 44100 }
     public var sectorAligned: Bool { frames % 588 == 0 }
 }
+public struct PCMFile: Sendable {
+    public let url: URL
+    public let offset: UInt64
+    public let frames: Int
+    let signature: [String]
+    static func signature(_ url: URL) throws -> [String] {
+        let a = try FileManager.default.attributesOfItem(atPath: url.path)
+        return [String(describing: a[.systemNumber]), String(describing: a[.systemFileNumber]),
+                String(describing: a[.size]), String((a[.modificationDate] as? Date)?.timeIntervalSince1970.bitPattern ?? 0),
+                String((a[.creationDate] as? Date)?.timeIntervalSince1970.bitPattern ?? 0)]
+    }
+    public func checkUnchanged() throws {
+        guard try Self.signature(url) == signature else { throw EngineError.invalid("Source WAV changed during processing: \(url.lastPathComponent)") }
+    }
+}
 /// Read-only, streaming RIFF PCM waveform. Authoritative CD validation/export remains S.
 public enum NativePCM {
-    public static func analyze(_ url: URL, bins: Int = 512) throws -> PCMOverview {
-        guard (1...4096).contains(bins) else { throw EngineError.invalid("Invalid waveform resolution") }
+    public static func inspect(_ source: URL) throws -> PCMFile {
+        let url = source.resolvingSymlinksInPath()
+        let signature = try PCMFile.signature(url)
         let h = try FileHandle(forReadingFrom: url); defer { try? h.close() }
         let length = try h.seekToEnd(); try h.seek(toOffset: 0)
         func read(_ n: Int) throws -> Data { let d = try h.read(upToCount: n) ?? Data(); guard d.count == n else { throw EngineError.invalid("Truncated WAV") }; return d }
@@ -40,9 +56,17 @@ public enum NativePCM {
             try h.seek(toOffset:next)
         }
         guard fmt, let (offset,size)=payload else { throw EngineError.invalid("Missing PCM data") }
-        let frames=Int(size/4), count=min(bins,frames)
+        let info = PCMFile(url: url, offset: offset, frames: Int(size/4), signature: signature)
+        try info.checkUnchanged(); return info
+    }
+    public static func analyze(_ url: URL, bins: Int = 512) throws -> PCMOverview {
+        guard (1...4096).contains(bins) else { throw EngineError.invalid("Invalid waveform resolution") }
+        let info = try inspect(url)
+        let h = try FileHandle(forReadingFrom: info.url); defer { try? h.close() }
+        func read(_ n: Int) throws -> Data { let d = try h.read(upToCount: n) ?? Data(); guard d.count == n else { throw EngineError.invalid("Truncated WAV") }; return d }
+        let frames=info.frames, count=min(bins,frames)
         var l=Array(repeating:0.0,count:count),r=l; var done=0
-        try h.seek(toOffset:offset)
+        try h.seek(toOffset:info.offset)
         while done<frames {
             let n=min(16384,frames-done); let data=try read(n*4)
             data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
@@ -54,6 +78,7 @@ public enum NativePCM {
                 }
             };done+=n
         }
+        try info.checkUnchanged()
         return PCMOverview(frames:frames,left:l,right:r)
     }
 }

@@ -23,6 +23,11 @@ enum Workspace: String, CaseIterable, Identifiable {
     @Published var cd: URL?; @Published var output: URL?
     @Published var history = ProjectHistory()
     @Published var workspace: Workspace? = .project
+    @Published var showLog = false
+    @Published var cdProject: AudioCDProject?
+    @Published var cdSelection: Int?
+    @Published var cdDirty = false
+    @Published var cdOverview = ""
     init() {
         let env = ProcessInfo.processInfo.environment, defaults = UserDefaults.standard
         let config = RuntimeDiscovery.configuration(environment: env,
@@ -35,7 +40,7 @@ enum Workspace: String, CaseIterable, Identifiable {
     func run(_ cmd: EngineCommand, name: String, onSuccess: @escaping (String)->Void = {_ in}) {
         guard !busy else { return }; busy = true; status = name; log = "Running \(name)…\nThe interface remains available; wait for this job before starting another."
         let engine = Engine(.init(root: URL(fileURLWithPath: root), python: URL(fileURLWithPath: python)))
-        Task { do { let result = try await engine.run(cmd); log = result.output; status = "Completed: \(name)"; busy = false; onSuccess(result.output) } catch { log = error.localizedDescription; status = "Failed: \(name)"; busy = false } }
+        Task { do { let result = try await engine.run(cmd); log = result.output; status = "Completed: \(name)"; busy = false; onSuccess(result.output) } catch { log = error.localizedDescription; status = "Failed: \(name)"; showLog = true; busy = false } }
     }
     func openProject(_ url: URL, revision: Bool = false, loaded: @escaping () -> Void = {}) {
         if !revision && !confirmDiscardProject() { return }
@@ -105,6 +110,15 @@ enum Workspace: String, CaseIterable, Identifiable {
     }
     func canClose() -> Bool {
         if busy { status = "Wait for the current job before closing."; return false }
+        if cdDirty {
+            let a = NSAlert(); a.messageText = "Save your Audio CD layout?"
+            a.addButton(withTitle: "Save Copy…"); a.addButton(withTitle: "Discard"); a.addButton(withTitle: "Cancel")
+            switch a.runModal() {
+            case .alertFirstButtonReturn: saveCDCopy(); if cdDirty { return false }
+            case .alertSecondButtonReturn: break
+            default: return false
+            }
+        }
         if dirty {
             let a = NSAlert(); a.messageText = "Save menu source changes?"
             a.addButton(withTitle: "Save"); a.addButton(withTitle: "Discard"); a.addButton(withTitle: "Cancel")
@@ -125,6 +139,11 @@ enum Workspace: String, CaseIterable, Identifiable {
             }
         }
         return true
+    }
+    func saveCDCopy() {
+        guard let cdProject, let url = saveURL(cdProject.title+".cdproj") else { return }
+        do { try cdProject.saveNew(url); cd = url; cdDirty = false }
+        catch { log = error.localizedDescription; showLog = true }
     }
     func captureOutput(_ text: String, fallback: URL) {
         let last = text.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
@@ -156,6 +175,16 @@ enum Workspace: String, CaseIterable, Identifiable {
         guard let selectedFile, let source, selectedFile.resolvingSymlinksInPath().path.hasPrefix(source.resolvingSymlinksInPath().path + "/") else { return }
         do { try code.write(to: selectedFile, atomically: true, encoding: .utf8); dirty = false; status = "Source saved — rebuild required"; build = nil; compiled = nil; previews = []; preview = nil }
         catch { status = error.localizedDescription }
+    }
+    func applyGeometry(_ page: CompiledMenuModel.Page, button: String, box: [Int]) {
+        guard !busy, !dirty, let source, let file = page.source_file else { status = "Save source before applying a canvas change."; return }
+        let url = source.appendingPathComponent(file)
+        openFile(url)
+        guard selectedFile == url else { return }
+        do {
+            code = try MenuSourcePatch.applying(to: code, buttonID: button, box: box)
+            dirty = true; status = "Geometry added to HTML source. Save and rebuild to validate."
+        } catch { status = error.localizedDescription }
     }
     func loadBuild(_ dir: URL) {
         build = dir; compiled = dir.appendingPathComponent("compiled.bdproj"); previews = []; compiledModel = (try? Data(contentsOf:dir.appendingPathComponent("menu-model.json"))).flatMap { try? JSONDecoder().decode(CompiledMenuModel.self,from:$0) }
@@ -202,7 +231,7 @@ struct StudioView: View {
             VStack(spacing: 0) {
                 Group { switch studio.workspace ?? .project { case .project: ProjectView(s: studio); case .menu: MenuView(s: studio); case .master: MasterView(s: studio); case .audio: AudioView(s: studio); case .settings: SettingsView(studio: studio).padding(24) } }.frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
                 Divider(); HStack { if studio.busy { ProgressView().controlSize(.small) }; Text(studio.status).font(.caption.weight(.medium)); Spacer(); Text("S authoring engine · native workspace").font(.caption).foregroundStyle(.secondary) }.padding(10)
-                DisclosureGroup("Engine log") { ScrollView { Text(studio.log).font(.system(.caption,design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity,alignment: .leading).padding(8) }.frame(height: 110) }.padding(.horizontal,12).padding(.bottom,8)
+                DisclosureGroup("Engine log", isExpanded: $studio.showLog) { ScrollView { Text(studio.log).font(.system(.caption,design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity,alignment: .leading).padding(8) }.frame(height: 110) }.padding(.horizontal,12).padding(.bottom,8)
             }
         }.toolbar { ToolbarItem(placement: .primaryAction) { Button { if let u = studio.choose(ext: "bdproj").first { studio.openProject(u); studio.workspace = .project } } label: { Label("Open Project",systemImage: "folder") }.disabled(studio.busy) } }
     }
@@ -213,8 +242,8 @@ struct MenuView: View {
     var body: some View { VStack(alignment:.leading,spacing:12) {
         Heading(title:"Script Menu",subtitle:"HTML · CSS · YAML  /  HDMV compiler preview")
         HStack { Picker("Template",selection:$template) { ForEach(["concert","cinema","minimal"],id:\.self) { Text($0).tag($0) } }.frame(width:185); Toggle("Pop-up",isOn:$popup); Button("New…") { if let u=s.saveURL("ConcertMenu") { s.run(.initMenu(u,template,popup),name:"Create template") { _ in s.loadSource(u) } } }; Button("Open Source…") { if let u=s.choose(directory:true).first { s.loadSource(u) } }; Spacer(); Button("Save Source") { s.saveCode() }.disabled(!s.dirty); Button("Validate") { if let src=s.source { s.run(.validateMenu(src),name:"Validate source") } }.disabled(s.source == nil || s.dirty); Button("Build + Test…") { if let p=s.project,let src=s.source,let out=s.saveURL("CompiledMenu-\(UUID().uuidString.prefix(6))") { s.run(.buildMenu(src,p,out),name:"Compile HDMV") { _ in s.loadBuild(out) } } }.buttonStyle(.borderedProminent).disabled(s.project == nil || s.source == nil || s.dirty) }.disabled(s.busy)
-        HSplitView { VStack(alignment:.leading) { Text("SOURCE").font(.caption.weight(.semibold)).foregroundStyle(.secondary); List(s.files,id:\.self) { f in Button { s.openFile(f) } label: { Label(f.lastPathComponent,systemImage:"doc.text").foregroundStyle(s.selectedFile == f ? Color.accentColor : Color.primary) }.buttonStyle(.plain).disabled(s.dirty) }.frame(minHeight:100,maxHeight:155); TextEditor(text:Binding(get:{s.code},set:{s.code=$0;s.dirty=true})).font(.system(.body,design:.monospaced)).disabled(s.selectedFile == nil || s.busy) }.frame(minWidth:260)
-            VStack(alignment:.leading) { Toggle("Draft HTML (inline only)",isOn:$draft).disabled(s.selectedFile?.pathExtension != "html"); if draft && s.selectedFile?.pathExtension == "html" { DraftWebView(html:s.code) } else { Text("COMPILED PREVIEW").font(.caption.weight(.semibold)).foregroundStyle(.secondary); Picker("Page",selection:$s.preview) { Text("None").tag(URL?.none); ForEach(s.previews,id:\.self) { u in Text(u.path.replacingOccurrences(of:(s.build?.path ?? "")+"/",with:"")).tag(Optional(u)) } }.labelsHidden(); if let p=s.preview,let image=NSImage(contentsOf:p) { CompiledCanvas(image:image,page:s.compiledModel?.page(for:p)).id(p) } else { ContentUnavailableView("No compiled preview",systemImage:"rectangle.on.rectangle",description:Text("Build a script menu to view the rendered pages.")) } }; HStack { Button("Test") { if let u=s.compiled {s.run(.testMenu(u),name:"Test menu")} }; Button("Verify") { if let u=s.build {s.run(.verifyMenu(u),name:"Verify menu")} }; Button("Reveal Build") { s.reveal(s.build) }; Button("Open Compiled Project") { if let u=s.compiled { s.openProject(u) } } }.disabled(s.build == nil || s.busy) }.frame(minWidth:300) }
+        HSplitView { VStack(alignment:.leading) { Text("SOURCE").font(.caption.weight(.semibold)).foregroundStyle(.secondary); List(s.files,id:\.self) { f in Button { s.openFile(f) } label: { Label(f.lastPathComponent,systemImage:"doc.text").foregroundStyle(s.selectedFile == f ? Color.accentColor : Color.primary) }.buttonStyle(.plain).disabled(s.dirty) }.frame(minHeight:100,maxHeight:155); SourceEditor(text:Binding(get:{s.code},set:{s.code=$0;s.dirty=true}), file:s.selectedFile, editable:s.selectedFile != nil && !s.busy) }.frame(minWidth:260)
+            VStack(alignment:.leading) { Toggle("Draft HTML (inline only)",isOn:$draft).disabled(s.selectedFile?.pathExtension != "html"); if draft && s.selectedFile?.pathExtension == "html" { DraftWebView(html:s.code) } else { Text("COMPILED PREVIEW").font(.caption.weight(.semibold)).foregroundStyle(.secondary); Picker("Page",selection:$s.preview) { Text("None").tag(URL?.none); ForEach(s.previews,id:\.self) { u in Text(u.path.replacingOccurrences(of:(s.build?.path ?? "")+"/",with:"")).tag(Optional(u)) } }.labelsHidden(); if let p=s.preview,let image=NSImage(contentsOf:p) { CompiledCanvas(image:image,preview:p,root:s.build,page:s.compiledModel?.page(for:p),canEdit:!s.dirty && !s.busy,apply:{page,button,box in s.applyGeometry(page,button:button,box:box)},activate:{action in s.status="Menu action: " + action}).id(p) } else { ContentUnavailableView("No compiled preview",systemImage:"rectangle.on.rectangle",description:Text("Build a script menu to view the rendered pages.")) } }; HStack { Button("Test") { if let u=s.compiled {s.run(.testMenu(u),name:"Test menu")} }; Button("Verify") { if let u=s.build {s.run(.verifyMenu(u),name:"Verify menu")} }; Button("Reveal Build") { s.reveal(s.build) }; Button("Open Compiled Project") { if let u=s.compiled { s.openProject(u) } } }.disabled(s.build == nil || s.busy) }.frame(minWidth:300) }
         Text("Draft preview does not expand Jinja or load external CSS/assets. Compiled preview updates after build. BD-J and runtime CSS animation are not supported. Script source remains authoritative.").font(.caption).foregroundStyle(.secondary)
     }.padding(24) }
 }
@@ -223,16 +252,6 @@ struct MasterView: View {
     var body: some View { VStack(alignment:.leading,spacing:18) { Heading(title:"Mastering",subtitle:"Create a standard image for Open Burning Suite — no physical drive access.")
         Form { Toggle("Data disc instead of Blu-ray project",isOn:$isData); if isData { HStack { Text(data?.path ?? "No folder selected"); Button("Choose…") { data=s.choose(directory:true).first } } } else { LabeledContent("Project",value:s.project?.lastPathComponent ?? "No project") }; TextField("Volume label",text:$label); Picker("Format",selection:$format) { ForEach(["iso","folder","package"],id:\.self) {Text($0).tag($0)} }; Picker("Capacity",selection:$capacity) { ForEach(["BD-25","BD-50","BDXL-100","BDXL-128","DVD-5","DVD-9","CD-700"],id:\.self) {Text($0).tag($0)} } }.formStyle(.grouped).disabled(s.busy)
         HStack { Button("Export Master…") { if let out=s.choose(directory:true).first,let input=(isData ? data : s.project) { s.run(isData ? .dataMaster(input,out,label,format,capacity) : .master(input,out,label,format,capacity),name:"Master export") { text in s.captureOutput(text,fallback:out) } } }.buttonStyle(.borderedProminent).disabled(s.busy || (isData ? data == nil : s.project == nil) || (!isData && !capacity.hasPrefix("BD"))); Button("Verify Package…") { if let u=s.choose(directory:true).first {s.run(.verifyMaster(u),name:"Verify master")} }.disabled(s.busy); Button("Reveal Output") {s.reveal(s.output)}.disabled(s.output == nil); Button("Copy Path") {s.copy(s.output)}.disabled(s.output == nil); Button("SHA-256 File…") { if let u=s.choose().first { s.busy=true;s.status="Hashing file";Task{ do {s.log=try await Task.detached{try nativeSHA256(u)}.value;s.status="SHA-256 complete"} catch{s.log=error.localizedDescription;s.status="Hash failed"};s.busy=false} } }.disabled(s.busy) }; Spacer(); Text("Existing S mastering engine; warnings block export by default. No automatic media transcoding.").font(.caption).foregroundStyle(.secondary)
-    }.padding(24) }
-}
-struct AudioView: View {
-    @ObservedObject var s:Studio; @State private var format="both"; @State private var waveform:PCMOverview?; @State private var waveBusy=false
-    var body: some View { VStack(alignment:.leading,spacing:18) { Heading(title:"Audio CD",subtitle:"Bit-preserving PCM mastering · BIN/CUE and WAV/CUE")
-        HStack { Button("Open CD Project…") { if let u=s.choose(ext:"cdproj").first {s.cd=u} }; Button("New from WAV…") {s.newProject(cd:true)}; Button("Inspect WAV…") {if let u=s.choose(ext:"wav").first {s.run(.inspectCD(u),name:"Inspect PCM")}} }.disabled(s.busy)
-        Button("Native PCM Waveform…") { if let u=s.choose(ext:"wav").first { waveBusy=true; waveform=nil; Task { do { let result=try await Task.detached{try NativePCM.analyze(u)}.value; waveform=result } catch {s.log=error.localizedDescription};waveBusy=false } } }.disabled(waveBusy || s.busy)
-        if waveBusy { ProgressView() }; if let waveform { NativeWaveform(overview:waveform) }
-        Form { LabeledContent("Project",value:s.cd?.path ?? "No .cdproj selected"); Picker("Export format",selection:$format) {ForEach(["bin","wav","both"],id:\.self){Text($0.uppercased()).tag($0)}} }.formStyle(.grouped)
-        HStack {Button("Validate") {if let p=s.cd {s.run(.validateCD(p),name:"Validate CD layout")}}.disabled(s.cd == nil || s.busy); Button("Export…") {if let p=s.cd,let out=s.choose(directory:true).first {s.run(.exportCD(p,out,format),name:"Audio CD mastering") { text in s.captureOutput(text,fallback:out) }}}.buttonStyle(.borderedProminent).disabled(s.cd == nil || s.busy); Button("Verify…") {if let u=s.choose(directory:true).first{s.run(.verifyCD(u),name:"Verify CD master")}}.disabled(s.busy) }; Spacer(); Text("For waveform, trim, gap and metadata editing, use the original S Audio CD Studio. PCM remains 16-bit / 44.1 kHz / stereo.").font(.caption).foregroundStyle(.secondary)
     }.padding(24) }
 }
 struct SettingsView: View {

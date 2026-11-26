@@ -181,7 +181,7 @@ class Renderer:
                     delta=ImageChops.difference(im.convert('RGBA'),rebuilt)
                     if max(v[1] for v in delta.getextrema())>3:raise ValueError('State changes other artwork: '+selected['id'])
             if blocked:raise ValueError('Blocked asset: '+blocked[0])
-            return {'id':definition['id'],'default':default,'buttons':rows}
+            return {'id':definition['id'],'default':default,'buttons':rows,'source_file':definition['file']}
         finally:c.close()
 
 
