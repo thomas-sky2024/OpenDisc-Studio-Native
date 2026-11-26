@@ -3,6 +3,23 @@
 import Foundation
 import CryptoKit
 
+private struct AnyCDKey: CodingKey {
+    let stringValue: String
+    var intValue: Int? { nil }
+    init?(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { return nil }
+}
+private func checkKeys(_ decoder: Decoder, _ allowed: Set<String>) throws {
+    let keys = try decoder.container(keyedBy: AnyCDKey.self).allKeys.map(\.stringValue)
+    let unknown = Set(keys).subtracting(allowed)
+    guard unknown.isEmpty else { throw EngineError.invalid("Unsupported Audio CD fields: " + unknown.sorted().joined(separator: ", ")) }
+}
+private extension KeyedDecodingContainer {
+    func value<T: Decodable>(_ type: T.Type, _ key: Key, default fallback: T) throws -> T {
+        try contains(key) ? decode(type, forKey: key) : fallback
+    }
+}
+
 public struct AudioCDTrack: Codable, Identifiable, Sendable {
     public var id: String { source + ":" + String(start) } // UI rows use their ordinal for repeated ranges.
     public var source: String
@@ -12,6 +29,17 @@ public struct AudioCDTrack: Codable, Identifiable, Sendable {
     public var silence_sectors = 0, index00_sectors = 0
     public var pad = false
     public init(source: String, title: String = "") { self.source = source; self.title = title }
+    enum CodingKeys: String, CodingKey { case source, title, performer, isrc, start, end, silence_sectors, index00_sectors, pad }
+    public init(from decoder: Decoder) throws {
+        try checkKeys(decoder, ["source", "title", "performer", "isrc", "start", "end", "silence_sectors", "index00_sectors", "pad"])
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        source = try c.decode(String.self, forKey: .source)
+        title = try c.value(String.self, .title, default: ""); performer = try c.value(String.self, .performer, default: "")
+        isrc = try c.value(String.self, .isrc, default: ""); start = try c.value(Int.self, .start, default: 0)
+        end = try c.decodeIfPresent(Int.self, forKey: .end)
+        silence_sectors = try c.value(Int.self, .silence_sectors, default: 0); index00_sectors = try c.value(Int.self, .index00_sectors, default: 0)
+        pad = try c.value(Bool.self, .pad, default: false)
+    }
 }
 public struct AudioCDProject: Codable, Sendable {
     public var schema = "opendisc-cdda-1"
@@ -19,6 +47,14 @@ public struct AudioCDProject: Codable, Sendable {
     public var minutes = 80
     public var tracks: [AudioCDTrack] = []
     public init() {}
+    enum CodingKeys: String, CodingKey { case schema, title, performer, catalog, minutes, tracks }
+    public init(from decoder: Decoder) throws {
+        try checkKeys(decoder, ["schema", "title", "performer", "catalog", "minutes", "tracks"])
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        schema = try c.decode(String.self, forKey: .schema); tracks = try c.decode([AudioCDTrack].self, forKey: .tracks)
+        title = try c.value(String.self, .title, default: "Audio CD"); performer = try c.value(String.self, .performer, default: "")
+        catalog = try c.value(String.self, .catalog, default: ""); minutes = try c.value(Int.self, .minutes, default: 80)
+    }
     public static func load(_ url: URL) throws -> Self {
         let data = try Data(contentsOf: url)
         guard data.count <= 2*1024*1024 else { throw EngineError.invalid("CD project JSON is too large") }

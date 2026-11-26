@@ -10,7 +10,7 @@ import tempfile
 import unittest
 import wave
 
-from modules.audio_cd import CDProject, Track, export, plan, save_project, verify_master
+from modules.audio_cd import CDProject, Track, export, plan, save_project, verify_master, load_project
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = Path(os.environ.get('OPENDISC_NATIVE_CLI', ROOT / 'Native/.build/debug/StudioNativeCLI'))
@@ -85,6 +85,20 @@ class NativeCDParityTests(unittest.TestCase):
         path = Path(result.stdout.strip()); payload = path / 'Album.bin'
         with payload.open('r+b') as out: out.write(b'bad')
         with self.assertRaises(ValueError): verify_master(path)
+    def test_project_defaults_and_unknown_fields(self):
+        path = self.root / 'minimal.cdproj'
+        data = dict(schema='opendisc-cdda-1', tracks=[dict(source=str(self.wav))])
+        path.write_text(json.dumps(data)); self.assertEqual(plan(load_project(path))[1], 900)
+        result = subprocess.run([str(CLI), 'cd-plan', str(path)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr); self.assertEqual(json.loads(result.stdout)['sectors'], 900)
+        for extra in ('unknown', 'null'):
+            altered = copy.deepcopy(data)
+            if extra == 'unknown': altered['tracks'][0]['future_field'] = True
+            else: altered['tracks'][0]['pad'] = None
+            path.write_text(json.dumps(altered))
+            with self.assertRaises((ValueError, TypeError)): plan(load_project(path))
+            result = subprocess.run([str(CLI), 'cd-plan', str(path)], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
 
 
 if __name__ == '__main__': unittest.main()
