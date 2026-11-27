@@ -14,6 +14,7 @@ struct ProjectView: View {
     @State private var language = "und"
     @State private var itemKind = "audio"
     @State private var selectedItem: String?
+    @State private var subtitleTrack: DiscSummary.Track?
     @State private var markerTitle: DiscSummary.Film?
     @StateObject private var playback = SourcePlayback()
 
@@ -115,6 +116,11 @@ struct ProjectView: View {
             }
             .onAppear { if selected == nil { selected = s.summary?.films.first?.id }; syncSelection() }
             .onDisappear { playback.stop() }
+            .sheet(item: $subtitleTrack) { track in
+                if let project = s.project, let title = s.summary?.films.first(where: { $0.id == selected }) {
+                    SubtitleStyleView(studio: s, project: project, title: title, track: track)
+                }
+            }
             .sheet(item: $markerTitle) { title in
                 if let project = s.project {
                     MarkerImportView(studio: s, project: project, title: title)
@@ -172,6 +178,13 @@ struct ProjectView: View {
                 }.disabled(selectedItem == nil)
                 Spacer(); removeItem(f)
             }.disabled(s.busy)
+            if itemKind == "subtitle" {
+                Button("Format & PGS Preview…") {
+                    subtitleTrack = f.subtitleItems?.first(where: { $0.id == selectedItem })
+                }.disabled(s.busy || f.subtitleItems?.first(where: { $0.id == selectedItem })?.path.lowercased().hasSuffix(".srt") != true)
+                Text("Select an SRT track to format. SUP tracks keep their existing appearance.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         } else {
             List(itemKind == "audio" ? f.audioItems ?? [] : f.subtitleItems ?? [], selection: $selectedItem) { t in
                 VStack(alignment: .leading, spacing: 4) { Text(URL(fileURLWithPath: t.path).lastPathComponent).lineLimit(1); Text(t.lang.uppercased()).font(.caption).foregroundStyle(.secondary) }.tag(t.id)
@@ -186,6 +199,13 @@ struct ProjectView: View {
                 Button { itemOperation("move-item", film: f, delta: 1) } label: { Image(systemName: "arrow.down") }.disabled(selectedItem == nil)
                 Spacer(); removeItem(f)
             }.disabled(s.busy)
+            if itemKind == "subtitle" {
+                Button("Format & PGS Preview…") {
+                    subtitleTrack = f.subtitleItems?.first(where: { $0.id == selectedItem })
+                }.disabled(s.busy || f.subtitleItems?.first(where: { $0.id == selectedItem })?.path.lowercased().hasSuffix(".srt") != true)
+                Text("Select an SRT track to format. SUP tracks keep their existing appearance.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
         Text("Changes stay in undo history until you save a project copy. Deleting an item removes project references; media files stay in place.").font(.caption).foregroundStyle(.secondary)
             .onChange(of: selectedItem) { _, id in

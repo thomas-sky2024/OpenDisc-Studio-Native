@@ -19,6 +19,7 @@ public enum EngineCommand: Sendable {
     case createDisc(URL, [URL], String), createCD(URL, [URL], String), importDisc(URL, [URL], String)
     case editDisc(URL, URL, String, String, String, String)
     case previewMarkers(URL, String, String)
+    case previewSubtitle(URL, String, String)
     public var arguments: [String] {
         switch self {
         case .diagnostics: return ["tools/runtime_diagnostics.py"]
@@ -39,6 +40,7 @@ public enum EngineCommand: Sendable {
         case .createDisc(let p, let files, let name): return ["tools/native_bridge.py", "new-disc", p.path, "--name", name, "--"] + files.map(\.path)
         case .importDisc(let p, let files, let name): return ["tools/native_bridge.py", "import-disc", p.path, "--name", name, "--"] + files.map(\.path)
         case .editDisc(let p, let o, let op, let id, let value, let lang): return ["tools/native_bridge.py", "edit", p.path, o.path, op, id, value, "--lang", lang]
+        case .previewSubtitle(let p, let id, let settings): return ["tools/native_bridge.py", "preview-subtitle", p.path, id, settings]
         case .previewMarkers(let p, let id, let settings): return ["tools/native_bridge.py", "preview-markers", p.path, id, settings]
         case .createCD(let p, let files, let name): return ["tools/native_bridge.py", "new-cd", p.path, "--name", name, "--"] + files.map(\.path)
         }

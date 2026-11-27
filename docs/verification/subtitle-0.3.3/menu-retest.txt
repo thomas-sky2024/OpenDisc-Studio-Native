@@ -1,0 +1,24 @@
+test_changed_edl_cannot_publish_revision (tests.test_native_markers.NativeMarkerTests.test_changed_edl_cannot_publish_revision) ... ok
+test_drop_frame_translation_and_project_edit (tests.test_native_markers.NativeMarkerTests.test_drop_frame_translation_and_project_edit) ... ok
+test_menu_paginates_imported_chapters_with_title_identity (tests.test_native_markers.NativeMarkerTests.test_menu_paginates_imported_chapters_with_title_identity) ... ok
+test_non_drop_uses_exact_fractional_rate_and_rejects_cut_list (tests.test_native_markers.NativeMarkerTests.test_non_drop_uses_exact_fractional_rate_and_rejects_cut_list) ... ok
+test_canvas_patch_rebuilds_canonical_menu (tests.test_native_menu_parity.NativeMenuParityTests.test_canvas_patch_rebuilds_canonical_menu) ... ok
+test_random_navigation_exactly_matches_s (tests.test_native_menu_parity.NativeMenuParityTests.test_random_navigation_exactly_matches_s) ... ok
+test_alias_yaml (tests.test_script_menu.ScriptTests.test_alias_yaml) ... ok
+test_asset_outside (tests.test_script_menu.ScriptTests.test_asset_outside) ... ok
+test_bad_action (tests.test_script_menu.ScriptTests.test_bad_action) ... ok
+test_bdj_blocked (tests.test_script_menu.ScriptTests.test_bdj_blocked) ... ok
+test_duplicate_yaml (tests.test_script_menu.ScriptTests.test_duplicate_yaml) ... ok
+test_html_and_popup_binary (tests.test_script_menu.ScriptTests.test_html_and_popup_binary) ... ok
+test_named_actions (tests.test_script_menu.ScriptTests.test_named_actions) ... ok
+test_no_overwrite (tests.test_script_menu.ScriptTests.test_no_overwrite) ... ok
+test_pagination (tests.test_script_menu.ScriptTests.test_pagination) ... ok
+test_reject_animation (tests.test_script_menu.ScriptTests.test_reject_animation) ... ok
+test_reject_external_asset (tests.test_script_menu.ScriptTests.test_reject_external_asset) ... ok
+test_reject_script_and_no_publish (tests.test_script_menu.ScriptTests.test_reject_script_and_no_publish) ... ok
+test_schema (tests.test_script_menu.ScriptTests.test_schema) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 43.386s
+
+OK

@@ -1,4 +1,4 @@
-# OpenDisc Studio Native 0.3.2 (development)
+# OpenDisc Studio Native 0.3.3 (development)
 
 SwiftUI + AppKit frontend for Apple Silicon, built and tested using the macOS 27.2 SDK. The retained Python S engine remains the authoring reference. Swift modules are introduced with differential tests. GPL-3.0; no MCP, physical burning UI or automatic main video/audio encoding.
 
@@ -45,3 +45,8 @@ Every chapter belongs to one video title. A title can have multiple chapters, al
 See [audit and evidence](../docs/NATIVE_AUDIT.md) for exact test counts, GUI observations, bundle smoke tests, benchmark method and remaining milestones. `Native/test-bundle.py` relocates the app and tests with a system-only PATH. `tools/run_regressions.py` runs every Python module independently and preserves raw logs, failures, skips and timeouts. `StudioNativeCLI` exposes differential-test commands for CD, menu navigation/source patches, PCM and HDMV/PGS RLE.
 
 N8 remains partial: the Swift RLE codec is verified but the complete HDMV pipeline and UDF engine remain Python; BD-J/Xlet/BDJO and UHD are not implemented. Pop-up HDMV remains experimental until physical-player tests. No BDA/Red Book certification is claimed.
+
+## Subtitle appearance (0.3.3)
+Select a title, choose **Subtitles**, select an attached SRT, then **Format & PGS Preview…**. Bundled Noto Sans/Liberation Sans, font size, #RRGGBB text color, black outline/shadow, center/left alignment, bottom margin and millisecond timing offset are stored per track in `extra.subtitle_style`. Apply creates an undoable project revision; Save Copy persists it. Source SRT/video are unchanged. SUP tracks retain their existing look.
+
+Update PGS Preview serializes a sample display set then decodes its palette, fragmented ODS/RLE and placement into a transparent 1920×1080 image. Dark/light backgrounds and an optional AVFoundation video still help inspect contrast. Choose a preview video whose first frame matches the title; use Update after selecting another cue. This is a still preview, not synchronized playback or physical-player certification. The same validated style and title FPS are used by MetaBuilder for full SRT-to-PGS export. Out-of-order/overlapping cues, negative shifted timestamps and out-of-safe-area bitmap sizes are rejected. Long lines need manual line breaks in the source SRT; full cue text/time editing, automatic wrapping, glyph-coverage audit, background boxes and arbitrary external SUP playback are not implemented.

@@ -59,6 +59,18 @@ def main():
         with_chapters = temp / 'with-chapters.bdproj'
         job('native_bridge.py', 'edit', project, with_chapters, 'import-markers', film,
             json.dumps(dict(settings, digest=preview['digest'], selected=[row['id']])))
+        srt = temp / 'Vietnamese.srt'
+        srt.write_text('1\n00:00:00,100 --> 00:00:00,700\nPhụ đề tiếng Việt\n', encoding='utf-8')
+        attached = temp / 'attached.bdproj'
+        job('native_bridge.py', 'edit', with_chapters, attached, 'subtitle', film, srt, '--lang', 'vie')
+        subtitle = json.loads(job('native_bridge.py', 'inspect', attached).stdout)['films'][0]['subtitleItems'][0]['id']
+        request = dict(id=subtitle, cue=0, style=dict(shadow_size=2, offset_ms=50))
+        rendered = json.loads(job('native_bridge.py', 'preview-subtitle', attached, film, json.dumps(request)).stdout)
+        assert abs(rendered['cues'][0]['start'] - 0.15) < 1e-6 and rendered['image']
+        styled = temp / 'styled.bdproj'
+        job('native_bridge.py', 'edit', attached, styled, 'subtitle-style', film,
+            json.dumps(dict(id=subtitle, style=rendered['style'], digest=rendered['digest'])))
+        with_chapters = styled
         menu = temp / 'Menu'; output = temp / 'Compiled'
         job('script_menu.py', 'init', menu, '--template', 'minimal', '--popup')
         job('script_menu.py', 'build', menu, with_chapters, output, '--simulate')

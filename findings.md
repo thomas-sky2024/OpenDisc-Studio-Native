@@ -12,3 +12,8 @@ Read full root AGENTS.md, README.md, Native/README.md and docs/NATIVE_HANDOFF.md
 - Draft preview ignores CSS/Jinja/assets. Source dirty state can be lost on app termination.
 - Bundle has no icon/file associations/licenses/backend/runtime, remains dependent on source folder.
 - Swift build baseline succeeded against real SDK with cache paths under /tmp, 7 tests.
+
+## Subtitle formatting investigation
+Track.extra survives project/legacy adapters. MetaBuilder converts SRT via srt_to_sup with fixed style; Native inspector only attaches/languages tracks. Existing PGS writer has one ODS segment, so large objects require fragmentation. Source SRT must remain untouched; preview must decode serialized SUP including palette/RLE/placement.
+
+PGS palette required video-range BT.709 conversion (FFmpeg pgssubdec uses CCIR BT.709). FFmpeg overlay first frame can precede subtitle; independent image comparison samples at 0.5s. Hash-based SUP names intentionally replace legacy fixed names, preventing differently styled tracks from colliding. GUI control unavailable; no screen acceptance claimed.

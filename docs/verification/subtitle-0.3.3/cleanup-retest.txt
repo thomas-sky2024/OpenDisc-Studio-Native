@@ -1,0 +1,11 @@
+test_iso_temp_files_cleanup_logic (tests.test_export_cleanup.TestExportCleanup.test_iso_temp_files_cleanup_logic)
+Simuliert die Bereinigung von BDMV, CERTIFICATE und job.meta nach erfolgreicher ISO-Erstellung. ... ok
+test_sup_clean_name_when_lang_already_present (tests.test_export_cleanup.TestExportCleanup.test_sup_clean_name_when_lang_already_present)
+Wenn der Dateiname der SRT bereits die Sprache enthält (z. B. film_deu.srt), soll kein doppeltes deu_deu entstehen. ... ok
+test_sup_saved_in_srt_directory (tests.test_export_cleanup.TestExportCleanup.test_sup_saved_in_srt_directory)
+Prüft, dass konvertierte .sup-Dateien direkt im Ordner der Quell-.srt-Datei abgelegt werden. ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.030s
+
+OK

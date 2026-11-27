@@ -1,0 +1,8 @@
+/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_subtitle_style.py:93: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(shadow.getdata())
+/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_subtitle_style.py:139: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  self.assertLess(min(image.crop((96,800,1824,1026)).convert('L').getdata()),50)
+----------------------------------------------------------------------
+Ran 35 tests in 1.309s
+
+OK

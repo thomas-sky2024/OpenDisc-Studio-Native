@@ -1,0 +1,20 @@
+{
+  "python": {
+    "modules": 117,
+    "tests": 1363,
+    "skipped": 10,
+    "initial_failed_modules": [
+      "test_burn",
+      "test_export_cleanup",
+      "test_native_markers",
+      "test_native_menu_parity",
+      "test_script_menu"
+    ],
+    "retest_all_passed": true
+  },
+  "targeted_python_tests": 35,
+  "swift_tests": 22,
+  "standalone_workflows": 23,
+  "gui_visual_verified": false,
+  "physical_playback_verified": false
+}

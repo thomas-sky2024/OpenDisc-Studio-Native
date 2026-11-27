@@ -1,0 +1,73 @@
+test_explicit_choice_wins (tests.test_burn.TestAutoSpeed.test_explicit_choice_wins) ... ok
+test_highest_up_to_4x (tests.test_burn.TestAutoSpeed.test_highest_up_to_4x) ... ok
+test_only_faster_speeds_takes_the_slowest (tests.test_burn.TestAutoSpeed.test_only_faster_speeds_takes_the_slowest) ... ok
+test_slower_speed_for_the_hint (tests.test_burn.TestAutoSpeed.test_slower_speed_for_the_hint)
+v1.33.1: Nach einem Schreibfehler mit 4x (BD-R mit 2x/4x/6x) rät der Hinweis zu 2x, nach 2x zu nichts. ... ok
+test_speed_factor (tests.test_burn.TestAutoSpeed.test_speed_factor) ... ok
+test_unknown_speeds_leave_it_to_the_drive (tests.test_burn.TestAutoSpeed.test_unknown_speeds_leave_it_to_the_drive) ... ok
+test_auto_speed_burns_4x_and_says_so (tests.test_burn.TestBurnPage.test_auto_speed_burns_4x_and_says_so) ... qt.qpa.fonts: Populating font family aliases took 260 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost.
+ok
+test_burn_one_disc_ejects (tests.test_burn.TestBurnPage.test_burn_one_disc_ejects) ... ok
+test_burn_without_eject (tests.test_burn.TestBurnPage.test_burn_without_eject) ... ok
+test_chosen_speed_is_kept (tests.test_burn.TestBurnPage.test_chosen_speed_is_kept) ... ok
+test_copies_eject_between_and_follow_setting_at_the_end (tests.test_burn.TestBurnPage.test_copies_eject_between_and_follow_setting_at_the_end) ... ok
+test_copies_stop_when_user_finishes (tests.test_burn.TestBurnPage.test_copies_stop_when_user_finishes) ... ok
+test_declined_warning_does_not_burn (tests.test_burn.TestBurnPage.test_declined_warning_does_not_burn) ... ok
+test_defaults (tests.test_burn.TestBurnPage.test_defaults) ... ok
+test_failure_shows_log_and_keeps_disc (tests.test_burn.TestBurnPage.test_failure_shows_log_and_keeps_disc) ... ok
+test_hint_other_programs (tests.test_burn.TestBurnPage.test_hint_other_programs)
+v1.34.1: Der Bereich sagt, dass die ISO auch mit anderen Brennprogrammen brennbar ist – mit einem Beispiel ... ok
+test_no_backend (tests.test_burn.TestBurnPage.test_no_backend) ... ok
+test_no_reported_speeds_leaves_it_to_the_drive (tests.test_burn.TestBurnPage.test_no_reported_speeds_leaves_it_to_the_drive) ... ok
+test_prepare_failure_does_not_mention_other_programs (tests.test_burn.TestBurnPage.test_prepare_failure_does_not_mention_other_programs) ... ok
+test_prepare_failure_has_no_write_hint (tests.test_burn.TestBurnPage.test_prepare_failure_has_no_write_hint) ... ok
+test_ready_after_iso_and_probe (tests.test_burn.TestBurnPage.test_ready_after_iso_and_probe) ... ok
+test_recent_list (tests.test_burn.TestBurnPage.test_recent_list) ... ok
+test_unreadable_iso (tests.test_burn.TestBurnPage.test_unreadable_iso) ... ok
+test_used_bd_re_asks_and_erases (tests.test_burn.TestBurnPage.test_used_bd_re_asks_and_erases) ... ok
+test_verify_can_still_be_disabled (tests.test_burn.TestBurnPage.test_verify_can_still_be_disabled) ... ok
+test_write_failure_at_slowest_speed_blames_the_discs (tests.test_burn.TestBurnPage.test_write_failure_at_slowest_speed_blames_the_discs)
+v1.33.1: Wurde schon mit der langsamsten Stufe gebrannt, rät der Hinweis nicht mehr zu einer langsameren. ... ok
+test_write_failure_mentions_other_programs (tests.test_burn.TestBurnPage.test_write_failure_mentions_other_programs) ... ok
+test_write_failure_on_bd_re_says_it_can_be_erased (tests.test_burn.TestBurnPage.test_write_failure_on_bd_re_says_it_can_be_erased) ... ok
+test_write_failure_without_known_speeds_gives_general_hint (tests.test_burn.TestBurnPage.test_write_failure_without_known_speeds_gives_general_hint) ... ok
+test_cancel_before_start_never_ejects (tests.test_burn.TestBurnRun.test_cancel_before_start_never_ejects) ... ok
+test_cancel_while_writing (tests.test_burn.TestBurnRun.test_cancel_while_writing) ... ok
+test_eject_failure_is_not_a_burn_failure (tests.test_burn.TestBurnRun.test_eject_failure_is_not_a_burn_failure) ... ok
+test_failure_never_ejects (tests.test_burn.TestBurnRun.test_failure_never_ejects) ... ok
+test_should_eject (tests.test_burn.TestBurnRun.test_should_eject) ... ok
+test_success_ejects (tests.test_burn.TestBurnRun.test_success_ejects) ... ok
+test_success_without_eject_option (tests.test_burn.TestBurnRun.test_success_without_eject_option) ... ok
+test_verified (tests.test_burn.TestBurnRun.test_verified) ... ok
+test_verify_failure_never_ejects (tests.test_burn.TestBurnRun.test_verify_failure_never_ejects) ... ok
+test_errors (tests.test_burn.TestChecks.test_errors) ... ok
+test_ready (tests.test_burn.TestChecks.test_ready) ... ok
+test_too_large_by_one_sector (tests.test_burn.TestChecks.test_too_large_by_one_sector) ... ok
+test_unknown_drive_capability_is_no_error (tests.test_burn.TestChecks.test_unknown_drive_capability_is_no_error) ... ok
+test_warnings (tests.test_burn.TestChecks.test_warnings) ... ok
+test_detects_3d_by_ssif_folder (tests.test_burn.TestIsoInfo.test_detects_3d_by_ssif_folder) ... ok
+test_dstring (tests.test_burn.TestIsoInfo.test_dstring) ... ok
+test_fits (tests.test_burn.TestIsoInfo.test_fits) ... ok
+test_iso_without_bdmv (tests.test_burn.TestIsoInfo.test_iso_without_bdmv) ... ok
+test_not_an_udf_image (tests.test_burn.TestIsoInfo.test_not_an_udf_image) ... ok
+test_reads_label_and_bdmv_from_our_udf_iso (tests.test_burn.TestIsoInfo.test_reads_label_and_bdmv_from_our_udf_iso) ... ok
+test_simulator_mounts_iso (tests.test_burn.TestMacMount.test_simulator_mounts_iso) ... ok
+test_burn_command_options (tests.test_burn.TestMacParsers.test_burn_command_options) ... ok
+test_burn_command_writes_iso_unchanged (tests.test_burn.TestMacParsers.test_burn_command_writes_iso_unchanged) ... ok
+test_burn_devices (tests.test_burn.TestMacParsers.test_burn_devices) ... ok
+test_can_write_bd (tests.test_burn.TestMacParsers.test_can_write_bd) ... ok
+test_drive_list (tests.test_burn.TestMacParsers.test_drive_list) ... ok
+test_media_present_but_not_yet_read_is_busy (tests.test_burn.TestMacParsers.test_media_present_but_not_yet_read_is_busy) ... ok
+test_no_media (tests.test_burn.TestMacParsers.test_no_media) ... ok
+test_used_bd_re (tests.test_burn.TestMacParsers.test_used_bd_re) ... ok
+test_erase_write_verify (tests.test_burn.TestPuppetTracker.test_erase_write_verify) ... ok
+test_german_messages (tests.test_burn.TestPuppetTracker.test_german_messages) ... ok
+test_indeterminate_and_other_lines (tests.test_burn.TestPuppetTracker.test_indeterminate_and_other_lines) ... ok
+test_without_verify_no_verify_phase (tests.test_burn.TestPuppetTracker.test_without_verify_no_verify_phase) ... ok
+test_write_then_verify_by_percent_passes (tests.test_burn.TestPuppetTracker.test_write_then_verify_by_percent_passes) ... ok
+test_three_workspaces_and_go_to_burn (tests.test_burn.TestStudioBurnTab.test_three_workspaces_and_go_to_burn) ... ok
+
+----------------------------------------------------------------------
+Ran 64 tests in 2.095s
+
+OK

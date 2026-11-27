@@ -25,3 +25,12 @@ No full N1–N9 completion claim: BD-J/full native UDF/HDMV, durable recovery, r
 Final edge audit found numeric-leading HTML IDs need attribute selectors (raw #1play is invalid CSS) and Foundation Data slices can retain nonzero startIndex. Both fixed; Chromium/HDMV and S RLE parity rerun passed, plus exact sliced-data XCTest. Native now 17 core + 5 app tests. The previous verified artifact is preserved under Native/dist/0.3.1-before-edge-fixes; rebuild final release rather than editing its sealed bundle in place.
 
 Final regenerated artifacts after edge fixes again pass all 17 relocated workflows and read-only DMG mount/signature/architecture/hash checks. Final benchmark supersedes earlier candidate numbers: 0.461 s / 105.4 MiB Native vs 0.702 s / 167.1 MiB Qt; waveform 0.023 s vs 0.155 s. 22 Swift tests pass with zero compiler warnings. Stray initial UI-test empty project was moved intact from Documents into the ignored GUI audit cache.
+
+## 2026-11-27 subtitle formatting
+Clean Git baseline. Inspected renderer, bridge, legacy adapter and native inspector. Starting style/persistence/export integration.
+
+Apple SDK Swift tests passed. Initial Python subtitle tests: 7 passed, 2 fixture issues under investigation (oversized test cue rejected by bounds; FFmpeg first output frame before overlay). Sandbox Swift cache denial resolved with permitted full SDK access.
+
+35 targeted Python tests passed, including independent FFmpeg rendering after 0.5s (initial overlay frame precedes subtitle). Large-object fixture reduced to seven lines within safe area; fragmentation now exercised. Corrected legacy PGS palette to BT.709 video range, matching FFmpeg pgssubdec CCIR handling (https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/libavcodec/pgssubdec.c). Native sheet compiles.
+
+Subtitle first release: backend commit 2c4b4f5. Full regression 117 modules/1363 cases/10 skips; initial 5 failed modules subsequently passed after filename-contract test update, correct Playwright path and ISO-mount permission. Swift 22 passed; relocated standalone 23 workflows passed including styled-PGS ISO. CUA QA app launch hung for ~15 minutes and session expired; do not repeat or claim visual UI acceptance. PGS light/dark bitmap independently viewed. Final standalone frontend refreshed with the latest compiled release executable and re-signed.

@@ -22,3 +22,9 @@ Complete N1–N9 incrementally with Apple SDK builds and evidence; preserve S as
 
 ## Final artifacts and outstanding acceptance
 Native/dist/release/OpenDisc Studio Native.app and OpenDisc Studio Native 0.3.1-arm64.dmg are verified developer builds. See docs/NATIVE_AUDIT.md and docs/verification for exact evidence and remaining criteria. Final visual GUI acceptance was blocked by the computer-use service, not replaced by a test claim. No physical burning, MCP or automatic main-media encoding was added.
+
+## Subtitle formatting and PGS preview (2026-11-27)
+- [complete; tested] Per-track style validation and project persistence; same renderer for preview/export.
+- [implemented; SDK compiled, interactive visual acceptance pending] Native sheet: font, size, color, outline, shadow, position, timing offset; cue selection and decoded PGS preview on light/dark/video still.
+- [in progress] Regression and Apple SDK tests passed; standalone workflows passed; GUI smoke blocked by expired computer-use session. Final DMG and UI commit pending.
+- Scope: first formatting release; full cue text/timing editor and arbitrary external SUP decoding remain future work.
