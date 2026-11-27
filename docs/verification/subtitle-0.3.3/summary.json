@@ -16,5 +16,17 @@
   "swift_tests": 22,
   "standalone_workflows": 23,
   "gui_visual_verified": false,
-  "physical_playback_verified": false
+  "physical_playback_verified": false,
+  "release": {
+    "version": "0.3.3",
+    "source_commits": [
+      "2c4b4f5",
+      "bcd6b83"
+    ],
+    "app": "Native/dist/0.3.3-subtitles/OpenDisc Studio Native.app",
+    "dmg": "Native/dist/0.3.3-subtitles/OpenDisc Studio Native 0.3.3-arm64.dmg",
+    "dmg_sha256": "f2f9b4e7cf4d65112fca779b88c6d8183af9e08c7617c904dbe13f1e93b39805",
+    "dmg_checksum_verified": true,
+    "notarized": false
+  }
 }
