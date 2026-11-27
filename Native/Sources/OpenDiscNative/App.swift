@@ -194,6 +194,12 @@ enum Workspace: String, CaseIterable, Identifiable {
         do { try cdProject.saveNew(url); cd = url; cdDirty = false }
         catch { log = error.localizedDescription; showLog = true }
     }
+    func openProjectDialog() {
+        guard !busy else { return }
+        if let url = choose(ext: "bdproj", message: "Open an existing Blu-ray project").first {
+            openDocument(url)
+        }
+    }
     func openDocument(_ url: URL) {
         if busy { status = "Wait for the current job before opening a document."; return }
         if url.pathExtension.lowercased() == "cdproj" {
@@ -277,7 +283,7 @@ enum Workspace: String, CaseIterable, Identifiable {
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("New Empty Project…") { studio.newProject(cd: false, blank: true) }.keyboardShortcut("n").disabled(studio.busy)
-                Button("Open Blu-ray Project…") { if let u = studio.choose(ext: "bdproj").first { studio.openProject(u) } }.keyboardShortcut("o").disabled(studio.busy)
+                Button("Open Blu-ray Project…") { studio.openProjectDialog() }.keyboardShortcut("o").disabled(studio.busy)
                 Button("Save Project Copy…") { studio.saveProjectCopy() }.keyboardShortcut("s", modifiers: [.command, .shift]).disabled(studio.project == nil || studio.busy)
                 Button("Save Menu Source") { studio.saveCode() }.keyboardShortcut("s").disabled(!studio.dirty || studio.busy)
             }
@@ -305,7 +311,7 @@ struct StudioView: View {
                 JobsView(studio: studio)
                 DisclosureGroup("Engine log", isExpanded: $studio.showLog) { ScrollView { Text(studio.log).font(.system(.caption,design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity,alignment: .leading).padding(8) }.frame(height: 110) }.padding(.horizontal,12).padding(.bottom,8)
             }
-        }.toolbar { ToolbarItem(placement: .primaryAction) { Button { if let u = studio.choose(ext: "bdproj").first { studio.openProject(u); studio.workspace = .project } } label: { Label("Open Project",systemImage: "folder") }.disabled(studio.busy) } }
+        }.toolbar { ToolbarItem(placement: .primaryAction) { Button { studio.openProjectDialog() } label: { Label("Open Project",systemImage: "folder") }.disabled(studio.busy) } }
     }
 }
 struct Heading: View { let title: String; let subtitle: String; var body: some View { VStack(alignment:.leading,spacing:4) { Text(title).font(.largeTitle.weight(.semibold)); Text(subtitle).foregroundStyle(.secondary) }.frame(maxWidth:.infinity,alignment:.leading) } }

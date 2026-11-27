@@ -129,6 +129,8 @@ struct ProjectView: View {
     }
     private var creationControls: some View {
         HStack {
+            Button { s.openProjectDialog() } label: { Label("Open Project…", systemImage: "folder") }
+                .help("Open an existing Blu-ray project (.bdproj)")
             Button { s.newProject(cd: false, blank: true) } label: { Label("New Empty…", systemImage: "doc.badge.plus") }
             Menu {
                 Button("AVC Elementary Streams…") { s.newProject(cd: false) }
