@@ -81,6 +81,17 @@ def apply_operation(project, operation, film_id, value, lang='und'):
         if any(Path(t.path).resolve() == path for t in items):
             raise ValueError('Track already attached')
         items.append(Track(new_id('track'), str(path), language(lang)))
+    elif operation == 'subtitle-style':
+        uncompiled(project)
+        from modules.subtitles.pgs_preview import subtitle_track, source_digest
+        from modules.subtitles.style import normalize_style, styled_cues
+        data = json.loads(value)
+        _, track = subtitle_track(project, film_id, data['id'])
+        if source_digest(track.path) != data['digest']:
+            raise ValueError('The SRT changed. Preview again before saving its style.')
+        style = normalize_style(data['style'])
+        styled_cues(track.path, style)
+        track.extra['subtitle_style'] = style
     elif operation == 'import-markers':
         data = json.loads(value)
         preview = marker_preview(project, film_id, data)

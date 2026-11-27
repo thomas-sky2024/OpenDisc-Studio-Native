@@ -113,9 +113,9 @@ def rgba_to_ycbcr_bt709(r: int, g: int, b: int, a: int) -> Tuple[int, int, int, 
     """Konvertiert RGBA nach ITU-R BT.709 YCbCrA für BD-ROM PGS."""
     if a == 0:
         return 0, 128, 128, 0
-    y = int(0.2126 * r + 0.7152 * g + 0.0722 * b)
-    cb = int(128 - 0.1146 * r - 0.3854 * g + 0.5000 * b)
-    cr = int(128 + 0.5000 * r - 0.4542 * g - 0.0458 * b)
+    y = round(16 + (219 / 255) * (0.2126 * r + 0.7152 * g + 0.0722 * b))
+    cb = round(128 + (224 / 255) * (-0.114572 * r - 0.385428 * g + 0.5000 * b))
+    cr = round(128 + (224 / 255) * (0.5000 * r - 0.454153 * g - 0.045847 * b))
     return max(0, min(255, y)), max(0, min(255, cr)), max(0, min(255, cb)), a
 
 
@@ -152,7 +152,8 @@ def get_subtitle_font(text: str, font_size: int = 48) -> ImageFont.FreeTypeFont:
 def render_subtitle_image(
     text: str,
     font_size: int = 48,
-    outline_size: int = 3
+    outline_size: int = 3,
+    style: Optional[dict] = None
 ) -> Tuple[int, int, bytes, bytes]:
     """
     Rendert mehrzeiligen Untertiteltext in ein transparentes RGBA-Bild,
@@ -160,43 +161,32 @@ def render_subtitle_image(
     Hintergrund und weichem Anti-Aliasing, und komprimiert via BD-ROM RLE.
     Gibt (img_w, img_h, pds_payload_bytes, rle_data_bytes) zurück.
     """
-    font = get_subtitle_font(text, font_size)
-
-    lines = [line.strip() for line in text.split("\n") if line.strip()]
-    if not lines:
-        lines = [""]
-
-    dummy_img = Image.new("RGBA", (1, 1), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(dummy_img)
-
-    line_bboxes = [draw.textbbox((0, 0), line, font=font) for line in lines]
-    text_w = max(b[2] - b[0] for b in line_bboxes)
-    line_h = max(b[3] - b[1] for b in line_bboxes) + int(font_size * 0.28)
-    total_h = line_h * len(lines)
-
-    # Bildmaße mit Padding für Outline berechnen (auf 8 bzw. 2 Pixel ausgerichtet)
-    pad = outline_size * 2 + 8
-    img_w = ((text_w + pad * 2 + 7) // 8) * 8
-    img_h = ((total_h + pad * 2 + 1) // 2) * 2
-
-    img = Image.new("RGBA", (img_w, img_h), (0, 0, 0, 0))
+    from modules.subtitles.style import normalize_style, font_path
+    options = normalize_style(style if style is not None else dict(font_size=font_size, outline_size=outline_size))
+    font_size, outline_size = options['font_size'], options['outline_size']
+    font = (get_subtitle_font(text, font_size) if options['font'] == 'noto'
+            else ImageFont.truetype(font_path(options), font_size))
+    lines = text.splitlines() or ['']
+    draw = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
+    boxes = [draw.textbbox((0, 0), line or ' ', font=font) for line in lines]
+    line_h = max(box[3] - box[1] for box in boxes) + int(font_size * 0.28)
+    pad = outline_size + options['shadow_size'] + 8
+    img_w = ((max(box[2] - box[0] for box in boxes) + pad * 2 + 7) // 8) * 8
+    img_h = ((line_h * len(lines) + pad * 2 + 1) // 2) * 2
+    if img_w > 1728 or img_h > 1080 - options['bottom_margin'] - 54:
+        raise ValueError('Subtitle exceeds the safe area. Add line breaks or reduce the font size.')
+    img = Image.new('RGBA', (img_w, img_h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-
-    y_off = pad
-    for line in lines:
-        lb = draw.textbbox((0, 0), line, font=font)
-        lw = lb[2] - lb[0]
-        x_off = (img_w - lw) // 2
-
-        # 1. Schwarze Kontur / Outline für optimalen Kontrast
-        for dx in range(-outline_size, outline_size + 1):
-            for dy in range(-outline_size, outline_size + 1):
-                if dx * dx + dy * dy <= outline_size * outline_size:
-                    draw.text((x_off + dx, y_off + dy), line, font=font, fill=(0, 0, 0, 255))
-
-        # 2. Text in Reinweiß
-        draw.text((x_off, y_off), line, font=font, fill=(255, 255, 255, 255))
-        y_off += line_h
+    for index, (line, box) in enumerate(zip(lines, boxes)):
+        width = box[2] - box[0]
+        x = ((img_w - width) // 2 if options['alignment'] == 'center' else pad) - box[0]
+        y = pad + index * line_h - box[1]
+        shadow = options['shadow_size']
+        if shadow:
+            draw.text((x + shadow, y + shadow), line, font=font, fill=(0, 0, 0, 180),
+                      stroke_width=outline_size, stroke_fill=(0, 0, 0, 180))
+        draw.text((x, y), line, font=font, fill=options['color'],
+                  stroke_width=outline_size, stroke_fill=(0, 0, 0, 255))
 
     # RGBA-Pixel extrahieren
     if hasattr(img, "get_flattened_data"):
@@ -228,7 +218,8 @@ def render_subtitle_image(
     unique_visible = list({p for p in quantized_pixels if p != (0, 0, 0, 0)})
     # Sortieren nach Alpha und Helligkeit für eine deterministische Palette
     unique_visible.sort(key=lambda c: (c[3], 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]))
-    unique_visible = unique_visible[:254]
+    if len(unique_visible) > 254:
+        raise ValueError('Subtitle palette exceeds 254 colors')
 
     color_to_id = {(0, 0, 0, 0): 0}
     for idx, c in enumerate(unique_visible):
@@ -260,19 +251,25 @@ def build_sup_cue_bytes(
     comp_num: int = 0,
     font_size: int = 48,
     bottom_margin: int = 70,
-    fps: float = 23.976
+    fps: float = 23.976,
+    style: Optional[dict] = None
 ) -> bytes:
     """
     Erzeugt die kompletten Binärdaten für eine Untertitel-Einblendung und
     die anschließende Ausblendung im .sup Format.
     """
+    from modules.subtitles.style import normalize_style
+    options = normalize_style(style if style is not None else dict(font_size=font_size, bottom_margin=bottom_margin))
+    if not 0 <= start_sec < end_sec < (2**32 - 1) / 90000:
+        raise ValueError('Invalid PGS cue timing')
+    bottom_margin = options['bottom_margin']
     start_pts = int(round(start_sec * 90000))
     end_pts = int(round(end_sec * 90000))
 
-    img_w, img_h, pds_bytes, rle_data = render_subtitle_image(text, font_size=font_size)
+    img_w, img_h, pds_bytes, rle_data = render_subtitle_image(text, style=options)
 
     # Zentriert am unteren Bildschirmrand platzieren
-    x = max(0, (1920 - img_w) // 2)
+    x = (1920 - img_w) // 2 if options['alignment'] == 'center' else 96
     y = max(0, 1080 - img_h - bottom_margin)
 
     # Koordinaten auf gerade Zahlen ausrichten
@@ -311,19 +308,20 @@ def build_sup_cue_bytes(
     out.extend(make_sup_segment(start_pts, start_pts, 0x14, pds_payload))
 
     # ODS (Object Definition Segment, 0x15)
-    ods_payload = bytearray()
-    ods_payload.extend(struct.pack(">H", 0)) # Object ID 0
-    ods_payload.append(0) # Version 0
-    ods_payload.append(0xC0) # Sequence Descriptor: First & Last in sequence
-    ods_data_len = 4 + len(rle_data)
-    ods_payload.extend(bytes([
-        (ods_data_len >> 16) & 0xFF,
-        (ods_data_len >> 8) & 0xFF,
-        ods_data_len & 0xFF
-    ]))
-    ods_payload.extend(struct.pack(">HH", img_w, img_h))
-    ods_payload.extend(rle_data)
-    out.extend(make_sup_segment(start_pts, start_pts, 0x15, ods_payload))
+    # ODS payloads are limited to 65535 bytes; fragment large bitmap objects.
+    object_data = struct.pack('>HH', img_w, img_h) + rle_data
+    remaining = object_data
+    first = True
+    while remaining:
+        capacity = 65535 - (7 if first else 4)
+        chunk, remaining = remaining[:capacity], remaining[capacity:]
+        flags = (0x80 if first else 0) | (0x40 if not remaining else 0)
+        payload = struct.pack('>HBB', 0, 0, flags)
+        if first:
+            payload += len(object_data).to_bytes(3, 'big')
+        payload += chunk
+        out.extend(make_sup_segment(start_pts, start_pts, 0x15, payload))
+        first = False
 
     # END (End of Display Set, 0x80)
     out.extend(make_sup_segment(start_pts, start_pts, 0x80, b""))
@@ -354,7 +352,8 @@ def convert_srt_to_sup(
     sup_path: str,
     fps: float = 23.976,
     font_size: int = 48,
-    log_callback: Optional[Callable[[str], None]] = None
+    log_callback: Optional[Callable[[str], None]] = None,
+    style: Optional[dict] = None
 ) -> str:
     """
     Konvertiert eine .srt-Datei vollständig in eine normgerechte .sup (PGS) Datei.
@@ -362,7 +361,9 @@ def convert_srt_to_sup(
     if log_callback:
         log_callback(f"Parse SRT: {os.path.basename(srt_path)}...")
 
-    cues = parse_srt_file(srt_path)
+    from modules.subtitles.style import normalize_style, styled_cues
+    options = normalize_style(style if style is not None else dict(font_size=font_size))
+    cues = styled_cues(srt_path, options)
     if not cues:
         # Erzeuge leere aber valide SUP-Datei, falls keine Cues vorhanden sind
         with open(sup_path, "wb") as f:
@@ -382,7 +383,7 @@ def convert_srt_to_sup(
                 end_sec=end_sec,
                 comp_num=comp_num,
                 font_size=font_size,
-                fps=fps
+                fps=fps, style=options
             )
             f_out.write(cue_bytes)
 

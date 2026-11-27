@@ -59,6 +59,7 @@ def edit_project(src,dest,operation,film_id,value,lang='und'):
 def main():
     p=argparse.ArgumentParser(description=__doc__); sub=p.add_subparsers(dest='cmd',required=True)
     i=sub.add_parser('inspect');i.add_argument('project')
+    u=sub.add_parser('preview-subtitle');u.add_argument('project');u.add_argument('film');u.add_argument('settings')
     m=sub.add_parser('preview-markers');m.add_argument('project');m.add_argument('film');m.add_argument('settings')
     for kind in ('new-disc','new-cd','import-disc'):
         a=sub.add_parser(kind);a.add_argument('project');a.add_argument('--name',required=True);a.add_argument('files',nargs='*')
@@ -71,6 +72,9 @@ def main():
             print(new_project('new-disc' if argv[0]=='import-disc' else argv[0],argv[1],argv[3],argv[j+1:],argv[0]=='import-disc'));return 0
         a=p.parse_args(argv)
         if a.cmd=='inspect': print(json.dumps(summary(load_disc_project(a.project)),ensure_ascii=False))
+        elif a.cmd=='preview-subtitle':
+            from modules.subtitles.pgs_preview import preview_subtitle
+            print(json.dumps(preview_subtitle(load_disc_project(a.project), a.film, json.loads(a.settings)), ensure_ascii=False))
         elif a.cmd=='preview-markers':
             from core.native_edit import marker_preview
             print(json.dumps(marker_preview(load_disc_project(a.project), a.film, json.loads(a.settings)), ensure_ascii=False))

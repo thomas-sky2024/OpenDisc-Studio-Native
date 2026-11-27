@@ -3,6 +3,7 @@ import os
 import re
 import tempfile
 from typing import Optional
+from pathlib import Path
 from modules.subtitles.srt_to_sup import convert_srt_to_sup
 
 class MetaBuilder:
@@ -74,7 +75,7 @@ class MetaBuilder:
         """Gibt die Framerate als sauberen String für tsMuxeR zurück."""
         return self._get_tsmuxer_fps_str(self.state, video_path=video_path)
 
-    def _ensure_sup_path(self, sub_path: str, lang: str = "und", idx: int = 1, sup_dir: Optional[str] = None) -> str:
+    def _ensure_sup_path(self, sub_path: str, lang: str = "und", idx: int = 1, sup_dir: Optional[str] = None, style=None, fps=None) -> str:
         """Wandelt .srt automatisch in standardkonformes .sup (BD-ROM PGS) um."""
         if not sub_path.lower().endswith('.srt'):
             return self._format_path(sub_path)
@@ -92,7 +93,9 @@ class MetaBuilder:
             else:
                 sup_dir = tempfile.gettempdir()
 
-        base_name = os.path.splitext(os.path.basename(sub_path))[0]
+        import hashlib, json
+        digest = hashlib.sha256(Path(sub_path).read_bytes() + json.dumps(style or {}, sort_keys=True).encode() + str(fps).encode()).hexdigest()[:12]
+        base_name = os.path.splitext(os.path.basename(sub_path))[0] + '_' + digest
         safe_base = re.sub(r'[^a-zA-Z0-9_\-]', '_', base_name)
         if lang and lang.lower() not in safe_base.lower() and lang.lower() != "und":
             sup_file = os.path.join(sup_dir, f"{safe_base}_{lang}.sup")
@@ -100,11 +103,11 @@ class MetaBuilder:
             sup_file = os.path.join(sup_dir, f"{safe_base}.sup")
 
         try:
-            fps_val = float(getattr(self.state, "fps", 23.976))
+            fps_val = float(fps if fps is not None else getattr(self.state, "fps", 23.976))
         except (ValueError, TypeError):
             fps_val = 23.976
 
-        convert_srt_to_sup(sub_path, sup_file, fps=fps_val)
+        convert_srt_to_sup(sub_path, sup_file, fps=fps_val, style=style)
         return self._format_path(sup_file)
 
     def generate_title_meta_content(self, title, sup_dir: Optional[str] = None) -> str:
@@ -161,7 +164,7 @@ class MetaBuilder:
         for idx, sub in enumerate(getattr(title, "subtitle_tracks", []), start=1):
             path = sub["path"]
             lang = sub.get("lang", "und")
-            sup_path = self._ensure_sup_path(path, lang=lang, idx=idx, sup_dir=sup_dir)
+            sup_path = self._ensure_sup_path(path, lang=lang, idx=idx, sup_dir=sup_dir, style=sub.get("subtitle_style"), fps=float(fps_str))
             lines.append(f'S_HDMV/PGS, "{sup_path}", lang={lang}')
 
         return "\n".join(lines)
@@ -213,7 +216,7 @@ class MetaBuilder:
         for idx, sub in enumerate(getattr(self.state, "extra_subtitle_tracks", []), start=1):
             path = sub["path"]
             lang = sub.get("lang", "und")
-            sup_path = self._ensure_sup_path(path, lang=lang, idx=idx, sup_dir=sup_dir)
+            sup_path = self._ensure_sup_path(path, lang=lang, idx=idx, sup_dir=sup_dir, style=sub.get("subtitle_style"), fps=float(fps_str))
             lines.append(f'S_HDMV/PGS, "{sup_path}", lang={lang}')
 
         return "\n".join(lines)

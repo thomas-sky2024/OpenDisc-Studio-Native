@@ -7,6 +7,7 @@ import os
 import shutil
 import tempfile
 import unittest
+from pathlib import Path
 from core.project_state import ProjectState, MediaTitle
 from core.meta_builder import MetaBuilder
 
@@ -28,8 +29,10 @@ class TestExportCleanup(unittest.TestCase):
             mb.save_meta_file(meta_file)
 
             # Die .sup-Datei liegt in srt_dir, nicht in export_dir
-            expected_sup = os.path.join(srt_dir, "film_dialog_deu.sup")
-            self.assertTrue(os.path.exists(expected_sup), f"SUP-Datei sollte in {srt_dir} liegen, existiert aber nicht.")
+            sups = list(Path(srt_dir).glob('film_dialog_*_deu.sup'))
+            self.assertEqual(len(sups), 1)
+            self.assertRegex(sups[0].name, r'^film_dialog_[a-f0-9]{12}_deu\.sup$')
+            self.assertIn(str(sups[0]), Path(meta_file).read_text())
 
             # In export_dir darf KEINE .sup-Datei liegen
             export_sups = [f for f in os.listdir(export_dir) if f.endswith(".sup")]
@@ -50,8 +53,10 @@ class TestExportCleanup(unittest.TestCase):
             mb = MetaBuilder(proj)
             mb.save_meta_file(meta_file)
 
-            expected_sup = os.path.join(srt_dir, "film_deu.sup")
-            self.assertTrue(os.path.exists(expected_sup))
+            sups = list(Path(srt_dir).glob('film_deu_*.sup'))
+            self.assertEqual(len(sups), 1)
+            self.assertRegex(sups[0].name, r'^film_deu_[a-f0-9]{12}\.sup$')
+            self.assertNotIn('deu_deu', sups[0].name)
 
     def test_iso_temp_files_cleanup_logic(self):
         """Simuliert die Bereinigung von BDMV, CERTIFICATE und job.meta nach erfolgreicher ISO-Erstellung."""
