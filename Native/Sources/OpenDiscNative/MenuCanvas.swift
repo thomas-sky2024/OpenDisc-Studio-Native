@@ -67,7 +67,7 @@ struct CompiledCanvas: View {
                         }
                     }
                 }.frame(width: w, height: h).clipped().frame(maxWidth: .infinity, maxHeight: .infinity)
-            }.frame(minHeight: 140).background(.black)
+            }.aspectRatio(16.0/9.0, contentMode: .fit).frame(minHeight: 140).background(.black)
             Text(layout ? "Source raster · pre-quantization · drag on 8 px grid" : preview.lastPathComponent == "hdmv-preview.png" ? "Decoded HDMV · compiled default state" : "Chromium render · pre-quantization")
                 .font(.caption2).foregroundStyle(.secondary)
             if let page {

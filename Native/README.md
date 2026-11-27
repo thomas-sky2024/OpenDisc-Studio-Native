@@ -1,4 +1,4 @@
-# OpenDisc Studio Native 0.3.4 (development)
+# OpenDisc Studio Native 0.3.5 (development)
 
 SwiftUI + AppKit frontend for Apple Silicon, built and tested using the macOS 27.2 SDK. The retained Python S engine remains the authoring reference. Swift modules are introduced with differential tests. GPL-3.0; no MCP, physical burning UI or automatic main video/audio encoding.
 
@@ -53,3 +53,6 @@ Update PGS Preview serializes a sample display set then decodes its palette, fra
 
 ## Opening an existing project (0.3.4)
 The Project workspace now shows **Open Project…** beside **New Empty…**, including the empty state. It opens `.bdproj` through the same document path as the menu/toolbar, retaining the existing unsaved-change guard. **File → Open Blu-ray Project…** and **Command-O** remain available.
+
+## Script Menu workspace scrolling (0.3.5)
+The preview and layer inspector scroll independently; Test/Verify/Reveal/Open Compiled stay below the scrolling pane. The canvas retains a 16:9 height inside its scroll document. Disable **Show Source** for a wider preview; source selection, code and unsaved edits are retained. The file list and code editor have separate vertical scrollbars and a draggable divider to adjust their heights. The editor wraps long lines to the viewport and allows its document to grow vertically. Inline draft has a bounded viewport and remains a limited draft, not a compiler result. This changes the macOS workspace layout, not the generated disc menu.
