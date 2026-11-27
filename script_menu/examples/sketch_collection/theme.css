@@ -44,3 +44,27 @@ h3 { font-size:21px; font-weight:normal; color:var(--gold); letter-spacing:3px; 
 .preview-title { text-transform:none; letter-spacing:0; color:var(--ink); }
 
 .rail .nav-label { display:flex; align-items:center; width:312px; height:76px; padding:0 24px; border:2px solid var(--gold); background:var(--panel); font-size:28px; }
+.source-page::before { content:none; }
+.source-background { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:cover; object-position:center top; }
+.source-shade { position:absolute; inset:0; background:linear-gradient(to bottom,transparent 45%,rgba(9,18,24,.78) 76%,#091218 100%); }
+.source-credit { position:absolute; left:112px; bottom:104px; width:1120px; }
+.source-label { margin:0 0 20px; color:var(--gold); font-size:24px; letter-spacing:3px; text-transform:uppercase; }
+.source-credit h1 { font:normal 68px/1 Georgia,serif; margin:0 0 24px; }
+.source-address { font-size:34px; margin:0; color:var(--ink); }
+.source-back { position:absolute; right:112px; bottom:104px; width:312px; height:76px; padding:0 24px; }
+.home { position:absolute; left:112px; top:104px; width:1696px; height:872px; }
+.home h1 { font:normal 64px/1.15 Georgia,serif; }
+.home-grid { position:absolute; left:0; top:196px; display:grid; grid-template-columns:824px 824px; gap:48px; }
+.home-grid button,.home-grid .preview-link { width:824px; height:240px; padding:40px; }
+.home-label { display:block; font:normal 44px/1.2 Georgia,serif; margin-bottom:20px; }
+.home-detail { display:block; color:var(--muted); font-size:26px; }
+.global-policy h3 { margin-bottom:16px; }
+.policy-value { font:normal 36px Georgia,serif; margin:0 0 32px; }
+.global-policy ol { padding-left:40px; margin:0; font-size:25px; line-height:44px; }
+.global-policy li { padding-left:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.policy-note { color:var(--muted); font-size:21px; margin-top:24px; }
+.information p { color:var(--muted); font-size:32px; margin:24px 0 48px; }
+.info-open { width:520px; height:80px; padding:0 24px; }
+.home-grid button,.home-grid .preview-link { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
+.global-policy ol { list-style-position:inside; padding-left:0; }
+.global-policy li { padding-left:0; }

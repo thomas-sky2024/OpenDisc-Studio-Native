@@ -11,9 +11,11 @@ def preview(source, destination):
         raise ValueError('Choose a new preview folder')
     destination.mkdir(parents=True)
     shutil.copyfile(source / 'theme.css', destination / 'theme.css')
+    if (source / 'assets').is_dir():
+        shutil.copytree(source / 'assets', destination / 'assets')
     with (destination / 'theme.css').open('a') as css:
         css.write('''
-.rail .preview-link,.pagination .preview-link { display:flex; align-items:center; }
+.rail .preview-link,.pagination .preview-link,.source-back.preview-link { display:flex; align-items:center; }
 .preview-option { display:flex; align-items:center; gap:18px; width:608px; height:76px;
     padding:0 24px; border:2px solid transparent; background:var(--panel); font-size:26px; cursor:pointer; }
 .preview-option input { width:22px; height:22px; margin:0; accent-color:var(--gold); flex-shrink:0; }

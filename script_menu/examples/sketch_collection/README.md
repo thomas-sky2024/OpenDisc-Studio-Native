@@ -1,41 +1,51 @@
 # Menu theo phác thảo
 
-Bộ sinh menu HTML/CSS/YAML theo ảnh phác thảo của người dùng, canvas 1920 × 1080.
+Bộ sinh HTML/CSS/YAML 1920 × 1080 cho OpenDisc. Mỗi title có một video, các chapter và những track audio/phụ đề thuộc title đó.
 
-- Trang Titles có thanh bên Titles / Settings / Play All và lưới sáu phim, tự phân trang.
-- Mỗi phim có trang Chapters riêng, sáu chapter mỗi trang, giữ tên và ID đã có trong project.
-- Settings mở ngay Audio & Subtitles của phim đầu tiên. Nút **Choose Film** cho phép đổi phim. Settings trong trang chapter mở đúng phim đang xem. Audio và phụ đề phân trang khi nhiều track. Có lựa chọn tắt phụ đề.
-- Chọn audio hoặc phụ đề ở menu chính sẽ bắt đầu phát phim với lựa chọn đó theo hành vi hiện tại của OpenDisc. Lựa chọn còn lại giữ hành vi mặc định của engine. Trang này không mô phỏng trạng thái On/Off hoặc ngôn ngữ đang phát.
-- Play All dùng chính sách `end_mode: chain`, nối các title theo thứ tự trong dữ liệu inspect và về menu sau title cuối. Play Film và chapter cũng tuân theo chính sách kết thúc chung này.
-- Các ô Preview hiện là artwork đánh số. Để dùng khung hình thật, thêm ảnh PNG/JPEG vào thư mục source và sửa phần tử `.still` / `.preview-frame` trong HTML. Giữ nguyên kích thước nút.
+## Phân cấp
+
+- **Main** có bốn mục Chọn phim, Play All, Settings chung, Thông tin thêm.
+- **Chọn phim** hiển thị sáu phim mỗi trang. Chọn một phim để mở trang riêng của phim đó.
+- **Trang phim** hiển thị chapter của phim đang chọn, phân trang sáu chapter. Nút Cài đặt phim mở đúng tập assets của phim này.
+- **Cài đặt phim** hiển thị các track audio và phụ đề có trong dữ liệu input. Track phụ đề có thêm lựa chọn Off. Phim không có phụ đề sẽ hiện thông báo và không tạo lựa chọn phụ đề giả.
+- **Settings chung** hiển thị chế độ phát và thứ tự áp dụng cho toàn bộ phim. Cấu hình được đặt khi sinh/build menu, xem mục bên dưới.
+- **Thông tin thêm** chứa thông tin nguồn của bộ sưu tập. Từ đây mở trang Faluninfo TV với ảnh webpage toàn màn hình. Nút quay lại trở về Thông tin thêm.
 
 ## Dùng với project thật
 
-Chạy từ thư mục repository OpenDisc-Studio-Native. Mỗi lần sinh hoặc build dùng một thư mục đầu ra mới.
+Chạy từ repository OpenDisc-Studio-Native. Dùng thư mục mới cho mỗi lần sinh và build.
 
 ```sh
 .venv/bin/python tools/script_menu.py inspect /path/Concert.bdproj > /path/title-data.json
-.venv/bin/python script_menu/examples/sketch_collection/generate.py /path/title-data.json /path/MyMenuSource
+.venv/bin/python script_menu/examples/sketch_collection/generate.py /path/title-data.json /path/MyMenuSource --end-mode chain --provider-image /path/webpage.png
 .venv/bin/python tools/script_menu.py validate /path/MyMenuSource
 .venv/bin/python tools/script_menu.py build /path/MyMenuSource /path/Concert.bdproj /path/MyMenuBuild --simulate
 ```
 
-Có thể mở `MyMenuSource` bằng **Script Menu → Open Source…** trong Native, rồi chọn **Build + Test…** với project gốc. Sau khi đổi title/chapter/track, sinh lại source từ dữ liệu inspect mới hoặc cập nhật các liên kết theo ID.
+Mở `MyMenuSource` bằng **Script Menu → Open Source…** trong Native. Sau khi đổi title/chapter/track, sinh lại source từ dữ liệu inspect mới. Các nút dùng ID thật từ inspect.
 
-File `disc.yaml` được ghi theo cú pháp JSON, là cú pháp hợp lệ của YAML. Mọi trang dùng ID thật lấy từ `inspect`, không suy đoán từ tên hoặc thứ tự chapter.
+`--end-mode chain` phát liên tục, `single` phát một phim rồi về menu, `repeat` lặp cả bộ. Một chính sách áp dụng cho các title, kể cả khi phát từ chapter. Theo chính sách, nút phát trên Main lần lượt có nhãn Play All, Phát phim đầu tiên hoặc Lặp toàn bộ. Engine hiện dùng một chính sách kết thúc chung khi authoring.
 
-Bố cục đĩa dùng HTML/CSS tĩnh, các nút có ba trạng thái normal / selected / activated và điều hướng remote do compiler tính từ vị trí. Tên phim, chapter và track dài được cắt gọn trong nút. Bộ sinh kiểm tra giới hạn 60 trang của compiler trước khi ghi đầu ra.
+Thứ tự mặc định theo danh sách inspect. Có thể truyền `--order film_id_2 film_id_1 ...`, liệt kê mỗi ID đúng một lần. Thứ tự này được dùng cho danh sách phim, Play All và trang Settings chung. Đặt chế độ và thứ tự bằng các tùy chọn này rồi sinh lại menu để phần hiển thị và `disc.yaml` thống nhất.
 
-## Xem và chọn thử phụ đề trong trình duyệt
+Settings chung trên đĩa hiện hiển thị cấu hình đã build. Chỉnh chế độ hoặc sắp xếp thứ tự trực tiếp bằng remote cần thêm hỗ trợ trong engine. Các nút audio/phụ đề trong Cài đặt phim dùng action OpenDisc để bắt đầu title tương ứng với lựa chọn đó.
+
+## Preview trình duyệt
 
 ```sh
 .venv/bin/python script_menu/examples/sketch_collection/preview.py /path/MyMenuSource /path/BrowserPreview
 ```
 
-Mở `BrowserPreview/main.html`, bấm **Settings**. Cột **Subtitles** có các track của phim và **Off**. Các nút radio cho phép chọn thử ngôn ngữ, mỗi nhóm chỉ có một lựa chọn. Preview mặc định chọn audio đầu tiên và phụ đề Off, trạng thái áp dụng trong trang preview hiện tại. Bản HTML source cho đĩa vẫn dùng các action audio/subtitle của OpenDisc. Chọn **Choose Film** để đổi title.
+Mở `BrowserPreview/main.html`. Đi theo **Chọn phim → Film → Cài đặt phim** để chọn thử audio hoặc phụ đề. Preview mặc định audio đầu tiên và phụ đề Off. Radio chỉ áp dụng trong trang preview hiện tại. Settings chung chỉ chứa cấu hình phát/thứ tự, tách khỏi audio/phụ đề.
 
-Các bản demo dùng tên và ID có tiền tố `demo-` cùng đường dẫn media mẫu để kiểm tra phần mềm. Thay bằng dữ liệu inspect của project thật trước khi mastering. Kiểm tra mô phỏng không thay thế kiểm tra đĩa trên đầu phát vật lý.
+## Trang nguồn
 
-## Kiểm tra bản phác thảo ngày 27/11/2026
+Ảnh PNG webpage được sao chép vào `assets/provider-webpage.png`. CSS dùng `object-fit: cover` và `object-position: center top` để phủ kín 1920 × 1080, giữ phần đầu webpage và cắt phần dưới. Có lớp tối ở cuối ảnh để đọc tên **Faluninfo TV** và URL `https://tv.faluninfo.net/`. URL trên trang đĩa hiển thị bằng chữ.
 
-Đã render đủ 15 trang mẫu, kiểm tra các trạng thái nút bằng compiler OpenDisc, schema, phân trang và liên kết chuyển trang trong trình duyệt. Các ví dụ một title và sáu title đều tới được các title trong mô phỏng, báo 0 lỗi / 0 cảnh báo nhưng chạm giới hạn 10.000 trạng thái. Chưa xác nhận kiểm tra toàn bộ đường đi HDMV. Vì vậy chưa có compiled project được phát hành cho mẫu này và cần kiểm tra tiếp trước khi mastering.
+Ảnh do người dùng cung cấp, giữ quyền của chủ sở hữu nội dung. Ảnh không được đưa vào Git. Khi tái tạo menu, truyền lại đường dẫn ảnh gốc.
+
+## Nội dung mẫu và kiểm tra
+
+Các ô phim đánh số là placeholder. Để dùng khung hình thật, thêm PNG/JPEG vào source và sửa `.still` / `.preview-frame`, giữ nguyên kích thước nút. Tên phim và ID demo cần thay bằng dữ liệu project thật trước khi mastering.
+
+Đã kiểm tra render ba trạng thái nút, các liên kết trình duyệt và cấu trúc phân trang. Mô phỏng HDMV bản trước chạm giới hạn 10.000 trạng thái với 0 lỗi / 0 cảnh báo, chưa kiểm tra hết đường đi. Phân cấp mới cần kiểm tra mô phỏng đầy đủ và phát đĩa vật lý trước khi coi là hoàn thiện authoring.
