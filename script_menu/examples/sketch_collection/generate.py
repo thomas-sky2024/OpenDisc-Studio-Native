@@ -56,28 +56,28 @@ def generate(titles, destination):
     pages = {}
     menu = lambda key, text, target, active=False: button(key, text, 'menu:' + target, current=active)
     play_all = button('play-all', 'Play All', 'title:' + titles[0]['id'])
-    for section in ('main', 'settings'):
+    for section in ('main', 'settings-titles'):
         groups = chunks(list(enumerate(titles)), 6)
         for index, group in enumerate(groups):
             rail = (('<div class="nav-label current">Titles</div>' if section == 'main' and index == 0 else menu('titles', 'Titles', 'main')) +
-                    ('<div class="nav-label current">Settings</div>' if section == 'settings' and index == 0 else menu('settings', 'Settings', 'settings')) + play_all)
+                    menu('settings', 'Settings', 'settings') + play_all)
             cards = []
             for number, title in group:
-                target = f'title-{number + 1}' if section == 'main' else f'tracks-{number + 1}'
+                target = f'title-{number + 1}' if section == 'main' else ('settings' if number == 0 else f'tracks-{number + 1}')
                 label = (f'<span class="still">{number + 1:02}</span><span class="caption">'
                          f'<span class="ordinal">{number + 1:02}</span>{escape(title["name"])}</span>')
                 cards.append(menu(f'film-{number + 1}', label, target).replace('class=""', 'class="film"'))
             body = '<div class="films">' + ''.join(cards) + '</div>' + pagination(section, index, len(groups))
             pages[page_id(section, index)] = document('The Collection', 'Your films', rail,
                 'Select a film to explore its chapters.' if section == 'main' else 'Select a film to choose its audio and subtitles.',
-                'Titles' if section == 'main' else 'Settings', body, index, len(groups))
+                'Titles' if section == 'main' else 'Choose Film', body, index, len(groups))
 
     for number, title in enumerate(titles, 1):
         base = f'title-{number}'
         groups = chunks(title['chapters'], 6)
         rail = (menu('titles', 'All Titles', 'main') +
                 button('play-title', 'Play Film', 'title:' + title['id']) +
-                menu('settings', 'Settings', f'tracks-{number}'))
+                menu('settings', 'Settings', 'settings' if number == 1 else f'tracks-{number}'))
         for index, group in enumerate(groups):
             rows = []
             for offset, chapter in enumerate(group, index * 6 + 1):
@@ -98,7 +98,7 @@ def generate(titles, destination):
         audios = list(enumerate(title['audio'], 1))
         subtitles = [(0, None)] + list(enumerate(title['subtitles'], 1))
         count = max(len(chunks(audios, 5)), len(chunks(subtitles, 5)))
-        base = f'tracks-{number}'
+        base = 'settings' if number == 1 else f'tracks-{number}'
         for index in range(count):
             audio = ''.join(button(f'audio-{i}', f'{i:02} · {escape(language(track))}',
                           f'audio:{title["id"]}:{track["id"]}', 'track') for i, track in audios[index*5:(index+1)*5])
@@ -110,9 +110,10 @@ def generate(titles, destination):
                     '<section><h3>Subtitles</h3><div class="track-list">' +
                     (subs or '<p class="empty">No further subtitle tracks</p>') + '</div></section></div>'
                     '<p class="settings-note">Choose a track to start this film with your selection.</p>')
-            track_rail = menu('titles', 'All Titles', 'main') + menu('chapters', 'Chapters', f'title-{number}') + button('play-title', 'Play Film', 'title:' + title['id'])
+            track_rail = (menu('titles', 'All Titles', 'main') + menu('choose-film', 'Choose Film', 'settings-titles') +
+                          menu('chapters', 'Chapters', f'title-{number}') + button('play-title', 'Play Film', 'title:' + title['id']))
             pages[page_id(base, index)] = document(title['name'], title['name'], track_rail,
-                'Audio and subtitles belong to this film.', 'Settings', body + pagination(base, index, count), index, count)
+                'Audio and subtitles belong to this film.', 'Audio & Subtitles', body + pagination(base, index, count), index, count)
     if len(pages) > 60:
         raise ValueError('This layout exceeds the 60-page OpenDisc menu limit')
     destination.parent.mkdir(parents=True, exist_ok=True)

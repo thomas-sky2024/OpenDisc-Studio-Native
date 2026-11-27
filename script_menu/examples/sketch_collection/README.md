@@ -4,7 +4,7 @@ Bộ sinh menu HTML/CSS/YAML theo ảnh phác thảo của người dùng, canva
 
 - Trang Titles có thanh bên Titles / Settings / Play All và lưới sáu phim, tự phân trang.
 - Mỗi phim có trang Chapters riêng, sáu chapter mỗi trang, giữ tên và ID đã có trong project.
-- Settings chọn phim trước, rồi chọn track audio hoặc phụ đề của phim đó. Audio và phụ đề phân trang khi nhiều track. Có lựa chọn tắt phụ đề.
+- Settings mở ngay Audio & Subtitles của phim đầu tiên. Nút **Choose Film** cho phép đổi phim. Settings trong trang chapter mở đúng phim đang xem. Audio và phụ đề phân trang khi nhiều track. Có lựa chọn tắt phụ đề.
 - Chọn audio hoặc phụ đề ở menu chính sẽ bắt đầu phát phim với lựa chọn đó theo hành vi hiện tại của OpenDisc. Lựa chọn còn lại giữ hành vi mặc định của engine. Trang này không mô phỏng trạng thái On/Off hoặc ngôn ngữ đang phát.
 - Play All dùng chính sách `end_mode: chain`, nối các title theo thứ tự trong dữ liệu inspect và về menu sau title cuối. Play Film và chapter cũng tuân theo chính sách kết thúc chung này.
 - Các ô Preview hiện là artwork đánh số. Để dùng khung hình thật, thêm ảnh PNG/JPEG vào thư mục source và sửa phần tử `.still` / `.preview-frame` trong HTML. Giữ nguyên kích thước nút.
@@ -25,6 +25,14 @@ Có thể mở `MyMenuSource` bằng **Script Menu → Open Source…** trong Na
 File `disc.yaml` được ghi theo cú pháp JSON, là cú pháp hợp lệ của YAML. Mọi trang dùng ID thật lấy từ `inspect`, không suy đoán từ tên hoặc thứ tự chapter.
 
 Bố cục đĩa dùng HTML/CSS tĩnh, các nút có ba trạng thái normal / selected / activated và điều hướng remote do compiler tính từ vị trí. Tên phim, chapter và track dài được cắt gọn trong nút. Bộ sinh kiểm tra giới hạn 60 trang của compiler trước khi ghi đầu ra.
+
+## Xem và chọn thử phụ đề trong trình duyệt
+
+```sh
+.venv/bin/python script_menu/examples/sketch_collection/preview.py /path/MyMenuSource /path/BrowserPreview
+```
+
+Mở `BrowserPreview/main.html`, bấm **Settings**. Cột **Subtitles** có các track của phim và **Off**. Các nút radio cho phép chọn thử ngôn ngữ, mỗi nhóm chỉ có một lựa chọn. Preview mặc định chọn audio đầu tiên và phụ đề Off, trạng thái áp dụng trong trang preview hiện tại. Bản HTML source cho đĩa vẫn dùng các action audio/subtitle của OpenDisc. Chọn **Choose Film** để đổi title.
 
 Các bản demo dùng tên và ID có tiền tố `demo-` cùng đường dẫn media mẫu để kiểm tra phần mềm. Thay bằng dữ liệu inspect của project thật trước khi mastering. Kiểm tra mô phỏng không thay thế kiểm tra đĩa trên đầu phát vật lý.
 
