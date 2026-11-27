@@ -31,4 +31,4 @@ Native/dist/release/OpenDisc Studio Native.app and OpenDisc Studio Native 0.3.1-
 
 ## Script Menu scrolling fix (2026-11-28)
 - [complete; tested] Independent preview/inspector scroll, bounded 16:9 canvas, source visibility control and editor scrollbar.
-- [in progress] Package 0.3.5 and verify DMG. Off-screen AppKit/SwiftUI regression confirms scrolling in 740×350 workspace; interactive user acceptance pending.
+- [complete for automated checks] Standalone app/DMG 0.3.5 built and verified. 24 Swift tests passed, including preview scrolling at 740×350 and 100 source files/400 code lines at 740×500. Interactive user acceptance remains pending.
