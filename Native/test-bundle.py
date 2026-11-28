@@ -84,6 +84,8 @@ def main():
         assert (visual_source / 'assets/LICENSE-LiberationSans.txt').is_file()
         visual_output = temp / 'VisualCompiled'
         job('script_menu.py', 'build', visual_source, styled, visual_output, '--simulate')
+        simulation = json.loads((visual_output / 'report.json').read_text())['simulation']
+        assert simulation['max_states'] == 100000 and simulation['ok'] and not simulation['truncated']
         visual_master = job('master_disc.py', 'export', '--project', visual_output / 'compiled.bdproj', '--out', temp / 'visualmasters', '--label', 'VISUAL', '--format', 'package', '--capacity', 'BD-25', '--allow-warnings').stdout.strip().splitlines()[-1]
         job('master_disc.py', 'verify', visual_master)
         assert list(Path(visual_master).glob('*.iso'))
