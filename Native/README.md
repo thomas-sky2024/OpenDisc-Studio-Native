@@ -1,8 +1,11 @@
-# OpenDisc Studio Native 0.4.0 (development)
+# OpenDisc Studio Native 0.4.1 (development)
 
 SwiftUI + AppKit frontend for Apple Silicon, built and tested using the macOS 27.2 SDK. The retained Python S engine remains the authoring reference. Swift modules are introduced with differential tests. GPL-3.0; no MCP, physical burning UI or automatic main video/audio encoding.
 
 ## Build and run
+
+For interactive editing, open the `.app` from Finder. This session's standalone artifact is `Native/dist/0.4.1-ready/OpenDisc Studio Native.app`; no new DMG was requested. A bare SwiftPM process was observed with prohibited activation and could leave keyboard input in Terminal. Version 0.4.1 configures regular activation during launch; macOS may still decline a background activation request. Click the app's window/Dock icon to bring it forward. Existing running processes must be relaunched to use new code.
+
 
 From the repository root, install the declared Python dependencies and Playwright Chromium. For standalone packaging also install `Native/requirements-build.txt`.
 
@@ -73,3 +76,7 @@ Five independent styles are available: macOS Light, macOS Dark, Soft Frost, Warm
 The wizard’s last step opens **Connections**, with page/button output ports, film/chapter/stream input nodes, editable activation wires and derived playback/ownership relationships. **Layout** edits the same document. Nodes can be dragged, zoomed/scrolled, automatically arranged and restored with Undo; positions are saved only as source metadata. Film-end edges follow the existing global policy/order. Managed sequence outputs are locked, and cross-film audio/subtitle connections are rejected. Full graph/reachability validation remains in the source writer/compiler. These are activation edges; per-button remote-direction wiring is not implemented in the graph.
 
 Canvas pointer handling now uses exact element rectangles rather than parent-sized positioned SwiftUI hit regions. A visible Layers list provides alternate selection. Page name changes update an untouched default heading while preserving custom headings and stable IDs; Heading on screen can be edited directly. Element font/color controls appear first in the inspector. Both bundled font files/licenses are copied into generated source, and legacy visual JSON without typography/node positions remains accepted. See [Vietnamese node guide](../docs/NODE_MENU_DESIGNER.md).
+
+## Keyboard activation follow-up (0.4.1)
+
+The app sets regular activation in launch callbacks and before ordering the workspace window. Bundled GUI fonts take priority over external backend font paths. A standalone app with the current frontend/source and verified frozen backend is available; DMG creation remains deferred. Keyboard acceptance must be checked in an active/key window; off-screen text-binding tests alone cannot prove that OS keyboard focus belongs to this app. See [verification](../docs/verification/keyboard-app/README.md).

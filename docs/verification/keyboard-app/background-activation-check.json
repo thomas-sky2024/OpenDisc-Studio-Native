@@ -1,0 +1,12 @@
+{
+  "activation_policy" : 0,
+  "app_active" : false,
+  "backend_root" : "\/Users\/tt\/Downloads\/Bluray-burn\/OpenDisc-Studio-Native\/Native\/dist\/0.4.1-ready\/OpenDisc Studio Native.app\/Contents\/Resources\/Backend",
+  "designer_is_sheet" : true,
+  "error" : "Application did not own foreground keyboard focus",
+  "frontmost_own_process" : false,
+  "key_window" : false,
+  "method" : "Foreground .app; NSApplication key dispatch; isolated actual VisualMenuDesigner",
+  "passed" : false,
+  "version" : "0.4.1"
+}

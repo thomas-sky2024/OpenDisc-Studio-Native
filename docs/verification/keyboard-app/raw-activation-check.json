@@ -1,0 +1,11 @@
+{
+  "activation_policy" : 0,
+  "app_active" : false,
+  "designer_is_sheet" : true,
+  "error" : "Application did not own foreground keyboard focus",
+  "frontmost_own_process" : false,
+  "key_window" : false,
+  "method" : "Foreground .app; local AppKit event queue; isolated actual VisualMenuDesigner",
+  "passed" : false,
+  "version" : "raw"
+}

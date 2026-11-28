@@ -1,0 +1,16 @@
+{
+  "activation_policy" : 0,
+  "app_active" : true,
+  "custom_heading_preserved" : false,
+  "designer_is_sheet" : true,
+  "frontmost_own_process" : true,
+  "key_window" : true,
+  "method" : "Foreground .app; local AppKit event queue; isolated actual VisualMenuDesigner",
+  "page_field_is_first_responder" : true,
+  "page_field_received_keys" : false,
+  "page_name_binding_updated" : false,
+  "passed" : false,
+  "text_binding_updated" : false,
+  "text_editor_received_keys" : false,
+  "version" : "0.4.1"
+}

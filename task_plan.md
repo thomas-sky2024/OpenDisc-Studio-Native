@@ -46,3 +46,8 @@ Native/dist/release/OpenDisc Studio Native.app and OpenDisc Studio Native 0.3.1-
 - [implemented; SDK model/pointer checks passed] Node workspace shares actions: editable ports, scoped connections, distinct membership/end edges, node positions and Undo.
 - [complete for automated scope] 38 SDK tests, 118 Python modules/1379 cases/10 skips, 64 targeted cases, seven-page HDMV sample, documentation and commits. Live user/physical acceptance remains pending.
 - No installer requested. Retain code authoring and strict HDMV/film scope validation; BD-J remains unsupported.
+
+## Keyboard activation and runnable app (2026-11-28)
+- [complete; measured] Real raw process had prohibited activation. Regular activation configured in launch/window lifecycle.
+- [implemented; live manual acceptance pending] Isolated actual Designer sheet/key dispatch probe. Background activation refusal preserved as failed verification, not marked passed. User asked to try the concrete .app.
+- [complete for packaging/automated backend scope] Standalone arm64 .app 0.4.1/build 10, 38 SDK tests, 29 final relocated workflows and deep/strict signature passed. No DMG. Keyboard typing still requires manual confirmation.

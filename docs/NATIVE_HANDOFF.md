@@ -61,3 +61,7 @@ User feedback identified blocked element selection and unclear page-name/heading
 Connections is now the first final-step workspace: editable page button ports, page/film/chapter/track destinations, derived film-end edges, distinct ownership lines, draggable persisted node positions and Undo. Layout uses the same model. Remote D-pad edges are still generated spatially by the compiler; individual directional-port editing remains future work. No installer or BD-J runtime was added. See [node guide](NODE_MENU_DESIGNER.md); exact test evidence is recorded separately.
 
 Node update verification: all 38 Swift cases and 118 Python modules (1379 cases, 10 platform skips) passed. Native hosting hit routes, pointer handlers, text-field rename and Undo are tested off-screen. Seven-page HDMV/font sample and source reopen passed. [Raw evidence](verification/node-designer/README.md) records scope and remaining acceptance. Implementation commits: 0f42bda and 045e74d.
+
+## Runnable app and keyboard focus — 2026-11-28
+
+User reported typed text going to Terminal. The actual raw SwiftPM process had prohibited activation; launch/window policy now sets regular activation. Built standalone arm64 .app 0.4.1, no DMG, with latest frontend and bundled-font preference. Background self-check launches are not always granted foreground focus and are not treated as successful keyboard acceptance. A concrete app was provided for user input confirmation; see [evidence](verification/keyboard-app/README.md). Do not close the user's earlier draft/process during testing.

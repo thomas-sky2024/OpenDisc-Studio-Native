@@ -1,0 +1,16 @@
+{
+  "app_version": "0.4.1",
+  "build": "10",
+  "architecture": "arm64",
+  "app": "Native/dist/0.4.1-ready/OpenDisc Studio Native.app",
+  "frontend_sha256": "d22f355acce5c4dc066f64fbbe483b21c1f3db3f76ac9d0b7806656b1f487761",
+  "sdk_tests": 38,
+  "signing": "ad-hoc; deep/strict verification passed",
+  "standalone_backend": "29 workflows passed on final relocated app",
+  "keyboard_acceptance": "manual user confirmation pending; background activation is not reliable",
+  "dmg": "not created",
+  "code_commits": [
+    "4e19cb8",
+    "9468b03"
+  ]
+}
