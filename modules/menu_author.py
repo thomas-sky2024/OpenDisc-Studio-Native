@@ -16,6 +16,7 @@ import shutil
 import struct
 import subprocess
 import tempfile
+from collections import Counter
 from typing import Callable, List, Optional, Dict, Tuple, Any
 from PIL import Image, ImageDraw, ImageFont
 
@@ -152,6 +153,30 @@ def create_button_image(
         factor = max(0, int(opacity)) / 100
         img.putalpha(img.getchannel("A").point(lambda a: round(a * factor)))
     return img
+
+def script_palette_priorities(images, limit=128):
+    """Reserve dominant colors across all script states before antialiasing.
+
+    Sequential palette filling can spend every slot on the first normal state's
+    grayscale/alpha edges, turning a later blue focus state gray. A bounded
+    swatch preserves fills, borders and text from every state; remaining slots
+    still handle fine antialiasing. Legacy shape priorities are unchanged.
+    """
+    coverage=Counter(); frequency=Counter()
+    for image in images:
+        rgba=image.convert('RGBA')
+        colors=rgba.getcolors(maxcolors=65536)
+        if colors is None:
+            rgba=rgba.copy();rgba.thumbnail((128,128),Image.Resampling.NEAREST)
+            colors=rgba.getcolors(maxcolors=128*128) or []
+        visible=sorted(((count,color) for count,color in colors if color[3]>=16),reverse=True)[:4]
+        for count,color in visible:
+            coverage[color]+=1;frequency[color]+=count
+    ordered=sorted(coverage,key=lambda c:(coverage[c],frequency[c],c),reverse=True)[:limit]
+    if not ordered:return []
+    swatch=Image.new('RGBA',(len(ordered),1));swatch.putdata(ordered)
+    return [swatch]
+
 
 def button_state_image(spec: MenuButtonSpec, width: int, height: int, state: str) -> Image.Image:
     """Grafik eines Buttons für einen Zustand: Form-Button (spec.shape) oder Text-Button."""
@@ -567,6 +592,7 @@ def generate_menu_subclip(
 
     # 2. Seiten und Buttons aufbereiten
     menu_pages: List[MenuPage] = []
+    script_images: List[Image.Image] = []
     shape_images: List[Image.Image] = []   # Farben der Form-Buttons zuerst in die Palette
     for page_id, specs in pages_specs:
         needs_layout = any(
@@ -586,6 +612,8 @@ def generate_menu_subclip(
             else:
                 b_norm, b_sel, b_act = (button_state_image(spec, w, h, state)
                                         for state in ("normal", "selected", "activated"))
+            if spec.state_images:
+                script_images.extend((b_norm,b_sel,b_act))
             if spec.shape is not None:
                 shape_images.extend((b_norm, b_sel, b_act))
 
@@ -617,7 +645,7 @@ def generate_menu_subclip(
     # 3. IGS Kompilierung (Multi-Page Display Set mit synchronem 90-kHz PTS)
     pts_90khz = pts_start_45k * 2
     compiler = IGSCompiler(width=1920, height=1080, fps_code=fps_to_igs_rate_code(fps))
-    pes_stream = compiler.compile_pages(menu_pages, pts_90khz=pts_90khz, priority_images=shape_images or None, popup=popup)
+    pes_stream = compiler.compile_pages(menu_pages, pts_90khz=pts_90khz, priority_images=(shape_images + script_palette_priorities(script_images)) or None, popup=popup)
 
     # 4. 192-Byte M2TS schreiben
     write_igs_m2ts_file(output_m2ts_path, pes_stream, igs_pid=0x1400, pts_90khz=pts_90khz)

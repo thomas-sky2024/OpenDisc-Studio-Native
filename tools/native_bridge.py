@@ -56,9 +56,21 @@ def edit_project(src,dest,operation,film_id,value,lang='und'):
     apply_operation(p,operation,film_id,value,lang)
     save_new(p,d);return str(d)
 
+def visual_request(raw):
+    if raw.startswith('@'):
+        request=Path(raw[1:])
+        if request.stat().st_size>512000: raise ValueError('Visual design is too large')
+        raw=request.read_text(encoding='utf-8')
+    return json.loads(raw)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__); sub=p.add_subparsers(dest='cmd',required=True)
     i=sub.add_parser('inspect');i.add_argument('project')
+    v=sub.add_parser('visual-seed');v.add_argument('project');v.add_argument('preset');v.add_argument('--theme',default='macos-dark')
+    v=sub.add_parser('visual-restyle');v.add_argument('project');v.add_argument('theme');v.add_argument('design')
+    v=sub.add_parser('visual-load');v.add_argument('project');v.add_argument('source')
+    v=sub.add_parser('visual-save');v.add_argument('project');v.add_argument('destination');v.add_argument('design')
     u=sub.add_parser('preview-subtitle');u.add_argument('project');u.add_argument('film');u.add_argument('settings')
     m=sub.add_parser('preview-markers');m.add_argument('project');m.add_argument('film');m.add_argument('settings')
     for kind in ('new-disc','new-cd','import-disc'):
@@ -72,6 +84,15 @@ def main():
             print(new_project('new-disc' if argv[0]=='import-disc' else argv[0],argv[1],argv[3],argv[j+1:],argv[0]=='import-disc'));return 0
         a=p.parse_args(argv)
         if a.cmd=='inspect': print(json.dumps(summary(load_disc_project(a.project)),ensure_ascii=False))
+        elif a.cmd in ('visual-seed','visual-load','visual-save','visual-restyle'):
+            from core.visual_designer import seed, targets, save_design, load_design, restyle
+            project=load_disc_project(a.project)
+            if a.cmd=='visual-save': print(save_design(visual_request(a.design),project,a.destination))
+            else:
+                if a.cmd=='visual-seed': document=seed(project,a.preset,a.theme)
+                elif a.cmd=='visual-restyle': document=restyle(visual_request(a.design),project,a.theme)
+                else: document=load_design(project,a.source)
+                print(json.dumps(dict(document=document,targets=targets(project)),ensure_ascii=False))
         elif a.cmd=='preview-subtitle':
             from modules.subtitles.pgs_preview import preview_subtitle
             print(json.dumps(preview_subtitle(load_disc_project(a.project), a.film, json.loads(a.settings)), ensure_ascii=False))
