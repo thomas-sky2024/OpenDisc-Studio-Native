@@ -17,6 +17,13 @@ enum Workspace: String, CaseIterable, Identifiable {
     @Published var python: String
     @Published var project: URL?; @Published var summary: DiscSummary?
     @Published var busy = false; @Published var log = "Ready. Original media is never automatically transcoded."; @Published var status = "Ready"
+    @Published var visualDesignerActive = false
+    @Published var visualSourceNeedsExport = false
+    @Published var visualDraftOrigin: URL?
+    var visualDesignerSave: (() -> Void)?
+    var visualDesignerFlush: (() async -> Bool)?
+    var visualDesignerCanClose: (() -> Bool)?
+    func saveFocused() { if let save = visualDesignerSave { save() } else { saveCode() } }
     @Published var source: URL?; @Published var build: URL?; @Published var compiled: URL?
     @Published var files: [URL] = []; @Published var selectedFile: URL?; @Published var code = ""; @Published var dirty = false
     var loadedCode = ""
@@ -92,6 +99,7 @@ enum Workspace: String, CaseIterable, Identifiable {
     func cancelCurrentJob() { jobTask?.cancel(); status = "Cancelling…" }
     func removeQueued(_ id: UUID) { pendingJobs.removeAll { $0.id == id }; setJob(id, "Removed") }
     func openProject(_ url: URL, revision: Bool = false, loaded: @escaping () -> Void = {}) {
+        guard !visualDesignerActive else { status = "Save and close the Visual Designer before opening another project."; return }
         if !revision && !confirmDiscardProject() { return }
         run(.inspectProject(url), name: "Open project") { text in
         do {
@@ -121,6 +129,7 @@ enum Workspace: String, CaseIterable, Identifiable {
         return p.runModal() == .OK ? p.url : nil
     }
     func newProject(cd isCD: Bool, blank: Bool = false, containers: Bool = false) {
+        guard !visualDesignerActive else { status = "Save and close the Visual Designer first."; return }
         if !isCD && !confirmDiscardProject() { return }
         let paths = blank ? [] : choose(multiple: true,
             extensions: isCD ? ["wav"] : containers ? ["mp4", "mov", "mkv", "m2ts", "ts", "m4v"] : ["264", "h264", "avc"],
@@ -143,6 +152,7 @@ enum Workspace: String, CaseIterable, Identifiable {
         } catch { log = error.localizedDescription; status = "Edit failed" }
     }
     func saveProjectCopy() {
+        guard !visualDesignerActive else { status = "Save and close the Visual Designer first."; return }
         guard let project, let dest = saveURL((summary?.name ?? "Disc") + "-edit.bdproj") else { return }
         run(.editDisc(project, dest, "copy", "", "", "und"), name: "Save project copy") { _ in
             self.project = dest; self.history.markSaved(dest)
@@ -160,6 +170,7 @@ enum Workspace: String, CaseIterable, Identifiable {
         else { undoProject(redo) }
     }
     func canClose() -> Bool {
+        if visualDesignerCanClose?() == false { status = "Saving the visual draft. Keep the Designer open until it is saved."; return false }
         if busy { status = "Wait for the current job before closing."; return false }
         if cdDirty {
             let a = NSAlert(); a.messageText = "Save your Audio CD layout?"
@@ -197,12 +208,13 @@ enum Workspace: String, CaseIterable, Identifiable {
         catch { log = error.localizedDescription; showLog = true }
     }
     func openProjectDialog() {
-        guard !busy else { return }
+        guard !busy, !visualDesignerActive else { return }
         if let url = choose(ext: "bdproj", message: "Open an existing Blu-ray project").first {
             openDocument(url)
         }
     }
     func openDocument(_ url: URL) {
+        guard !visualDesignerActive else { status = "Save and close the Visual Designer first."; return }
         if busy { status = "Wait for the current job before opening a document."; return }
         if url.pathExtension.lowercased() == "cdproj" {
             if cdDirty { workspace = .audio; status = "Save your current album before opening another."; return }
@@ -227,6 +239,18 @@ enum Workspace: String, CaseIterable, Identifiable {
     func copy(_ url: URL?) { if let url { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(url.path, forType: .string) } }
     func loadSource(_ dir: URL) {
         guard !dirty else { status = "Save source before switching folders"; return }
+        visualSourceNeedsExport = false;visualDraftOrigin = dir
+        if let project {
+            Task { [weak self] in
+                let draft = try? await VisualDraftStore.shared.latest(project: project, source: dir)
+                if self?.source == dir, self?.project == project, self?.visualDesignerActive == false { self?.visualSourceNeedsExport = draft?.needsExport == true }
+            }
+        }
+        if FileManager.default.fileExists(atPath:dir.appendingPathComponent("visual-design.json").path) {
+            var recent = UserDefaults.standard.stringArray(forKey:"native.visual.sources") ?? []
+            recent.removeAll { $0 == dir.path };recent.insert(dir.path,at:0)
+            UserDefaults.standard.set(Array(recent.prefix(12)),forKey:"native.visual.sources")
+        }
         source = dir; files = []; selectedFile = nil; code = ""; previews = []; preview = nil; build = nil; compiled = nil; compiledModel = nil
         // Only edit regular source files inside the selected root, no symlinks.
         let root = dir.resolvingSymlinksInPath().standardizedFileURL.path
@@ -284,10 +308,10 @@ enum Workspace: String, CaseIterable, Identifiable {
         .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("New Empty Project…") { studio.newProject(cd: false, blank: true) }.keyboardShortcut("n").disabled(studio.busy)
-                Button("Open Blu-ray Project…") { studio.openProjectDialog() }.keyboardShortcut("o").disabled(studio.busy)
-                Button("Save Project Copy…") { studio.saveProjectCopy() }.keyboardShortcut("s", modifiers: [.command, .shift]).disabled(studio.project == nil || studio.busy)
-                Button("Save Menu Source") { studio.saveCode() }.keyboardShortcut("s").disabled(!studio.dirty || studio.busy)
+                Button("New Empty Project…") { studio.newProject(cd: false, blank: true) }.keyboardShortcut("n").disabled(studio.busy || studio.visualDesignerActive)
+                Button("Open Blu-ray Project…") { studio.openProjectDialog() }.keyboardShortcut("o").disabled(studio.busy || studio.visualDesignerActive)
+                Button("Save Project Copy…") { studio.saveProjectCopy() }.keyboardShortcut("s", modifiers: [.command, .shift]).disabled(studio.project == nil || studio.busy || studio.visualDesignerActive)
+                Button("Save") { studio.saveFocused() }.keyboardShortcut("s").disabled((!studio.dirty && !studio.visualDesignerActive) || studio.busy)
             }
             CommandGroup(replacing: .undoRedo) {
                 Button("Undo") { studio.undoFocused() }.keyboardShortcut("z").disabled(studio.busy)

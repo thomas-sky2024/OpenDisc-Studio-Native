@@ -72,6 +72,8 @@ def main():
             json.dumps(dict(id=subtitle, style=rendered['style'], digest=rendered['digest'])))
         with_chapters = styled
         visual = json.loads(job('native_bridge.py', 'visual-seed', styled, 'cards').stdout)
+        catalog=json.loads(job('native_bridge.py','visual-targets',styled).stdout)
+        assert catalog == visual['targets'] and any(row['id']==f'title:{film}' for row in catalog)
         visual['document']['node_positions'] = {'menu:main': [128, 256]}
         visual['document']['pages'][0]['elements'][0].update(font_family='Liberation Sans', font_weight=700, italic=True)
         request_file = temp / 'visual-request.json'; request_file.write_text(json.dumps(visual['document']))

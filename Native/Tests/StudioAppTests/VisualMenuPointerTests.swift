@@ -20,9 +20,9 @@ final class VisualMenuPointerTests: XCTestCase {
         detail.elements += [chapter,back];session.document.pages.append(detail)
         return session
     }
-    @MainActor private func host(_ workspace:String,studio:Studio) async throws -> (NSWindow,NSHostingView<VisualMenuDesigner>) {
+    @MainActor private func host(_ workspace:String,studio:Studio,store:VisualDraftStore? = nil) async throws -> (NSWindow,NSHostingView<VisualMenuDesigner>) {
         _ = NSApplication.shared
-        let view=NSHostingView(rootView:VisualMenuDesigner(studio:studio,project:URL(fileURLWithPath:"/tmp/pointer-fixture.bdproj"),source:nil,initialSession:try fixture(),initialWorkspace:workspace))
+        let view=NSHostingView(rootView:VisualMenuDesigner(studio:studio,project:URL(fileURLWithPath:"/tmp/pointer-fixture.bdproj"),source:nil,initialSession:try fixture(),initialWorkspace:workspace,draftStore:store))
         let window=NSWindow(contentRect:NSRect(x:0,y:0,width:1140,height:720),styleMask:[.borderless],backing:.buffered,defer:false)
         window.isReleasedWhenClosed=false;window.contentView=view
         view.layoutSubtreeIfNeeded();try await settle();view.layoutSubtreeIfNeeded()
@@ -72,6 +72,32 @@ final class VisualMenuPointerTests: XCTestCase {
         let heading=try XCTUnwrap(all(host).compactMap { $0 as? NSTextField }.first { $0.placeholderString=="Heading on screen" })
         XCTAssertEqual(heading.stringValue,"Bộ sưu tập mới")
         XCTAssertTrue(canvas.graph?.edges.contains { $0.source=="menu:main" && $0.target=="menu:detail" } == true)
+    }
+
+    @MainActor func testAutosaveAndCommandSRetainLatestTextAcrossEditorHosts() async throws {
+        let root=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:root) }
+        let store=VisualDraftStore(root:root),studio=Studio()
+        let (window,host)=try await host("layout",studio:studio,store:store)
+        let canvas=try XCTUnwrap(all(host).compactMap { $0 as? VisualCanvasHitView }.first)
+        try click(canvas,900,160);try await settle()
+        let editor=try XCTUnwrap(all(host).compactMap { $0 as? NSTextView }.first { $0.string=="CCC" })
+        editor.setSelectedRange(NSRange(location:0,length:editor.string.utf16.count))
+        editor.insertText("Latest draft text",replacementRange:editor.selectedRange());try await settle()
+        studio.saveFocused()
+        try await Task.sleep(nanoseconds:650_000_000)
+        let project=URL(fileURLWithPath:"/tmp/pointer-fixture.bdproj")
+        let persisted=try await store.latest(project:project,source:nil)
+        XCTAssertEqual(persisted?.document.pages[0].elements.first { $0.id=="heading" }?.label,"Latest draft text")
+        XCTAssertTrue(studio.visualSourceNeedsExport);XCTAssertTrue(studio.visualDesignerCanClose?() ?? false)
+        window.close()
+        // Opening a fresh editor must show recovery, never autosave its older scaffold over the draft.
+        let (second,secondHost)=try await self.host("layout",studio:Studio(),store:store)
+        defer { second.close() }
+        try await Task.sleep(nanoseconds:550_000_000)
+        XCTAssertTrue(all(secondHost).compactMap { $0 as? VisualCanvasHitView }.isEmpty,"Recovery choice must precede showing the older design")
+        let unchanged=try await store.latest(project:project,source:nil)
+        XCTAssertEqual(unchanged?.id,persisted?.id,"Merely opening recovery must not replace the saved draft")
     }
 
     @MainActor func testPointerDragIsOneUndoAndRedo() async throws {

@@ -15,7 +15,14 @@ import AppKit
         NSApp.activate()
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        studio?.canClose() == false ? .terminateCancel : .terminateNow
+        if let studio,let flush=studio.visualDesignerFlush {
+            Task { @MainActor in
+                let saved = await flush()
+                sender.reply(toApplicationShouldTerminate:saved && studio.canClose())
+            }
+            return .terminateLater
+        }
+        return studio?.canClose() == false ? .terminateCancel : .terminateNow
     }
 }
 

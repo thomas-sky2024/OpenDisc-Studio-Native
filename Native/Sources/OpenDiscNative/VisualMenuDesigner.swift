@@ -32,6 +32,8 @@ struct VisualMenuDesigner: View {
     let source: URL?
     var initialSession: VisualMenuSession? = nil
     var initialWorkspace = "connections"
+    var initialRecovery: VisualDraft? = nil
+    var draftStore: VisualDraftStore? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var step = 0
     @State private var workspace = "connections"
@@ -49,6 +51,19 @@ struct VisualMenuDesigner: View {
     @State private var pending = false
     @State private var error: String?
     @State private var history = VisualMenuHistory()
+    @State private var baselineDocument: VisualMenuDocument?
+    @State private var editGeneration = 0
+    @State private var savedGeneration = 0
+    @State private var savedAt: Date?
+    @State private var lastSavedDraft: VisualDraft?
+    @State private var draftSaving = false
+    @State private var autosaveTask: Task<Void,Never>?
+    @State private var recoveryChecked = false
+    @State private var recoveryCandidate: VisualDraft?
+    @State private var storedDocumentChange: VisualMenuDocument?
+    private var recoveryStore: VisualDraftStore? { draftStore ?? (initialSession == nil ? .shared : nil) }
+    private var draftProtected: Bool { recoveryStore == nil || document == nil || editGeneration == savedGeneration }
+    private var needsExport: Bool { document != nil && document != baselineDocument }
 
     private var pageIndex: Int? { document?.pages.firstIndex { $0.id == pageID } }
     private var elementIndex: Int? {
@@ -62,6 +77,10 @@ struct VisualMenuDesigner: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Visual Menu Designer").font(.title2.weight(.semibold))
                     Text(["1 · Choose a layout", "2 · Review pages & playback", "3 · Connect & design"][step]).foregroundStyle(.secondary)
+                    if recoveryStore != nil {
+                        Text(draftSaving ? "Saving design draft…" : draftProtected ? (savedAt.map { "Draft saved · "+$0.formatted(date:.omitted,time:.standard) } ?? "Source loaded · edits will autosave") : "Draft not saved yet")
+                            .font(.caption).foregroundStyle(draftProtected ? Color.secondary : Color.orange)
+                    }
                 }
                 Spacer()
                 if step > 0 {
@@ -78,7 +97,10 @@ struct VisualMenuDesigner: View {
             }
             Divider()
             Group {
-                if step == 0 { layoutStep }
+                if !recoveryChecked && !pending && error != nil { recoveryOpeningPanel }
+                else if recoveryCandidate != nil { recoveryPanel }
+                else if source != nil && document == nil { sourceOpeningPanel }
+                else if step == 0 { layoutStep }
                 else if step == 1 { structureStep }
                 else if workspace == "connections" { connectionStep }
                 else { designStep }
@@ -86,17 +108,18 @@ struct VisualMenuDesigner: View {
             if let error { Text(error).font(.callout).foregroundStyle(.red).textSelection(.enabled).lineLimit(4) }
             Divider()
             HStack {
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction).disabled(pending)
+                Button("Save & Close") { Task { if await flushDraft() { dismiss() } } }.keyboardShortcut(.cancelAction).disabled(pending)
                 if step > 0 { Button("Back") { step -= 1 }.disabled(pending) }
                 Spacer()
                 if pending { ProgressView().controlSize(.small) }
-                if step < 2 {
+                if recoveryCandidate == nil && !(source != nil && document == nil) && step < 2 {
                     Button("Next") {
                         if step == 0 { Task { await load() } } else { step = 2 }
-                    }.buttonStyle(.borderedProminent).disabled(pending)
-                } else {
-                    Text("Creates a new source folder; existing sources stay intact.").font(.caption).foregroundStyle(.secondary)
-                    Button("Create Source…") { Task { await save() } }.buttonStyle(.borderedProminent)
+                    }.buttonStyle(.borderedProminent).disabled(pending || !recoveryChecked)
+                } else if recoveryCandidate == nil && document != nil {
+                    Button("Save Design") { Task { _ = await flushDraft() } }.disabled(draftSaving || pending)
+                    Text("Draft stays on this Mac. Export Source creates new build files.").font(.caption).foregroundStyle(.secondary)
+                    Button("Export Source…") { Task { await save() } }.buttonStyle(.borderedProminent)
                         .disabled(pending || studio.busy || studio.project != project)
                 }
             }
@@ -109,11 +132,28 @@ struct VisualMenuDesigner: View {
                     preset = initialSession.document.preset; theme = initialSession.document.theme ?? "cinema"
                     pageID = initialSession.document.main
                     elementID = initialSession.document.pages.first(where: { $0.id == pageID })?.elements.first(where: { $0.kind == "button" })?.id
+                    if source != nil { baselineDocument = initialSession.document }
                     step = 2
                 } else if source != nil { await load() }
+                await checkRecovery()
             }
-            .onAppear { studio.visualDesignerUndo = { redo in restore(redo: redo) } }
-            .onDisappear { studio.visualDesignerUndo = nil }
+            .onAppear {
+                studio.visualDesignerActive = true
+                studio.visualDesignerUndo = { redo in restore(redo: redo) }
+                studio.visualDesignerSave = { Task { _ = await flushDraft() } }
+                studio.visualDesignerFlush = { await flushDraft() }
+                studio.visualDesignerCanClose = {
+                    if pending { return false }
+                    if !draftProtected { Task { _ = await flushDraft() }; return false }
+                    return true
+                }
+            }
+            .onDisappear {
+                autosaveTask?.cancel()
+                studio.visualDesignerActive = false;studio.visualDesignerUndo = nil
+                studio.visualDesignerSave = nil;studio.visualDesignerFlush = nil;studio.visualDesignerCanClose = nil
+            }
+            .interactiveDismissDisabled(!draftProtected || pending)
             .onChange(of: theme) { _, value in
                 if step == 2, !pending, let document, (document.theme ?? "cinema") != value {
                     Task { await load(nextStep: 2) }
@@ -122,6 +162,13 @@ struct VisualMenuDesigner: View {
             .onChange(of: document) { old, new in
                 history.record(from: old, to: new)
                 if let new, !new.pages.contains(where: { $0.id == pageID }) { pageID = new.main }
+                guard let new else { return }
+                studio.visualSourceNeedsExport = needsExport;studio.visualDraftOrigin = source
+                guard recoveryChecked,recoveryCandidate == nil else { return }
+                if storedDocumentChange == new { storedDocumentChange = nil;return }
+                if old == nil && baselineDocument == new { return }
+                editGeneration += 1
+                scheduleAutosave(new,generation:editGeneration)
             }
     }
 
@@ -587,6 +634,7 @@ struct VisualMenuDesigner: View {
             let result = try await engine.run(command)
             let session = try JSONDecoder().decode(VisualMenuSession.self, from: Data(result.output.utf8))
             let sameLayout = document?.preset == session.document.preset
+            if openingSource { baselineDocument = session.document }
             document = session.document; targets = session.targets
             if !sameLayout || !session.document.pages.contains(where: { $0.id == pageID }) {
                 pageID = session.document.main; elementID = nil
@@ -596,18 +644,140 @@ struct VisualMenuDesigner: View {
         } catch { self.error = error.localizedDescription }
     }
 
-    private func save() async {
-        guard let document, studio.project == project, !studio.busy,
-              let destination = studio.saveURL("VisualMenu-"+UUID().uuidString.prefix(6)) else { return }
-        pending = true; error = nil
-        defer { pending = false }
-        do {
-            let json = String(decoding: try JSONEncoder().encode(document), as: UTF8.self)
-            let engine = Engine(.init(root: URL(fileURLWithPath: studio.root), python: URL(fileURLWithPath: studio.python)))
-            _ = try await engine.run(.saveVisualMenu(project,destination,json))
-            studio.loadSource(destination); dismiss()
-        } catch { self.error = error.localizedDescription }
+    private var sourceOpeningPanel: some View {
+        VStack(alignment:.leading,spacing:16) {
+            Text(pending ? "Opening saved design…" : "Saved design could not be opened").font(.title3)
+            Text(source?.path ?? "").font(.callout).textSelection(.enabled)
+            if pending { ProgressView() }
+            else { Button("Retry") { Task { await load();await checkRecovery() } } }
+            Text("This window will not replace a failed source load with a new template.").font(.caption).foregroundStyle(.secondary)
+            Spacer()
+        }.frame(maxWidth:.infinity,alignment:.leading)
     }
+
+    private var recoveryOpeningPanel: some View {
+        VStack(alignment:.leading,spacing:16) {
+            Text("Design recovery could not be checked").font(.title3)
+            Text("Keep the recovery folder intact. Editing is paused until saved drafts can be checked.")
+            if let store=recoveryStore {
+                Text(store.location(project:project,source:source).path).font(.caption).textSelection(.enabled)
+                Button("Reveal Draft Folder") { studio.reveal(store.location(project:project,source:source)) }
+            }
+            Button("Retry Recovery") { Task { error=nil;await checkRecovery() } }
+            Spacer()
+        }.frame(maxWidth:.infinity,alignment:.leading)
+    }
+
+    @ViewBuilder private var recoveryPanel: some View {
+        if let draft=recoveryCandidate {
+            VStack(alignment:.leading,spacing:20) {
+                Label("A newer design draft is available",systemImage:"doc.badge.clock").font(.title2)
+                Text("Saved on "+draft.updated.formatted(date:.abbreviated,time:.standard))
+                Text(draft.source ?? "New design — source not exported yet").font(.callout).textSelection(.enabled)
+                Text("\(draft.document.pages.count) pages · \(draft.document.pages.filter { !$0.image.isEmpty }.count) backgrounds. Resume to keep text, buttons, deleted pages and connections.").foregroundStyle(.secondary)
+                HStack {
+                    Button("Resume Draft") { Task { await resume(draft) } }.buttonStyle(.borderedProminent)
+                    if document != nil || source == nil {
+                        Button("Discard Draft & Use Saved Source",role:.destructive) {
+                            Task {
+                                do {
+                                    try await recoveryStore?.dismissRecovery(project:URL(fileURLWithPath:draft.project),source:draft.source.map { URL(fileURLWithPath:$0) })
+                                    recoveryCandidate=nil
+                                    studio.visualSourceNeedsExport=needsExport
+                                } catch { self.error=error.localizedDescription }
+                            }
+                        }
+                    }
+                }
+                Spacer()
+            }.frame(maxWidth:.infinity,alignment:.leading)
+        }
+    }
+
+    private func checkRecovery() async {
+        guard let store=recoveryStore else { recoveryChecked=true;return }
+        do {
+            let draft:VisualDraft?
+            if let initialRecovery { draft=initialRecovery }
+            else { draft=try await store.latest(project:project,source:source) }
+            if let candidate=draft,candidate.needsExport {
+                autosaveTask?.cancel();recoveryCandidate=candidate
+                studio.visualSourceNeedsExport=true;studio.visualDraftOrigin=source
+            }
+            recoveryChecked=true
+            if recoveryCandidate == nil,let document,needsExport {
+                editGeneration += 1;scheduleAutosave(document,generation:editGeneration)
+            }
+        } catch { self.error=error.localizedDescription }
+    }
+    private func resume(_ draft:VisualDraft) async {
+        error=nil
+        storedDocumentChange=draft.document
+        document=draft.document;preset=draft.document.preset;theme=draft.document.theme ?? "cinema"
+        pageID=draft.document.main;elementID=nil;step=2;workspace="layout"
+        editGeneration += 1;savedGeneration=editGeneration;savedAt=draft.updated;lastSavedDraft=draft
+        recoveryCandidate=nil;studio.visualSourceNeedsExport=true;studio.visualDraftOrigin=source
+        if draft.project != project.standardizedFileURL.path || draft.source != source?.standardizedFileURL.path {
+            savedGeneration=editGeneration-1;scheduleAutosave(draft.document,generation:editGeneration)
+        }
+        if initialSession == nil {
+            do {
+                let engine=Engine(.init(root:URL(fileURLWithPath:studio.root),python:URL(fileURLWithPath:studio.python)))
+                let result=try await engine.run(.visualTargets(project))
+                targets=try JSONDecoder().decode([VisualMenuSession.Target].self,from:Data(result.output.utf8))
+            } catch { self.error="Draft restored. Project targets could not be refreshed: "+error.localizedDescription }
+        }
+    }
+    private func scheduleAutosave(_ snapshot:VisualMenuDocument,generation:Int) {
+        autosaveTask?.cancel()
+        guard let store=recoveryStore else { return }
+        let requiresExport=snapshot != baselineDocument
+        autosaveTask=Task {
+            do {
+                try await Task.sleep(nanoseconds:350_000_000)
+                let saved=try await store.save(document:snapshot,project:project,source:source,needsExport:requiresExport)
+                guard !Task.isCancelled,generation == editGeneration else { return }
+                savedGeneration=generation;savedAt=saved.updated;lastSavedDraft=saved
+            } catch is CancellationError {} catch {
+                if generation == editGeneration { self.error="Design draft could not be saved: "+error.localizedDescription }
+            }
+        }
+    }
+    private func flushDraft() async -> Bool {
+        if pending && document != nil { error="Wait for the current design operation before closing.";return false }
+        if recoveryCandidate != nil { return true }
+        if recoveryStore != nil && !recoveryChecked && document != nil { return false }
+        // Commit the active numeric/text field before taking the snapshot.
+        NSApp.keyWindow?.makeFirstResponder(nil)
+        await Task.yield()
+        guard let store=recoveryStore,let snapshot=document else { return true }
+        if draftProtected { return true }
+        autosaveTask?.cancel();draftSaving=true
+        defer { draftSaving=false }
+        let generation=editGeneration
+        do {
+            let saved=try await store.save(document:snapshot,project:project,source:source,needsExport:snapshot != baselineDocument)
+            if generation == editGeneration { savedGeneration=generation;savedAt=saved.updated;lastSavedDraft=saved }
+            return generation == editGeneration
+        } catch { self.error="Design draft was not saved. Keep this window open: "+error.localizedDescription;return false }
+    }
+    private func save() async {
+        guard studio.project == project,!studio.busy,await flushDraft(),
+              let destination=studio.saveURL("VisualMenu-"+UUID().uuidString.prefix(6)) else { return }
+        NSApp.keyWindow?.makeFirstResponder(nil);await Task.yield()
+        guard let current=document else { return }
+        let exportDocument=(savedGeneration == editGeneration ? lastSavedDraft?.document : nil) ?? current
+        pending=true;error=nil
+        defer { pending=false }
+        do {
+            let json=String(decoding:try JSONEncoder().encode(exportDocument),as:UTF8.self)
+            let engine=Engine(.init(root:URL(fileURLWithPath:studio.root),python:URL(fileURLWithPath:studio.python)))
+            _ = try await engine.run(.saveVisualMenu(project,destination,json))
+            if source == nil { try await recoveryStore?.dismissRecovery(project:project,source:nil) }
+            studio.loadSource(destination);dismiss()
+        } catch { self.error=error.localizedDescription }
+    }
+
 }
 
 private struct VisualElementStateFields: View {
