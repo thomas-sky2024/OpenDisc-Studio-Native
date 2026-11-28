@@ -350,10 +350,11 @@ def build(root,project,output,simulate=False):
         if plan.unreachable_menus:raise ValueError('Unreachable menu pages: '+str(plan.unreachable_menus))
         if simulate or trial.settings.script_popups:
             with tempfile.TemporaryDirectory() as temp:
-                discpath=Path(temp)/'disc';build_simulation_disc(trial,str(discpath));disc=load_disc(str(discpath));r=explore(disc,max_states=10000)
+                discpath=Path(temp)/'disc';build_simulation_disc(trial,str(discpath));disc=load_disc(str(discpath));r=explore(disc)
                 (staging/'simulation.txt').write_text(format_report(disc,[r]),encoding='utf-8')
-                report['simulation']={'ok':r.ok,'states':r.states,'titles_reached':sorted(r.titles_reached),'pages_reached':sorted(r.pages_reached),'truncated':r.truncated,'read_problems':list(map(str,disc.read_problems))}
-                if disc.read_problems or not r.ok or r.truncated:raise ValueError('HDMV simulation failed or truncated: '+format_report(disc,[r])[:2500])
+                report['simulation']={'ok':r.ok,'states':r.states,'titles_reached':sorted(r.titles_reached),'pages_reached':sorted(r.pages_reached),'truncated':r.truncated,'max_states':r.max_states,'read_problems':list(map(str,disc.read_problems))}
+                if disc.read_problems or not r.ok:raise ValueError('HDMV simulation failed: '+format_report(disc,[r])[:2500])
+                if r.truncated:raise ValueError(f'HDMV verification incomplete: reached the {r.max_states:,}-state limit; not all paths were checked. This result is not accepted as a successful test. '+format_report(disc,[r])[:2500])
                 from modules.bdmv.movie_object_generator import menu_group_playlist
                 for p in report['pages']:
                     mid=menu_ids[p['id']]; dest=staging/'menus'/p['id']

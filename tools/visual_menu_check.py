@@ -19,7 +19,7 @@ def main(argv=None):
             save_document(p,args.json)
         if args.simulate:
             with tempfile.TemporaryDirectory() as tmp:
-                root=Path(tmp)/'disc';build_simulation_disc(p,str(root));disc=load_disc(str(root));r=explore(disc,max_states=10000);print(format_report(disc,[r]));print('SIMULATION ONLY: no film media or physical player; BD-J not implemented. Pop-up interaction exploration is included; actual player testing remains required.')
+                root=Path(tmp)/'disc';build_simulation_disc(p,str(root));disc=load_disc(str(root));r=explore(disc);print(format_report(disc,[r]));print('SIMULATION ONLY: no film media or physical player; BD-J not implemented. Pop-up interaction exploration is included; actual player testing remains required.')
                 if not r.ok or r.truncated:return 1
         return int(bool(plan.unreachable_menus))
     except Exception as exc:print(str(exc),file=sys.stderr);return 2

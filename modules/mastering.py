@@ -76,7 +76,7 @@ def check_bdmv(root, navigation=True):
     findings=[]
     if navigation:
         from modules.bdsim.explore import explore
-        report=explore(disc,tv_3d=False,max_states=10000)
+        report=explore(disc,tv_3d=False)
         findings=[{'level':x.level,'text':x.text} for x in report.findings]
         if report.truncated: findings.append({'level':'warnung','text':'Navigation exploration truncated.'})
     return {'playlists':len(disc.playlists),'referenced_clips':len(clips),'navigation':findings,

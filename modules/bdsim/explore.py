@@ -18,6 +18,7 @@ from modules.bdsim.player import (
 
 LEVELS = ("fehler", "warnung", "hinweis")
 LEVEL_ICON = {"fehler": "⛔", "warnung": "⚠", "hinweis": "ℹ"}
+DEFAULT_MAX_STATES = 100_000
 
 
 @dataclass
@@ -30,6 +31,7 @@ class Report:
     title_paths: Dict[int, List[str]] = field(default_factory=dict)
     states: int = 0
     truncated: bool = False
+    max_states: int = DEFAULT_MAX_STATES
 
     def count(self, level: str) -> int:
         return sum(1 for f in self.findings if f.level == level)
@@ -56,8 +58,10 @@ class _Collector:
         self.add(Finding(level, code, text), path)
 
 
-def explore(disc: Disc, tv_3d: bool = True, max_states: int = 50000) -> Report:
-    report = Report(tv_3d=tv_3d)
+def explore(disc: Disc, tv_3d: bool = True, max_states: int = DEFAULT_MAX_STATES) -> Report:
+    if type(max_states) is not int or max_states < 1:
+        raise ValueError("Simulation state limit must be a positive integer")
+    report = Report(tv_3d=tv_3d, max_states=max_states)
     out = _Collector(report)
 
     for problem in disc.read_problems:
@@ -73,13 +77,13 @@ def explore(disc: Disc, tv_3d: bool = True, max_states: int = 50000) -> Report:
 
     queue = deque([(start, first_path)])
     visited = {start.snapshot()}
+    def enqueue(player, path):
+        if not _enqueue(player, path, visited, queue, max_states):
+            report.truncated = True
     # (Playlist, Seite, Button) -> [hat irgendwo etwas bewirkt, Weg der ersten Betätigung, Text]
     button_effects: Dict[Tuple[int, int, int], list] = {}
 
-    while queue:
-        if len(visited) >= max_states:
-            report.truncated = True
-            break
+    while queue and not report.truncated:
         player, path = queue.popleft()
 
         if player.state == STATE_MENU:
@@ -98,14 +102,14 @@ def explore(disc: Disc, tv_3d: bool = True, max_states: int = 50000) -> Report:
                     [False, child_path, tr("sim_button_no_effect", here=here, id=button.button_id,
                                            cmds=_commands_text(button.commands) or tr("sim_none"))])
                 effect[0] |= child.snapshot() != before
-                _enqueue(child, child_path, visited, queue)
+                enqueue(child, child_path)
 
             if player.machine.suspended is not None:
                 child = player.copy()
                 child.press("top_menu")
                 child_path = path + [tr("sim_top_menu_key", here=here)]
                 _collect(child, child_path, out, report)
-                _enqueue(child, child_path, visited, queue)
+                enqueue(child, child_path)
 
             child = player.copy()
             resets: List[int] = []
@@ -117,7 +121,7 @@ def explore(disc: Disc, tv_3d: bool = True, max_states: int = 50000) -> Report:
                         tr("sim_menu_loop_page", pl=f"{player.playlist_id:05d}", page=resets[0]),
                         child_path)
             _collect(child, child_path, out, report)
-            _enqueue(child, child_path, visited, queue)
+            enqueue(child, child_path)
 
         elif player.state == STATE_FILM:
             comp = disc.compositions.get(player.playlist_id)
@@ -129,24 +133,24 @@ def explore(disc: Disc, tv_3d: bool = True, max_states: int = 50000) -> Report:
                         child.activate_button(button.button_id)
                         child_path = path + [f"Popup {player.playlist_id}:{player.page_id} button {button.button_id}"]
                         _collect(child, child_path, out, report)
-                        _enqueue(child, child_path, visited, queue)
+                        enqueue(child, child_path)
                 child = player.copy()
                 child.press("popup")
                 child_path = path + ["Popup remote key"]
                 _collect(child, child_path, out, report)
-                _enqueue(child, child_path, visited, queue)
+                enqueue(child, child_path)
             here = tr("sim_playlist_title", pl=f"{player.playlist_id:05d}", title=player.title)
             child = player.copy()
             child.playlist_end()
             child_path = path + [tr("sim_plays_to_end", here=here)]
             _collect(child, child_path, out, report)
-            _enqueue(child, child_path, visited, queue)
+            enqueue(child, child_path)
 
             child = player.copy()
             child.press("top_menu")
             child_path = path + [tr("sim_top_menu_key", here=here)]
             _collect(child, child_path, out, report)
-            _enqueue(child, child_path, visited, queue)
+            enqueue(child, child_path)
 
         elif player.state in (STATE_STOPPED, STATE_IDLE):
             last_object = player.machine.log[-1] if player.machine.log else "–"
@@ -162,11 +166,14 @@ def explore(disc: Disc, tv_3d: bool = True, max_states: int = 50000) -> Report:
     return report
 
 
-def _enqueue(player: Player, path: List[str], visited: set, queue: deque):
+def _enqueue(player: Player, path: List[str], visited: set, queue: deque, max_states: int) -> bool:
     snap = player.snapshot()
     if snap not in visited:
+        if len(visited) >= max_states:
+            return False
         visited.add(snap)
         queue.append((player, path))
+    return True
 
 
 def _collect(player: Player, path: List[str], out: _Collector, report: Report):
