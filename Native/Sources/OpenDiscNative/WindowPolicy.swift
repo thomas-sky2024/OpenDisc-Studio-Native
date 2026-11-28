@@ -5,6 +5,15 @@ import AppKit
 
 @MainActor final class StudioAppDelegate: NSObject, NSApplicationDelegate {
     weak var studio: Studio?
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // SwiftPM's bare executable can start with .prohibited: windows may
+        // appear, but another app keeps keyboard input. Configure before launch.
+        NSApp.setActivationPolicy(.regular)
+    }
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate()
+    }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         studio?.canClose() == false ? .terminateCancel : .terminateNow
     }
@@ -33,7 +42,12 @@ struct WindowPolicy: NSViewRepresentable {
             if let window, let coordinator, window.delegate !== coordinator {
                 coordinator.previous = window.delegate
                 window.delegate = coordinator
-                DispatchQueue.main.async { [weak window] in window?.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
+                DispatchQueue.main.async { [weak window] in
+                    guard let window else { return }
+                    NSApp.setActivationPolicy(.regular)
+                    NSApp.activate()
+                    window.makeKeyAndOrderFront(nil)
+                }
             }
         }
     }

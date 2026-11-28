@@ -277,7 +277,7 @@ enum Workspace: String, CaseIterable, Identifiable {
         WindowGroup("OpenDisc Studio Native", id: "studio") {
             StudioView(studio: studio).frame(minWidth: 950, minHeight: 660)
                 .background(WindowPolicy(studio: studio))
-                .onAppear { delegate.studio = studio; LaunchMetrics.recordIfRequested() }
+                .onAppear { delegate.studio = studio; LaunchMetrics.recordIfRequested(); KeyboardSmoke.runIfRequested() }
                 .onOpenURL { studio.openDocument($0) }
         }
         .defaultSize(width: 1280, height: 820)
