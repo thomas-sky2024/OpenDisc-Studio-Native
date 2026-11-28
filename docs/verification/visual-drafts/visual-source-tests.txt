@@ -1,0 +1,22 @@
+test_all_layout_style_combinations_validate (tests.test_visual_designer.VisualMenuTests.test_all_layout_style_combinations_validate) ... ok
+test_bridge_restyle_accepts_private_payload_file (tests.test_visual_designer.VisualMenuTests.test_bridge_restyle_accepts_private_payload_file) ... ok
+test_canonical_compile_and_simulation (tests.test_visual_designer.VisualMenuTests.test_canonical_compile_and_simulation) ... ok
+test_fonts_node_positions_roundtrip_and_invalid_metadata (tests.test_visual_designer.VisualMenuTests.test_fonts_node_positions_roundtrip_and_invalid_metadata) ... ok
+test_generated_font_and_agent_contract_are_included (tests.test_visual_designer.VisualMenuTests.test_generated_font_and_agent_contract_are_included) ... ok
+test_generic_button_named_play_all_is_not_rewritten (tests.test_visual_designer.VisualMenuTests.test_generic_button_named_play_all_is_not_rewritten) ... ok
+test_geometry_routes_and_engine_rejection (tests.test_visual_designer.VisualMenuTests.test_geometry_routes_and_engine_rejection) ... ok
+test_local_image_copy_and_reopen (tests.test_visual_designer.VisualMenuTests.test_local_image_copy_and_reopen) ... ok
+test_new_folder_atomic_and_code_edits_protected (tests.test_visual_designer.VisualMenuTests.test_new_folder_atomic_and_code_edits_protected) ... ok
+test_paginate_and_invalid_references (tests.test_visual_designer.VisualMenuTests.test_paginate_and_invalid_references) ... ok
+test_playback_label_follows_global_policy_and_order (tests.test_visual_designer.VisualMenuTests.test_playback_label_follows_global_policy_and_order) ... ok
+test_presets_and_asset_scoped_structure (tests.test_visual_designer.VisualMenuTests.test_presets_and_asset_scoped_structure) ... ok
+test_recovery_catalog_does_not_seed_or_mutate_saved_source (tests.test_visual_designer.VisualMenuTests.test_recovery_catalog_does_not_seed_or_mutate_saved_source) ... ok
+test_restyle_preserves_layout_text_and_links (tests.test_visual_designer.VisualMenuTests.test_restyle_preserves_layout_text_and_links) ... ok
+test_sequence_button_label_can_be_localized (tests.test_visual_designer.VisualMenuTests.test_sequence_button_label_can_be_localized) ... ok
+test_translucent_style_preserves_focus_color_in_hdmv (tests.test_visual_designer.VisualMenuTests.test_translucent_style_preserves_focus_color_in_hdmv) ... ok
+test_wrong_film_scope_rejected (tests.test_visual_designer.VisualMenuTests.test_wrong_film_scope_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 32.617s
+
+OK

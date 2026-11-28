@@ -10,7 +10,7 @@ Bản mã nguồn phát triển có hai cách thiết kế menu trong **Script M
 4. Nhấn **Next** để mở sơ đồ **Connections**. Kéo đầu ra của nút sang node đích để nối logic; nhấp đúp trang hoặc chọn **Layout** để thiết kế. Xem [hướng dẫn node](NODE_MENU_DESIGNER.md). Trong Layout, chọn trang ở cột trái; kéo **Button** hoặc **Text** vào canvas, hoặc dùng **Add Button / Add Text**. Kéo phần tử theo lưới 8 px. Sửa vị trí, kích thước, cỡ chữ và nội dung trong bảng thuộc tính.
 5. Chọn **Normal / Selected / Activated** để sửa màu chữ, màu nền, viền, độ trong và bo góc của nút. Tắt **Guides** khi muốn xem hình ảnh không có đường hướng dẫn. Nền trang có màu đơn, gradient tĩnh hoặc ảnh PNG/JPEG/WebP với độ trong.
 6. Chọn đích của nút từ danh sách trang/phim/chapter/track thực tế. **Design Destination** chuyển sang trang đích đã có. **Create Linked Page** tạo trang con cùng nút quay lại. **Undo / Redo** khôi phục các chỉnh sửa; một lần kéo liên tục là một thao tác Undo.
-7. **Create Source…** tạo thư mục nguồn mới, rồi **Build + Test…** vào một thư mục kết quả mới. Kiểm tra báo cáo, mô phỏng và ảnh **HDMV** đọc lại trước khi xuất ISO/BDMV.
+7. **Export Source…** tạo thư mục nguồn mới, rồi **Build + Test…** vào một thư mục kết quả mới. Kiểm tra báo cáo, mô phỏng và ảnh **HDMV** đọc lại trước khi xuất ISO/BDMV.
 
 | Bố cục | Cách tổ chức |
 |---|---|
@@ -46,7 +46,7 @@ Audio/phụ đề thuộc từng phim, không nằm trong Settings chung. Trang 
 
 Canvas gốc 1920×1080; nút nằm trong vùng an toàn, không chồng nhau, 1–24 nút mỗi trang. Mọi trang phải đến được từ Main và có đường quay lại. Lưu nguồn từ chối đích không tồn tại, track sai phim và bố cục không hợp lệ. Nguồn cũ, video/audio gốc và thư mục kết quả cũ không bị ghi đè.
 
-Preview SwiftUI là bản nháp. Kết quả raster/HDMV sau Build + Test có giá trị đối chiếu; palette HDMV có thể làm màu khác nhẹ. Chưa có video nền, kéo tay nắm thay đổi kích thước, trình dựng Pop-up trực quan hoặc phát đĩa đồng bộ trong Designer. Chỉnh width/height qua thuộc tính. Nhấn Create Source để lưu trước khi đóng Designer; chưa có tự khôi phục bản nháp sau khi tắt app.
+Preview SwiftUI là bản nháp. Kết quả raster/HDMV sau Build + Test có giá trị đối chiếu; palette HDMV có thể làm màu khác nhẹ. Chưa có video nền, kéo tay nắm thay đổi kích thước, trình dựng Pop-up trực quan hoặc phát đĩa đồng bộ trong Designer. Chỉnh width/height qua thuộc tính. Designer tự lưu bản nháp trên máy; dùng Save Design/⌘S hoặc Save & Close để lưu ngay. Export Source tạo nguồn mới cho Build. Khi mở lại, chọn Resume Draft nếu có bản nháp mới hơn; xem [hướng dẫn lưu và khôi phục](NODE_MENU_DESIGNER.md).
 
 HDMV được hỗ trợ trong phạm vi kiểm tra phần mềm đã ghi nhận. **BD-J/Xlet/BDJO chưa được triển khai và bị từ chối rõ ràng.** Chưa xác nhận thao tác kéo thả bằng chuột/trackpad trên cửa sổ thật hay phát trên đầu Green House. [Bằng chứng kiểm tra](verification/visual-designer/README.md) phân biệt các kết quả tự động và phần chưa kiểm thử.
 

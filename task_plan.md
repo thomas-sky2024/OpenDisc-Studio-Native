@@ -56,3 +56,8 @@ Native/dist/release/OpenDisc Studio Native.app and OpenDisc Studio Native 0.3.1-
 - [complete; tested] Exact saved source reproduced old 10k/50k truncation; exhaustive reference completed at79059 states.
 - [complete; tested] Shared100k policy, strict admission/exact-boundary handling and explicit incomplete-verification errors; no state distinctions dropped.
 - [complete for software scope] 119 Python modules/1384 cases/10 skips, 38 SDK tests, 29 packaged workflows, exact menu rebuilt by frozen backend. App0.4.2 signed/verified; original hashes unchanged. Physical playback remains unverified. No DMG.
+
+## Visual draft persistence and missing recent edits (2026-11-28)
+- [complete; investigation only] Saved source/temp search found no newer edits; user confirmed Designer closed/reopened. Known source remains intact; no lost-edit recovery claimed.
+- [implemented; SDK tested] Durable visual autosave/recovery, copied backgrounds, Command-S and close/quit guards, recent sources and visible source path.
+- [tested]48 SDK cases, real backend draft/export/reopen round trip,119 Python modules/1385 cases/10 skips;0.4.3 app built and signed. All30 relocated runtime workflows passed; arm64 app deep/strict signature and338 archived production-source files verified; no DMG.

@@ -1,0 +1,1 @@
+Native/dist/0.4.3-draft-recovery/OpenDisc Studio Native.app/Contents/MacOS/OpenDiscNative: Mach-O 64-bit executable arm64
