@@ -9,8 +9,11 @@ import StudioCore
 @MainActor enum VisualMenuFonts {
     static var loaded: Set<String> = []
     static func register(root: String) {
+        let bundled=Bundle.main.resourceURL?.appendingPathComponent("Backend/assets/fonts")
+        let directory=bundled.flatMap { FileManager.default.fileExists(atPath:$0.appendingPathComponent("NotoSans-Regular.ttf").path) ? $0 : nil }
+            ?? URL(fileURLWithPath:root).appendingPathComponent("assets/fonts")
         for file in ["NotoSans-Regular.ttf","LiberationSans-Regular.ttf"] {
-            let path = URL(fileURLWithPath:root).appendingPathComponent("assets/fonts/"+file)
+            let path = directory.appendingPathComponent(file)
             if !loaded.contains(path.path), FileManager.default.fileExists(atPath:path.path) {
                 CTFontManagerRegisterFontsForURL(path as CFURL,.process,nil); loaded.insert(path.path)
             }

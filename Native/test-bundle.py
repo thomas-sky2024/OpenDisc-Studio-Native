@@ -72,11 +72,16 @@ def main():
             json.dumps(dict(id=subtitle, style=rendered['style'], digest=rendered['digest'])))
         with_chapters = styled
         visual = json.loads(job('native_bridge.py', 'visual-seed', styled, 'cards').stdout)
+        visual['document']['node_positions'] = {'menu:main': [128, 256]}
+        visual['document']['pages'][0]['elements'][0].update(font_family='Liberation Sans', font_weight=700, italic=True)
         request_file = temp / 'visual-request.json'; request_file.write_text(json.dumps(visual['document']))
         visual_source = temp / 'VisualSource'
         job('native_bridge.py', 'visual-save', styled, visual_source, '@' + str(request_file))
         reopened = json.loads(job('native_bridge.py', 'visual-load', styled, visual_source).stdout)
         assert reopened['document']['format'] == 'opendisc-script-design'
+        assert reopened['document']['node_positions'] == {'menu:main': [128, 256]}
+        assert reopened['document']['pages'][0]['elements'][0]['font_family'] == 'Liberation Sans'
+        assert (visual_source / 'assets/LICENSE-LiberationSans.txt').is_file()
         visual_output = temp / 'VisualCompiled'
         job('script_menu.py', 'build', visual_source, styled, visual_output, '--simulate')
         visual_master = job('master_disc.py', 'export', '--project', visual_output / 'compiled.bdproj', '--out', temp / 'visualmasters', '--label', 'VISUAL', '--format', 'package', '--capacity', 'BD-25', '--allow-warnings').stdout.strip().splitlines()[-1]
