@@ -65,3 +65,9 @@ Node update verification: all 38 Swift cases and 118 Python modules (1379 cases,
 ## Runnable app and keyboard focus — 2026-11-28
 
 User reported typed text going to Terminal. The actual raw SwiftPM process had prohibited activation; launch/window policy now sets regular activation. Built standalone arm64 .app 0.4.1, no DMG, with latest frontend and bundled-font preference. Background self-check launches are not always granted foreground focus and are not treated as successful keyboard acceptance. A concrete app was provided for user input confirmation; see [evidence](verification/keyboard-app/README.md). Do not close the user's earlier draft/process during testing.
+
+## Menu simulation budget — 2026-11-28
+
+A real nine-page/19-chapter/two-audio/one-subtitle source needed 79,059 finite states. Old per-caller 10k overrides caused incomplete verification despite no findings. Compiler/Test/mastering now use the same bounded100k default, and the queue enforces an exact budget without premature completion/truncation errors. Live state distinctions remain unchanged; late real errors and unfinished runs are still rejected. Exact saved source Build + Test passed and matched a larger-budget exhaustive reference; originals were hash-checked unchanged. App0.4.2 rebuilds the frozen backend. See [test evidence](verification/simulation-limit/README.md). No DMG requested.
+
+Simulation fix final verification:119 Python modules/1384 cases/10 skips,38 SDK cases and29 relocated standalone workflows passed. Exact saved user menu rebuilt through packaged backend at79059 states without truncation, matching the exhaustive reference; originals hash-checked unchanged. App0.4.2/build11 arm64 signed/verified. Existing .app processes must be restarted to use the updated frozen backend.

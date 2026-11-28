@@ -1,0 +1,55 @@
+test_19_chapter_two_audio_one_subtitle_disc_finishes (tests.test_bdsim_limits.ExplorationLimitTests.test_19_chapter_two_audio_one_subtitle_disc_finishes) ... ok
+test_exact_budget_completed_graph_is_not_truncated (tests.test_bdsim_limits.ExplorationLimitTests.test_exact_budget_completed_graph_is_not_truncated) ... ok
+test_invalid_budgets_are_rejected (tests.test_bdsim_limits.ExplorationLimitTests.test_invalid_budgets_are_rejected) ... ok
+test_late_navigation_error_is_not_hidden_by_larger_default (tests.test_bdsim_limits.ExplorationLimitTests.test_late_navigation_error_is_not_hidden_by_larger_default) ... ok
+test_limit_is_strict_and_unfinished_verification_stays_truncated (tests.test_bdsim_limits.ExplorationLimitTests.test_limit_is_strict_and_unfinished_verification_stays_truncated) ... ok
+test_old_set_button_page_is_arithmetic (tests.test_bdsim.TestCommands.test_old_set_button_page_is_arithmetic) ... ok
+test_text_of_system_commands (tests.test_bdsim.TestCommands.test_text_of_system_commands) ... ok
+test_3d_film_without_output_mode_is_reported_on_3d_tv_only (tests.test_bdsim.TestDiscSimulation.test_3d_film_without_output_mode_is_reported_on_3d_tv_only) ... ok
+test_chapter_button_with_playlist_command_is_reported (tests.test_bdsim.TestDiscSimulation.test_chapter_button_with_playlist_command_is_reported) ... ok
+test_chapter_buttons_start_the_title (tests.test_bdsim.TestDiscSimulation.test_chapter_buttons_start_the_title) ... ok
+test_clean_disc_has_no_errors_or_warnings (tests.test_bdsim.TestDiscSimulation.test_clean_disc_has_no_errors_or_warnings) ... ok
+test_language_page_checks (tests.test_bdsim.TestDiscSimulation.test_language_page_checks) ... ok
+test_missing_bdmv (tests.test_bdsim.TestDiscSimulation.test_missing_bdmv) ... ok
+test_player_keys (tests.test_bdsim.TestDiscSimulation.test_player_keys) ... ok
+test_reads_structure (tests.test_bdsim.TestDiscSimulation.test_reads_structure) ... ok
+test_regression_v176_extras_button (tests.test_bdsim.TestDiscSimulation.test_regression_v176_extras_button) ... ok
+test_remote_choice_survives_return_to_menu (tests.test_bdsim.TestDiscSimulation.test_remote_choice_survives_return_to_menu)
+v1.8.6: Im Film per Fernbedienung gewählte Spuren gelten beim nächsten Start weiter. ... ok
+test_stream_choice_in_menu_is_warned (tests.test_bdsim.TestDiscSimulation.test_stream_choice_in_menu_is_warned)
+Disc A (v1.8.3): SetStream im Menü verwirft der Sony, wenn die Menü-Playlist die Spur nicht hat. ... ok
+test_top_menu_key_from_film (tests.test_bdsim.TestDiscSimulation.test_top_menu_key_from_film) ... ok
+test_top_menu_resume_after_chapter_start (tests.test_bdsim.TestDiscSimulation.test_top_menu_resume_after_chapter_start)
+Disc A (v1.8.3, Sony UBP-X700): Kapitel über JumpObject hinterließen eine nie verworfene Unterbrechung. ... ok
+test_unguarded_output_mode_is_hinted (tests.test_bdsim.TestDiscSimulation.test_unguarded_output_mode_is_hinted) ... ok
+test_unreachable_button_by_arrows (tests.test_bdsim.TestDiscSimulation.test_unreachable_button_by_arrows) ... ok
+test_audio_only_set_stream_turns_subtitles_off_like_libbluray (tests.test_bdsim.TestMachine.test_audio_only_set_stream_turns_subtitles_off_like_libbluray) ... ok
+test_guarded_output_mode_skipped_on_2d_player (tests.test_bdsim.TestMachine.test_guarded_output_mode_skipped_on_2d_player) ... ok
+test_ignored_operand_is_reported (tests.test_bdsim.TestMachine.test_ignored_operand_is_reported) ... ok
+test_jump_to_missing_title_is_reported (tests.test_bdsim.TestMachine.test_jump_to_missing_title_is_reported) ... ok
+test_menu_takes_over_streams_of_last_film (tests.test_bdsim.TestMachine.test_menu_takes_over_streams_of_last_film) ... ok
+test_old_set_button_page_is_reported (tests.test_bdsim.TestMachine.test_old_set_button_page_is_reported) ... ok
+test_playlist_command_in_button_is_rejected (tests.test_bdsim.TestMachine.test_playlist_command_in_button_is_rejected) ... ok
+test_register_arithmetic_and_compare_skip (tests.test_bdsim.TestMachine.test_register_arithmetic_and_compare_skip) ... ok
+test_set_button_page_ends_button_commands (tests.test_bdsim.TestMachine.test_set_button_page_ends_button_commands) ... ok
+test_set_output_mode_needs_3d_player (tests.test_bdsim.TestMachine.test_set_output_mode_needs_3d_player) ... ok
+test_set_stream_needs_two_operands (tests.test_bdsim.TestMachine.test_set_stream_needs_two_operands)
+v1.8.4 schrieb SetStream mit einem Operanden (0x31 …); der Sony ignorierte ihn. ... ok
+test_set_stream_writes_psr (tests.test_bdsim.TestMachine.test_set_stream_writes_psr) ... ok
+test_title_applies_chapter_and_stream_choice (tests.test_bdsim.TestMachine.test_title_applies_chapter_and_stream_choice) ... ok
+test_title_turns_subtitles_off (tests.test_bdsim.TestMachine.test_title_turns_subtitles_off) ... ok
+test_title_without_choice_plays_from_start (tests.test_bdsim.TestMachine.test_title_without_choice_plays_from_start) ... ok
+test_conditional_write_does_not_count (tests.test_bdsim_scratch.TestScratchRegisters.test_conditional_write_does_not_count) ... ok
+test_read_before_write_is_live (tests.test_bdsim_scratch.TestScratchRegisters.test_read_before_write_is_live) ... ok
+test_start_page_scratch (tests.test_bdsim_scratch.TestScratchRegisters.test_start_page_scratch) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 19.096s
+
+OK
+Warnung: Keine Kapitelmarke für 'None' in 00001.mpls gefunden, verwende Marke 0.
+Warnung: Keine Kapitelmarke für 'None' in 00001.mpls gefunden, verwende Marke 1.
+Warnung: Keine Kapitelmarke für 'None' in 00001.mpls gefunden, verwende Marke 0.
+Warnung: Keine Kapitelmarke für 'None' in 00001.mpls gefunden, verwende Marke 1.
+Warnung: Keine Kapitelmarke für 'None' in 00001.mpls gefunden, verwende Marke 0.
+Warnung: Keine Kapitelmarke für 'None' in 00001.mpls gefunden, verwende Marke 1.

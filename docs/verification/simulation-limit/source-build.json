@@ -1,0 +1,106 @@
+{
+  "engine": "hdmv",
+  "status": "compiled, hardware unverified",
+  "pages": [
+    {
+      "id": "main",
+      "buttons": 3,
+      "preview": "menus/main/preview.png"
+    },
+    {
+      "id": "films-1",
+      "buttons": 2,
+      "preview": "menus/films-1/preview.png"
+    },
+    {
+      "id": "film-1",
+      "buttons": 4,
+      "preview": "menus/film-1/preview.png"
+    },
+    {
+      "id": "chapters-1-1",
+      "buttons": 8,
+      "preview": "menus/chapters-1-1/preview.png"
+    },
+    {
+      "id": "chapters-1-2",
+      "buttons": 9,
+      "preview": "menus/chapters-1-2/preview.png"
+    },
+    {
+      "id": "chapters-1-3",
+      "buttons": 9,
+      "preview": "menus/chapters-1-3/preview.png"
+    },
+    {
+      "id": "chapters-1-4",
+      "buttons": 3,
+      "preview": "menus/chapters-1-4/preview.png"
+    },
+    {
+      "id": "tracks-1-1",
+      "buttons": 5,
+      "preview": "menus/tracks-1-1/preview.png"
+    },
+    {
+      "id": "information",
+      "buttons": 1,
+      "preview": "menus/information/preview.png"
+    }
+  ],
+  "popup_titles": [],
+  "warnings": [
+    "PNG states are palette-quantized by HDMV; browser preview is pre-quantization.",
+    "Main menu backgrounds are static; no runtime CSS animation.",
+    "Script source is authoritative; rebuild after media/order/design changes."
+  ],
+  "simulation": {
+    "ok": true,
+    "states": 79059,
+    "titles_reached": [
+      1
+    ],
+    "pages_reached": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        9,
+        0
+      ]
+    ],
+    "truncated": false,
+    "max_states": 100000,
+    "read_problems": []
+  },
+  "elapsed_seconds": 109.021
+}

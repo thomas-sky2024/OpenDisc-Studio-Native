@@ -1,0 +1,54 @@
+{
+  "states": 79059,
+  "seconds": 21.619,
+  "ok": true,
+  "truncated": false,
+  "pages": [
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      8,
+      0
+    ],
+    [
+      9,
+      0
+    ]
+  ],
+  "titles": [
+    1
+  ],
+  "findings": [
+    [
+      "hinweis",
+      "ton_schaltet_untertitel_aus",
+      "MovieObject 2: SetStream(Ton = GPR1, Untertitel aus) schaltet laut libbluray auch die Untertitel aus, wenn im Men\u00fc keine Untertitel gew\u00e4hlt wurden (Test 13, auf dem Player pr\u00fcfen)"
+    ]
+  ]
+}

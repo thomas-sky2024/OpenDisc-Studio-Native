@@ -1,0 +1,4 @@
+--prepared:/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/Native/dist/0.4.2-simulation/OpenDisc Studio Native.app/Contents/MacOS/StudioNativeCLI
+--validated:/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/Native/dist/0.4.2-simulation/OpenDisc Studio Native.app/Contents/MacOS/StudioNativeCLI
+Native/dist/0.4.2-simulation/OpenDisc Studio Native.app: valid on disk
+Native/dist/0.4.2-simulation/OpenDisc Studio Native.app: satisfies its Designated Requirement

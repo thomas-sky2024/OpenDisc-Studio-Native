@@ -1,10 +1,10 @@
-# OpenDisc Studio Native 0.4.1 (development)
+# OpenDisc Studio Native 0.4.2 (development)
 
 SwiftUI + AppKit frontend for Apple Silicon, built and tested using the macOS 27.2 SDK. The retained Python S engine remains the authoring reference. Swift modules are introduced with differential tests. GPL-3.0; no MCP, physical burning UI or automatic main video/audio encoding.
 
 ## Build and run
 
-For interactive editing, open the `.app` from Finder. This session's standalone artifact is `Native/dist/0.4.1-ready/OpenDisc Studio Native.app`; no new DMG was requested. A bare SwiftPM process was observed with prohibited activation and could leave keyboard input in Terminal. Version 0.4.1 configures regular activation during launch; macOS may still decline a background activation request. Click the app's window/Dock icon to bring it forward. Existing running processes must be relaunched to use new code.
+For interactive editing, open the `.app` from Finder. This session's latest standalone artifact is `Native/dist/0.4.2-simulation/OpenDisc Studio Native.app`; no new DMG was requested. A bare SwiftPM process was observed with prohibited activation and could leave keyboard input in Terminal. Version 0.4.1 configures regular activation during launch; macOS may still decline a background activation request. Click the app's window/Dock icon to bring it forward. Existing running processes must be relaunched to use new code.
 
 
 From the repository root, install the declared Python dependencies and Playwright Chromium. For standalone packaging also install `Native/requirements-build.txt`.
@@ -80,3 +80,9 @@ Canvas pointer handling now uses exact element rectangles rather than parent-siz
 ## Keyboard activation follow-up (0.4.1)
 
 The app sets regular activation in launch callbacks and before ordering the workspace window. Bundled GUI fonts take priority over external backend font paths. A standalone app with the current frontend/source and verified frozen backend is available; DMG creation remains deferred. Keyboard acceptance must be checked in an active/key window; off-screen text-binding tests alone cannot prove that OS keyboard focus belongs to this app. See [verification](../docs/verification/keyboard-app/README.md).
+
+## Larger menu simulation (0.4.2)
+
+Build + Test, Test/Verify navigation and mastering now share the simulator’s bounded 100,000-state default rather than separate 10,000-state overrides. Chapter/audio/subtitle/register distinctions are preserved. A traversal at exactly its budget is complete only if every discovered state has been expanded without encountering another unseen state; a new unique state beyond the budget marks verification incomplete. Reports include max_states, and unfinished/error/warning results remain rejected where previously required.
+
+The user’s nine-page menu with 19 chapters, two audio tracks and one subtitle completed at 79,059 states, matching a separate larger-budget reference run; original sources were unchanged. See [verification](../docs/verification/simulation-limit/README.md). This is software navigation validation, not physical-player certification. App 0.4.2 contains the updated frozen backend; older standalone apps retain their old simulator policy until replaced. No DMG is created for this update.

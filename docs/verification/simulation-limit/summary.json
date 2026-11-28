@@ -1,0 +1,28 @@
+{
+  "version": "0.4.2",
+  "build": 11,
+  "architecture": "arm64",
+  "max_states": 100000,
+  "actual_menu_states": 79059,
+  "actual_menu_pages": 9,
+  "actual_menu_chapters": 19,
+  "actual_menu_audio": 2,
+  "actual_menu_subtitles": 1,
+  "actual_menu_truncated": false,
+  "actual_menu_errors": 0,
+  "actual_menu_warnings": 0,
+  "originals_unchanged": true,
+  "python_modules": 119,
+  "python_cases": 1384,
+  "python_skips": 10,
+  "swift_cases": 38,
+  "standalone_workflows": 29,
+  "signature": "deep/strict ad-hoc passed",
+  "frontend_sha256": "8785f4338819c1716347dd8f2322604f2f65f5314217b757ca5b038dad986133",
+  "dmg": "not created",
+  "physical_playback": "not verified",
+  "implementation_commits": [
+    "bd7e6cb",
+    "c9d6f5e"
+  ]
+}

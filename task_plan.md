@@ -51,3 +51,8 @@ Native/dist/release/OpenDisc Studio Native.app and OpenDisc Studio Native 0.3.1-
 - [complete; measured] Real raw process had prohibited activation. Regular activation configured in launch/window lifecycle.
 - [implemented; live manual acceptance pending] Isolated actual Designer sheet/key dispatch probe. Background activation refusal preserved as failed verification, not marked passed. User asked to try the concrete .app.
 - [complete for packaging/automated backend scope] Standalone arm64 .app 0.4.1/build 10, 38 SDK tests, 29 final relocated workflows and deep/strict signature passed. No DMG. Keyboard typing still requires manual confirmation.
+
+## HDMV simulation state limit (2026-11-28)
+- [complete; tested] Exact saved source reproduced old 10k/50k truncation; exhaustive reference completed at79059 states.
+- [complete; tested] Shared100k policy, strict admission/exact-boundary handling and explicit incomplete-verification errors; no state distinctions dropped.
+- [complete for software scope] 119 Python modules/1384 cases/10 skips, 38 SDK tests, 29 packaged workflows, exact menu rebuilt by frozen backend. App0.4.2 signed/verified; original hashes unchanged. Physical playback remains unverified. No DMG.
