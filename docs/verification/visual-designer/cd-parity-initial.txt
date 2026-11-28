@@ -1,0 +1,89 @@
+test_explicit_padding (tests.test_native_cd_parity.NativeCDParityTests.test_explicit_padding) ... FAIL
+test_gapless_both (tests.test_native_cd_parity.NativeCDParityTests.test_gapless_both) ... FAIL
+test_invalid_projects_match_rejection_without_output (tests.test_native_cd_parity.NativeCDParityTests.test_invalid_projects_match_rejection_without_output) ... ok
+test_plan_geometry_matches_s (tests.test_native_cd_parity.NativeCDParityTests.test_plan_geometry_matches_s) ... FAIL
+test_project_defaults_and_unknown_fields (tests.test_native_cd_parity.NativeCDParityTests.test_project_defaults_and_unknown_fields) ... FAIL
+test_readback_detects_tamper (tests.test_native_cd_parity.NativeCDParityTests.test_readback_detects_tamper) ... FAIL
+test_recorded_index00_wav (tests.test_native_cd_parity.NativeCDParityTests.test_recorded_index00_wav) ... FAIL
+test_silent_pregap_bin (tests.test_native_cd_parity.NativeCDParityTests.test_silent_pregap_bin) ... FAIL
+test_wrong_pcm_format_rejected (tests.test_native_cd_parity.NativeCDParityTests.test_wrong_pcm_format_rejected) ... ok
+
+======================================================================
+FAIL: test_explicit_padding (tests.test_native_cd_parity.NativeCDParityTests.test_explicit_padding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_native_cd_parity.py", line 57, in test_explicit_padding
+    p = self.project(Track(str(self.wav), start=2, end=301*588+1, pad=True)); m = self.compare(p)
+                                                                                  ~~~~~~~~~~~~^^^
+  File "/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_native_cd_parity.py", line 41, in compare
+    result = self.run_native(project, 'cd-export', mode); self.assertEqual(result.returncode, 0, result.stderr)
+                                                          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -9 != 0 :
+
+======================================================================
+FAIL: test_gapless_both (tests.test_native_cd_parity.NativeCDParityTests.test_gapless_both)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_native_cd_parity.py", line 51, in test_gapless_both
+    def test_gapless_both(self): self.compare(self.project())
+                                 ~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_native_cd_parity.py", line 41, in compare
+    result = self.run_native(project, 'cd-export', mode); self.assertEqual(result.returncode, 0, result.stderr)
+                                                          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -9 != 0 :
+
+======================================================================
+FAIL: test_plan_geometry_matches_s (tests.test_native_cd_parity.NativeCDParityTests.test_plan_geometry_matches_s)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_native_cd_parity.py", line 61, in test_plan_geometry_matches_s
+    result = self.run_native(p); self.assertEqual(result.returncode, 0, result.stderr)
+                                 ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -9 != 0 :
+
+======================================================================
+FAIL: test_project_defaults_and_unknown_fields (tests.test_native_cd_parity.NativeCDParityTests.test_project_defaults_and_unknown_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_native_cd_parity.py", line 93, in test_project_defaults_and_unknown_fields
+    self.assertEqual(result.returncode, 0, result.stderr); self.assertEqual(json.loads(result.stdout)['sectors'], 900)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -9 != 0 :
+
+======================================================================
+FAIL: test_readback_detects_tamper (tests.test_native_cd_parity.NativeCDParityTests.test_readback_detects_tamper)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_native_cd_parity.py", line 84, in test_readback_detects_tamper
+    result = self.run_native(self.project(), 'cd-export', 'bin'); self.assertEqual(result.returncode, 0, result.stderr)
+                                                                  ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -9 != 0 :
+
+======================================================================
+FAIL: test_recorded_index00_wav (tests.test_native_cd_parity.NativeCDParityTests.test_recorded_index00_wav)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_native_cd_parity.py", line 55, in test_recorded_index00_wav
+    p = self.project(); p.tracks[1].index00_sectors = 100; self.compare(p, 'wav')
+                                                           ~~~~~~~~~~~~^^^^^^^^^^
+  File "/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_native_cd_parity.py", line 41, in compare
+    result = self.run_native(project, 'cd-export', mode); self.assertEqual(result.returncode, 0, result.stderr)
+                                                          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -9 != 0 :
+
+======================================================================
+FAIL: test_silent_pregap_bin (tests.test_native_cd_parity.NativeCDParityTests.test_silent_pregap_bin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_native_cd_parity.py", line 53, in test_silent_pregap_bin
+    p = self.project(); p.tracks[1].silence_sectors = 150; self.compare(p, 'bin')
+                                                           ~~~~~~~~~~~~^^^^^^^^^^
+  File "/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tests/test_native_cd_parity.py", line 41, in compare
+    result = self.run_native(project, 'cd-export', mode); self.assertEqual(result.returncode, 0, result.stderr)
+                                                          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -9 != 0 :
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.821s
+
+FAILED (failures=7)

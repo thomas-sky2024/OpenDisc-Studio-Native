@@ -47,3 +47,9 @@ Future product milestones: UHD/BD-J and DVD-Video authoring are not implemented;
 ## Validation boundary
 
 The old Linux logs remain historical. Real Apple SDK, local GUI, AVFoundation, full Python regression and relocated-backend results are in NATIVE_AUDIT.md. Optical media/hardware certification and remote CI are not covered by these local checks. The GitHub workflow has not been pushed or triggered here.
+
+## Visual menu development update — 2026-11-28
+
+Source 0.4.0 adds New Visual alongside New Code, with five layouts × five styles, project-derived pages, film-scoped stream targets, linked-page editing, state/background properties and bounded Undo/Redo. HTML/CSS/YAML remain the compiler source; untouched visual folders can reopen via their checksum-guarded JSON model. See [menu guide](MENU_AUTHORING.md) and [test evidence](verification/visual-designer/README.md).
+
+29 Swift tests passed against the real Apple SDK. Python regression: 118 modules/1378 cases/10 skips; one CD module failed while the CLI was rebuilding and passed all nine cases on sequential retry. Final designer regressions and five canonical HDMV representative builds passed. Native interaction is tested off-screen only; live mouse/trackpad acceptance and physical Green House playback remain pending. BD-J remains rejected. User explicitly deferred installers; do not present the preliminary 0.4.0 app as the final source release.

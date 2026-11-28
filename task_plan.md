@@ -32,3 +32,10 @@ Native/dist/release/OpenDisc Studio Native.app and OpenDisc Studio Native 0.3.1-
 ## Script Menu scrolling fix (2026-11-28)
 - [complete; tested] Independent preview/inspector scroll, bounded 16:9 canvas, source visibility control and editor scrollbar.
 - [complete for automated checks] Standalone app/DMG 0.3.5 built and verified. 24 Swift tests passed, including preview scrolling at 740×350 and 100 source files/400 code lines at 740×500. Interactive user acceptance remains pending.
+
+## Dual menu authoring / visual wizard (2026-11-28)
+- [complete; tested] Source design model, five layouts × five styles, project-aware pages, strict validation and HTML/CSS/YAML writer.
+- [implemented; SDK/off-screen tests passed; live UI acceptance pending] Native wizard, canvas, properties/states/actions, linked pages, style changes, bounded Undo/Redo, new-folder save/reopen.
+- [complete for automated scope] Compiler/simulation regressions and Apple SDK tests; evidence recorded with commits.
+- [deferred by user] No new installer for this update. Physical playback and live mouse/trackpad acceptance remain pending.
+- Decisions: retain HDMV compiler; BD-J rejected until runtime exists. Static page backgrounds; no invented independent play-all/single policy. Code edits never silently overwritten by visual model.

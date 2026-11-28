@@ -9,6 +9,7 @@ GPL-3.0 derivative of OpenBDAuth. The SwiftUI/AppKit frontend calls the retained
 - [Developer handoff / roadmap](docs/NATIVE_HANDOFF.md) — current state, priorities, acceptance criteria.
 - [AGENTS.md](AGENTS.md) — instructions for Codex and other coding agents.
 - [Native README](Native/README.md) — current implementation and limitations.
+- [Visual menu guide](docs/MENU_AUTHORING.md) — native wizard, five layouts and five styles.
 - [Script menu specification](script_menu/AGENTS.md) and [Vietnamese S guide](SCRIPT_MENU_VI.md) — HTML/CSS/YAML menu workflow.
 
 ## Local development on macOS
@@ -39,7 +40,7 @@ For the existing Mac environment, replace the `OPENDISC_PYTHON` value with `$HOM
 
 ## Workflow
 
-Import pre-encoded Blu-ray-compatible media (raw AVC or explicit container stream copy), create a menu from HTML/CSS/YAML, validate and simulate it, then export ISO/BDMV. Audio CD masters are BIN/CUE or WAV/CUE. Open Burning Suite is a separate external burning application, not a dependency or integrated engine. No automatic main-media transcoding. Legacy Python GUI is retained as reference (`python main.py`, fake burner recommended for development).
+Import pre-encoded Blu-ray-compatible media (raw AVC or explicit container stream copy), create a menu using the visual wizard or HTML/CSS/YAML, validate and simulate it, then export ISO/BDMV. Audio CD masters are BIN/CUE or WAV/CUE. Open Burning Suite is a separate external burning application, not a dependency or integrated engine. No automatic main-media transcoding. Legacy Python GUI is retained as reference (`python main.py`, fake burner recommended for development).
 
 ## Status
 

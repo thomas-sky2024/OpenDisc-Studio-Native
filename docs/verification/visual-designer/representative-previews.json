@@ -1,0 +1,137 @@
+[
+  {
+    "theme": "macos-light",
+    "layout": "sidebar",
+    "simulation": true,
+    "pages": 7,
+    "focus_rgb": [
+      0,
+      122,
+      255
+    ],
+    "expected_focus_rgb": [
+      0,
+      122,
+      255
+    ],
+    "border_rgb": [
+      209,
+      213,
+      219
+    ],
+    "expected_border_rgb": [
+      209,
+      213,
+      219
+    ],
+    "preview": "/Users/tt/Downloads/Bluray-burn/Visual-Designer-Styles-Final/macos-light-sidebar/Compiled/menus/main/hdmv-preview.png"
+  },
+  {
+    "theme": "macos-dark",
+    "layout": "gallery",
+    "simulation": true,
+    "pages": 7,
+    "focus_rgb": [
+      9,
+      133,
+      255
+    ],
+    "expected_focus_rgb": [
+      10,
+      132,
+      255
+    ],
+    "border_rgb": [
+      84,
+      83,
+      88
+    ],
+    "expected_border_rgb": [
+      83,
+      83,
+      87
+    ],
+    "preview": "/Users/tt/Downloads/Bluray-burn/Visual-Designer-Styles-Final/macos-dark-gallery/Compiled/menus/main/hdmv-preview.png"
+  },
+  {
+    "theme": "soft-frost",
+    "layout": "cards",
+    "simulation": true,
+    "pages": 7,
+    "focus_rgb": [
+      0,
+      122,
+      255
+    ],
+    "expected_focus_rgb": [
+      0,
+      122,
+      255
+    ],
+    "border_rgb": [
+      234,
+      242,
+      252
+    ],
+    "expected_border_rgb": [
+      234,
+      242,
+      252
+    ],
+    "preview": "/Users/tt/Downloads/Bluray-burn/Visual-Designer-Styles-Final/soft-frost-cards/Compiled/menus/main/hdmv-preview.png"
+  },
+  {
+    "theme": "warm",
+    "layout": "minimal",
+    "simulation": true,
+    "pages": 7,
+    "focus_rgb": [
+      72,
+      91,
+      78
+    ],
+    "expected_focus_rgb": [
+      71,
+      91,
+      77
+    ],
+    "border_rgb": [
+      191,
+      196,
+      186
+    ],
+    "expected_border_rgb": [
+      191,
+      196,
+      185
+    ],
+    "preview": "/Users/tt/Downloads/Bluray-burn/Visual-Designer-Styles-Final/warm-minimal/Compiled/menus/main/hdmv-preview.png"
+  },
+  {
+    "theme": "cinema",
+    "layout": "cinema",
+    "simulation": true,
+    "pages": 7,
+    "focus_rgb": [
+      229,
+      201,
+      137
+    ],
+    "expected_focus_rgb": [
+      230,
+      201,
+      138
+    ],
+    "border_rgb": [
+      32,
+      42,
+      53
+    ],
+    "expected_border_rgb": [
+      32,
+      42,
+      54
+    ],
+    "preview": "/Users/tt/Downloads/Bluray-burn/Visual-Designer-Styles-Final/cinema-cinema/Compiled/menus/main/hdmv-preview.png"
+  }
+]

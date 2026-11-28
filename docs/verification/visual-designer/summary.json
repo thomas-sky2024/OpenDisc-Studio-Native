@@ -1,0 +1,22 @@
+{
+  "python_modules": 118,
+  "python_cases": 1378,
+  "python_skips": 10,
+  "initial_failed_modules": [
+    "test_native_cd_parity"
+  ],
+  "sequential_cd_retry": {
+    "tests": 9,
+    "failures": 0
+  },
+  "final_designer_tests": 15,
+  "swift_core_tests": 20,
+  "swift_app_tests": 9,
+  "validated_layout_style_combinations": 25,
+  "canonical_representative_builds": 5,
+  "pages_per_representative": 7,
+  "installer": "deferred by user",
+  "live_native_interaction": "not verified",
+  "physical_playback": "not verified",
+  "bdj": "not implemented"
+}

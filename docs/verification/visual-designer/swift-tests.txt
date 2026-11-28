@@ -1,0 +1,146 @@
+Building for debugging...
+[1 / 1]
+[5 / 15] OpenDiscNative-product
+[16 / 37] OpenDiscNative-product
+[17 / 37] OpenDiscNative-product
+[18 / 37] OpenDiscNative-product
+[19 / 37] OpenDiscNative-product
+[20 / 37] OpenDiscNative-product
+[26 / 39] OpenDiscNative
+[30 / 40] OpenDiscNative
+[31 / 42] OpenDiscNative-product
+[31 / 42] OpenDiscNative
+[31 / 42] OpenDiscNative-product
+[33 / 44] OpenDiscNative-product
+[35 / 44] OpenDiscNative
+[39 / 44] StudioAppTests-product
+[45 / 50] StudioAppTests-product
+[47 / 50] StudioAppTests-product
+[49 / 53] StudioAppTests-product
+Build complete! (7,03 secs)
+Test Suite 'All tests' started at 2026-11-28 07:09:00.419.
+Test Suite 'StudioCoreTests.xctest' started at 2026-11-28 07:09:00.420.
+Test Suite 'AudioCDTests' started at 2026-11-28 07:09:00.420.
+Test Case '-[StudioCoreTests.AudioCDTests testCancellationRemovesUnpublishedStage]' started.
+Test Case '-[StudioCoreTests.AudioCDTests testCancellationRemovesUnpublishedStage]' passed (0.119 seconds).
+Test Suite 'AudioCDTests' passed at 2026-11-28 07:09:00.540.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.119 (0.119) seconds
+Test Suite 'CancellationTests' started at 2026-11-28 07:09:00.540.
+Test Case '-[StudioCoreTests.CancellationTests testCancellationCleansUpAndStopsChildProcess]' started.
+Test Case '-[StudioCoreTests.CancellationTests testCancellationCleansUpAndStopsChildProcess]' passed (0.188 seconds).
+Test Suite 'CancellationTests' passed at 2026-11-28 07:09:00.728.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.188 (0.188) seconds
+Test Suite 'EngineTests' started at 2026-11-28 07:09:00.728.
+Test Case '-[StudioCoreTests.EngineTests testArguments]' started.
+Test Case '-[StudioCoreTests.EngineTests testArguments]' passed (0.000 seconds).
+Test Case '-[StudioCoreTests.EngineTests testJSON]' started.
+Test Case '-[StudioCoreTests.EngineTests testJSON]' passed (0.000 seconds).
+Test Case '-[StudioCoreTests.EngineTests testMissingPython]' started.
+Test Case '-[StudioCoreTests.EngineTests testMissingPython]' passed (0.000 seconds).
+Test Case '-[StudioCoreTests.EngineTests testProcessArgumentsAndFailure]' started.
+Test Case '-[StudioCoreTests.EngineTests testProcessArgumentsAndFailure]' passed (0.255 seconds).
+Test Case '-[StudioCoreTests.EngineTests testVisualDesignUsesTemporaryPayloadFile]' started.
+Test Case '-[StudioCoreTests.EngineTests testVisualDesignUsesTemporaryPayloadFile]' passed (0.141 seconds).
+Test Suite 'EngineTests' passed at 2026-11-28 07:09:01.125.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.396 (0.397) seconds
+Test Suite 'HistoryTests' started at 2026-11-28 07:09:01.125.
+Test Case '-[StudioCoreTests.HistoryTests testUndoBranchAndSave]' started.
+Test Case '-[StudioCoreTests.HistoryTests testUndoBranchAndSave]' passed (0.000 seconds).
+Test Suite 'HistoryTests' passed at 2026-11-28 07:09:01.126.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'MenuEditingTests' started at 2026-11-28 07:09:01.126.
+Test Case '-[StudioCoreTests.MenuEditingTests testSourcePatchPreservesTemplateAndIsReplaceable]' started.
+Test Case '-[StudioCoreTests.MenuEditingTests testSourcePatchPreservesTemplateAndIsReplaceable]' passed (0.000 seconds).
+Test Case '-[StudioCoreTests.MenuEditingTests testSpatialWrapAndExplicitLink]' started.
+Test Case '-[StudioCoreTests.MenuEditingTests testSpatialWrapAndExplicitLink]' passed (0.001 seconds).
+Test Suite 'MenuEditingTests' passed at 2026-11-28 07:09:01.127.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'MenuTests' started at 2026-11-28 07:09:01.127.
+Test Case '-[StudioCoreTests.MenuTests testPageLookup]' started.
+Test Case '-[StudioCoreTests.MenuTests testPageLookup]' passed (0.000 seconds).
+Test Suite 'MenuTests' passed at 2026-11-28 07:09:01.127.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'PCMTests' started at 2026-11-28 07:09:01.127.
+Test Case '-[StudioCoreTests.PCMTests testPCM]' started.
+Test Case '-[StudioCoreTests.PCMTests testPCM]' passed (0.002 seconds).
+Test Case '-[StudioCoreTests.PCMTests testWrongRate]' started.
+Test Case '-[StudioCoreTests.PCMTests testWrongRate]' passed (0.001 seconds).
+Test Suite 'PCMTests' passed at 2026-11-28 07:09:01.130.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'PlaybackTests' started at 2026-11-28 07:09:01.130.
+Test Case '-[StudioCoreTests.PlaybackTests testPlayableSeekingAndUnsupportedFallback]' started.
+Test Case '-[StudioCoreTests.PlaybackTests testPlayableSeekingAndUnsupportedFallback]' passed (0.099 seconds).
+Test Suite 'PlaybackTests' passed at 2026-11-28 07:09:01.229.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.099 (0.099) seconds
+Test Suite 'RLESliceTests' started at 2026-11-28 07:09:01.229.
+Test Case '-[StudioCoreTests.RLESliceTests testNonzeroDataIndicesPreserveExactRLE]' started.
+Test Case '-[StudioCoreTests.RLESliceTests testNonzeroDataIndicesPreserveExactRLE]' passed (0.000 seconds).
+Test Suite 'RLESliceTests' passed at 2026-11-28 07:09:01.229.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'RuntimeTests' started at 2026-11-28 07:09:01.229.
+Test Case '-[StudioCoreTests.RuntimeTests testBundledRuntimeIsRelativeAndRejectsTraversal]' started.
+Test Case '-[StudioCoreTests.RuntimeTests testBundledRuntimeIsRelativeAndRejectsTraversal]' passed (0.002 seconds).
+Test Case '-[StudioCoreTests.RuntimeTests testCheckoutDiscoveryAndLocalPython]' started.
+Test Case '-[StudioCoreTests.RuntimeTests testCheckoutDiscoveryAndLocalPython]' passed (0.002 seconds).
+Test Case '-[StudioCoreTests.RuntimeTests testExplicitEnvironmentOverridesSettings]' started.
+Test Case '-[StudioCoreTests.RuntimeTests testExplicitEnvironmentOverridesSettings]' passed (0.000 seconds).
+Test Suite 'RuntimeTests' passed at 2026-11-28 07:09:01.234.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'VisualMenuHistoryTests' started at 2026-11-28 07:09:01.234.
+Test Case '-[StudioCoreTests.VisualMenuHistoryTests testContinuousDragIsOneUndoAction]' started.
+Test Case '-[StudioCoreTests.VisualMenuHistoryTests testContinuousDragIsOneUndoAction]' passed (0.000 seconds).
+Test Case '-[StudioCoreTests.VisualMenuHistoryTests testNewEditClearsRedoAndZeroMovementAddsNoHistory]' started.
+Test Case '-[StudioCoreTests.VisualMenuHistoryTests testNewEditClearsRedoAndZeroMovementAddsNoHistory]' passed (0.000 seconds).
+Test Suite 'VisualMenuHistoryTests' passed at 2026-11-28 07:09:01.234.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'StudioCoreTests.xctest' passed at 2026-11-28 07:09:01.234.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.811 (0.814) seconds
+Test Suite 'All tests' passed at 2026-11-28 07:09:01.235.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.811 (0.815) seconds
+Test Suite 'All tests' started at 2026-11-28 07:09:01.409.
+Test Suite 'StudioAppTests.xctest' started at 2026-11-28 07:09:01.410.
+Test Suite 'JobQueueTests' started at 2026-11-28 07:09:01.410.
+Test Case '-[StudioAppTests.JobQueueTests testCancelNativeJobThenContinueQueue]' started.
+Test Case '-[StudioAppTests.JobQueueTests testCancelNativeJobThenContinueQueue]' passed (0.016 seconds).
+Test Case '-[StudioAppTests.JobQueueTests testFIFOFailureAndRemoval]' started.
+Test Case '-[StudioAppTests.JobQueueTests testFIFOFailureAndRemoval]' passed (0.063 seconds).
+Test Suite 'JobQueueTests' passed at 2026-11-28 07:09:01.490.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.079 (0.080) seconds
+Test Suite 'MenuLayoutTests' started at 2026-11-28 07:09:01.490.
+Test Case '-[StudioAppTests.MenuLayoutTests testBuiltMenuCanScrollInShortWorkspace]' started.
+Test Case '-[StudioAppTests.MenuLayoutTests testBuiltMenuCanScrollInShortWorkspace]' passed (0.457 seconds).
+Test Case '-[StudioAppTests.MenuLayoutTests testSourceFileListAndLongCodeReachTheirEnds]' started.
+Test Case '-[StudioAppTests.MenuLayoutTests testSourceFileListAndLongCodeReachTheirEnds]' passed (0.318 seconds).
+Test Suite 'MenuLayoutTests' passed at 2026-11-28 07:09:02.265.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.775 (0.775) seconds
+Test Suite 'SourceEditingTests' started at 2026-11-28 07:09:02.265.
+Test Case '-[StudioAppTests.SourceEditingTests testExternalSourceChangeIsPreserved]' started.
+Test Case '-[StudioAppTests.SourceEditingTests testExternalSourceChangeIsPreserved]' passed (0.003 seconds).
+Test Case '-[StudioAppTests.SourceEditingTests testGeometryOnlyEditsSourceBufferUntilSaved]' started.
+Test Case '-[StudioAppTests.SourceEditingTests testGeometryOnlyEditsSourceBufferUntilSaved]' passed (0.003 seconds).
+Test Suite 'SourceEditingTests' passed at 2026-11-28 07:09:02.271.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'VisualDesignerTests' started at 2026-11-28 07:09:02.271.
+Test Case '-[StudioAppTests.VisualDesignerTests testDesignerUndoRoutingDoesNotOpenAnotherProject]' started.
+Test Case '-[StudioAppTests.VisualDesignerTests testDesignerUndoRoutingDoesNotOpenAnotherProject]' passed (0.001 seconds).
+Test Case '-[StudioAppTests.VisualDesignerTests testSessionHydratesCanvasAndEditableProperties]' started.
+Test Case '-[StudioAppTests.VisualDesignerTests testSessionHydratesCanvasAndEditableProperties]' passed (0.411 seconds).
+Test Suite 'VisualDesignerTests' passed at 2026-11-28 07:09:02.683.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.412 (0.412) seconds
+Test Suite 'WindowPolicyTests' started at 2026-11-28 07:09:02.683.
+Test Case '-[StudioAppTests.WindowPolicyTests testSwiftUILifecycleDelegateReceivesForwardedCallback]' started.
+Test Case '-[StudioAppTests.WindowPolicyTests testSwiftUILifecycleDelegateReceivesForwardedCallback]' passed (0.001 seconds).
+Test Suite 'WindowPolicyTests' passed at 2026-11-28 07:09:02.684.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'StudioAppTests.xctest' passed at 2026-11-28 07:09:02.684.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 1.272 (1.274) seconds
+Test Suite 'All tests' passed at 2026-11-28 07:09:02.684.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 1.272 (1.275) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

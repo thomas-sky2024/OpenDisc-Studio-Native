@@ -1,0 +1,14 @@
+test_explicit_padding (tests.test_native_cd_parity.NativeCDParityTests.test_explicit_padding) ... ok
+test_gapless_both (tests.test_native_cd_parity.NativeCDParityTests.test_gapless_both) ... ok
+test_invalid_projects_match_rejection_without_output (tests.test_native_cd_parity.NativeCDParityTests.test_invalid_projects_match_rejection_without_output) ... ok
+test_plan_geometry_matches_s (tests.test_native_cd_parity.NativeCDParityTests.test_plan_geometry_matches_s) ... ok
+test_project_defaults_and_unknown_fields (tests.test_native_cd_parity.NativeCDParityTests.test_project_defaults_and_unknown_fields) ... ok
+test_readback_detects_tamper (tests.test_native_cd_parity.NativeCDParityTests.test_readback_detects_tamper) ... ok
+test_recorded_index00_wav (tests.test_native_cd_parity.NativeCDParityTests.test_recorded_index00_wav) ... ok
+test_silent_pregap_bin (tests.test_native_cd_parity.NativeCDParityTests.test_silent_pregap_bin) ... ok
+test_wrong_pcm_format_rejected (tests.test_native_cd_parity.NativeCDParityTests.test_wrong_pcm_format_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.490s
+
+OK
