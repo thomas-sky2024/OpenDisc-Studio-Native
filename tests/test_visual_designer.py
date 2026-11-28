@@ -108,6 +108,21 @@ class VisualMenuTests(unittest.TestCase):
         design['pages'][0]['elements'][2]['action']='title:missing'
         with self.assertRaisesRegex(ValueError,'Unknown'):validate(design,self.project)
 
+    def test_recovery_catalog_does_not_seed_or_mutate_saved_source(self):
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        import io,sys
+        from tools.native_bridge import main
+        project=self.root/'project.bdproj';self.project.save_to_file(project)
+        source=self.root/'source';save_design(seed(self.project),self.project,source)
+        before={p.relative_to(self.root):p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        output=io.StringIO()
+        with patch.object(sys,'argv',['native_bridge.py','visual-targets',str(project)]),redirect_stdout(output):
+            self.assertEqual(main(),0)
+        self.assertEqual(json.loads(output.getvalue()),targets(self.project))
+        self.assertTrue(any(t['id']=='subtitle:film-a:off' for t in json.loads(output.getvalue())))
+        self.assertEqual({p.relative_to(self.root):p.read_bytes() for p in self.root.rglob('*') if p.is_file()},before)
+
     def test_wrong_film_scope_rejected(self):
         design=seed(self.project)
         page=next(p for p in design['pages'] if p['id']=='tracks-1-1')

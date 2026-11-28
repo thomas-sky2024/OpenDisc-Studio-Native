@@ -21,6 +21,7 @@ public enum EngineCommand: Sendable {
     case previewMarkers(URL, String, String)
     case previewSubtitle(URL, String, String)
     case seedVisualMenu(URL, String, String), restyleVisualMenu(URL, String, String), loadVisualMenu(URL, URL), saveVisualMenu(URL, URL, String)
+    case visualTargets(URL)
     public var arguments: [String] {
         switch self {
         case .diagnostics: return ["tools/runtime_diagnostics.py"]
@@ -44,6 +45,7 @@ public enum EngineCommand: Sendable {
         case .seedVisualMenu(let p, let preset, let theme): return ["tools/native_bridge.py", "visual-seed", p.path, preset, "--theme", theme]
         case .restyleVisualMenu(let p, let theme, let design): return ["tools/native_bridge.py", "visual-restyle", p.path, theme, design]
         case .loadVisualMenu(let p, let source): return ["tools/native_bridge.py", "visual-load", p.path, source.path]
+        case .visualTargets(let p): return ["tools/native_bridge.py", "visual-targets", p.path]
         case .saveVisualMenu(let p, let dest, let design): return ["tools/native_bridge.py", "visual-save", p.path, dest.path, design]
         case .previewSubtitle(let p, let id, let settings): return ["tools/native_bridge.py", "preview-subtitle", p.path, id, settings]
         case .previewMarkers(let p, let id, let settings): return ["tools/native_bridge.py", "preview-markers", p.path, id, settings]

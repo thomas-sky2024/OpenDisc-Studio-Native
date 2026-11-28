@@ -4,6 +4,7 @@ import Foundation
 final class EngineTests: XCTestCase {
     let p = URL(fileURLWithPath: "/tmp/my project;test.bdproj")
     func testArguments() {
+        XCTAssertEqual(EngineCommand.visualTargets(p).arguments,["tools/native_bridge.py","visual-targets",p.path])
         XCTAssertEqual(EngineCommand.buildMenu(p,p,p).arguments,["tools/script_menu.py","build",p.path,p.path,p.path,"--simulate"])
         XCTAssertEqual(EngineCommand.master(p,p,"Disc; name","iso","BD-50").arguments.last,"BD-50")
         XCTAssertFalse(EngineCommand.exportCD(p,p,"both").arguments.contains("--accept-warnings"))

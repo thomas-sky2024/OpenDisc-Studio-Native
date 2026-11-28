@@ -70,6 +70,7 @@ def main():
     v=sub.add_parser('visual-seed');v.add_argument('project');v.add_argument('preset');v.add_argument('--theme',default='macos-dark')
     v=sub.add_parser('visual-restyle');v.add_argument('project');v.add_argument('theme');v.add_argument('design')
     v=sub.add_parser('visual-load');v.add_argument('project');v.add_argument('source')
+    v=sub.add_parser('visual-targets');v.add_argument('project')
     v=sub.add_parser('visual-save');v.add_argument('project');v.add_argument('destination');v.add_argument('design')
     u=sub.add_parser('preview-subtitle');u.add_argument('project');u.add_argument('film');u.add_argument('settings')
     m=sub.add_parser('preview-markers');m.add_argument('project');m.add_argument('film');m.add_argument('settings')
@@ -84,6 +85,9 @@ def main():
             print(new_project('new-disc' if argv[0]=='import-disc' else argv[0],argv[1],argv[3],argv[j+1:],argv[0]=='import-disc'));return 0
         a=p.parse_args(argv)
         if a.cmd=='inspect': print(json.dumps(summary(load_disc_project(a.project)),ensure_ascii=False))
+        elif a.cmd=='visual-targets':
+            from core.visual_designer import targets
+            print(json.dumps(targets(load_disc_project(a.project)),ensure_ascii=False))
         elif a.cmd in ('visual-seed','visual-load','visual-save','visual-restyle'):
             from core.visual_designer import seed, targets, save_design, load_design, restyle
             project=load_disc_project(a.project)
