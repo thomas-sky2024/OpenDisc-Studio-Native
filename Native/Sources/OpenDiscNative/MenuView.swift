@@ -9,13 +9,23 @@ struct MenuView: View {
     @State private var popup = false
     @State private var draft = false
     @State private var showSource = true
+    @State private var visualSheet = false
+    @State private var visualSource: URL?
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Heading(title: "Script Menu", subtitle: "HTML · CSS · YAML  /  HDMV and Pop-up Menu")
             HStack {
+                Button { visualSource = nil; visualSheet = true } label: { Label("New Visual…", systemImage: "rectangle.and.pencil.and.ellipsis") }
+                    .disabled(s.project == nil || s.busy || s.dirty)
+                Button("Edit Visual…") { visualSource = s.source; visualSheet = true }
+                    .disabled(s.project == nil || s.busy || s.dirty || s.source.map { !FileManager.default.fileExists(atPath: $0.appendingPathComponent("visual-design.json").path) } != false)
+                Spacer()
+                Button("AI Authoring Guide") { s.reveal(URL(fileURLWithPath: s.root).appendingPathComponent("script_menu/AGENTS.md")) }
+            }
+            HStack {
                 Picker("Template", selection: $template) { ForEach(["concert", "cinema", "minimal"], id: \.self) { Text($0.capitalized).tag($0) } }.frame(width: 190)
                 Toggle("Pop-up", isOn: $popup)
-                Button("New…") { if let u = s.saveURL("ConcertMenu") { s.run(.initMenu(u, template, popup), name: "Create template") { _ in s.loadSource(u) } } }
+                Button("New Code…") { if let u = s.saveURL("ConcertMenu") { s.run(.initMenu(u, template, popup), name: "Create template") { _ in s.loadSource(u) } } }
                 Button("Open Source…") { if let u = s.choose(directory: true).first { s.loadSource(u) } }
                 Spacer()
             }.disabled(s.busy)
@@ -87,6 +97,9 @@ struct MenuView: View {
             Text("HTML/CSS/YAML is authoritative. Canvas changes update source and require a rebuild. BD-J runtime and CSS animation are not implemented.")
                 .font(.caption).foregroundStyle(.secondary)
         }.padding(24)
+            .sheet(isPresented: $visualSheet) {
+                if let project = s.project { VisualMenuDesigner(studio: s, project: project, source: visualSource) }
+            }
     }
     @ViewBuilder private var buildControls: some View {
         Button("Test") { if let p = s.compiled { s.run(.testMenu(p), name: "Test compiled menu") } }

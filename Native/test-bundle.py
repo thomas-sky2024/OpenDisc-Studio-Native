@@ -71,6 +71,17 @@ def main():
         job('native_bridge.py', 'edit', attached, styled, 'subtitle-style', film,
             json.dumps(dict(id=subtitle, style=rendered['style'], digest=rendered['digest'])))
         with_chapters = styled
+        visual = json.loads(job('native_bridge.py', 'visual-seed', styled, 'cards').stdout)
+        request_file = temp / 'visual-request.json'; request_file.write_text(json.dumps(visual['document']))
+        visual_source = temp / 'VisualSource'
+        job('native_bridge.py', 'visual-save', styled, visual_source, '@' + str(request_file))
+        reopened = json.loads(job('native_bridge.py', 'visual-load', styled, visual_source).stdout)
+        assert reopened['document']['format'] == 'opendisc-script-design'
+        visual_output = temp / 'VisualCompiled'
+        job('script_menu.py', 'build', visual_source, styled, visual_output, '--simulate')
+        visual_master = job('master_disc.py', 'export', '--project', visual_output / 'compiled.bdproj', '--out', temp / 'visualmasters', '--label', 'VISUAL', '--format', 'package', '--capacity', 'BD-25', '--allow-warnings').stdout.strip().splitlines()[-1]
+        job('master_disc.py', 'verify', visual_master)
+        assert list(Path(visual_master).glob('*.iso'))
         menu = temp / 'Menu'; output = temp / 'Compiled'
         job('script_menu.py', 'init', menu, '--template', 'minimal', '--popup')
         job('script_menu.py', 'build', menu, with_chapters, output, '--simulate')

@@ -152,10 +152,12 @@ enum Workspace: String, CaseIterable, Identifiable {
         guard let url = redo ? history.redoURL : history.undoURL else { return }
         openProject(url, revision: true) { if redo { self.history.redo() } else { self.history.undo() } }
     }
+    var visualDesignerUndo: ((Bool) -> Void)?
     func undoFocused(_ redo: Bool = false) {
         if let text = NSApp.keyWindow?.firstResponder as? NSTextView, let manager = text.undoManager {
             if redo { manager.redo() } else { manager.undo() }
-        } else { undoProject(redo) }
+        } else if let visualDesignerUndo { visualDesignerUndo(redo) }
+        else { undoProject(redo) }
     }
     func canClose() -> Bool {
         if busy { status = "Wait for the current job before closing."; return false }

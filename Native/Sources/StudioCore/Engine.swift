@@ -20,6 +20,7 @@ public enum EngineCommand: Sendable {
     case editDisc(URL, URL, String, String, String, String)
     case previewMarkers(URL, String, String)
     case previewSubtitle(URL, String, String)
+    case seedVisualMenu(URL, String, String), restyleVisualMenu(URL, String, String), loadVisualMenu(URL, URL), saveVisualMenu(URL, URL, String)
     public var arguments: [String] {
         switch self {
         case .diagnostics: return ["tools/runtime_diagnostics.py"]
@@ -40,6 +41,10 @@ public enum EngineCommand: Sendable {
         case .createDisc(let p, let files, let name): return ["tools/native_bridge.py", "new-disc", p.path, "--name", name, "--"] + files.map(\.path)
         case .importDisc(let p, let files, let name): return ["tools/native_bridge.py", "import-disc", p.path, "--name", name, "--"] + files.map(\.path)
         case .editDisc(let p, let o, let op, let id, let value, let lang): return ["tools/native_bridge.py", "edit", p.path, o.path, op, id, value, "--lang", lang]
+        case .seedVisualMenu(let p, let preset, let theme): return ["tools/native_bridge.py", "visual-seed", p.path, preset, "--theme", theme]
+        case .restyleVisualMenu(let p, let theme, let design): return ["tools/native_bridge.py", "visual-restyle", p.path, theme, design]
+        case .loadVisualMenu(let p, let source): return ["tools/native_bridge.py", "visual-load", p.path, source.path]
+        case .saveVisualMenu(let p, let dest, let design): return ["tools/native_bridge.py", "visual-save", p.path, dest.path, design]
         case .previewSubtitle(let p, let id, let settings): return ["tools/native_bridge.py", "preview-subtitle", p.path, id, settings]
         case .previewMarkers(let p, let id, let settings): return ["tools/native_bridge.py", "preview-markers", p.path, id, settings]
         case .createCD(let p, let files, let name): return ["tools/native_bridge.py", "new-cd", p.path, "--name", name, "--"] + files.map(\.path)
@@ -66,10 +71,18 @@ public struct Engine: Sendable {
         try cancellation.check()
         let fm = FileManager.default
         guard fm.isExecutableFile(atPath: config.python.path) else { throw EngineError.invalid("Select an executable Python from the existing S environment in Settings.") }
-        let args = command.arguments
+        var args = command.arguments
         guard fm.fileExists(atPath: config.root.appendingPathComponent(args[0]).path) else { throw EngineError.invalid("Backend not found: \(config.root.path)") }
         let dir = fm.temporaryDirectory.appendingPathComponent("OpenDiscNative-\(UUID().uuidString)", isDirectory: true)
         try fm.createDirectory(at: dir, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700]); defer { try? fm.removeItem(at: dir) }
+        switch command {
+        case .saveVisualMenu, .restyleVisualMenu:
+            // Avoid OS argument-size limits for multi-page visual documents.
+            let request = dir.appendingPathComponent("visual-design.json")
+            try Data(args[args.count-1].utf8).write(to: request, options: .atomic)
+            args[args.count-1] = "@" + request.path
+        default: break
+        }
         let log = dir.appendingPathComponent("output.log")
         guard fm.createFile(atPath: log.path, contents: nil) else { throw EngineError.invalid("Cannot create job log") }
         let handle = try FileHandle(forWritingTo: log); defer { try? handle.close() }
