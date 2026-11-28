@@ -12,7 +12,7 @@ final class VisualDesignerTests: XCTestCase {
         let json = ##"{"document":{"format":"opendisc-script-design","version":1,"engine":"hdmv","preset":"cinema","main":"main","end_mode":"chain","order":["film"],"pages":[{"id":"main","name":"Main","color":"#111820","secondary":"#35485C","gradient":true,"image":"","image_opacity":65,"elements":[{"id":"play","kind":"button","label":"Play Film","action":"menu:main","box":[120,340,720,84],"font_size":32,"radius":8,"normal":{"fill":"#202A36","text":"#FFFFFF","border":"#202A36","opacity":100},"selected":{"fill":"#E6C98A","text":"#18202A","border":"#E6C98A","opacity":100},"activated":{"fill":"#FFFFFF","text":"#18202A","border":"#FFFFFF","opacity":100}}]}]},"targets":[]}"##
         let session = try JSONDecoder().decode(VisualMenuSession.self, from: Data(json.utf8))
         let studio = Studio()
-        let host = NSHostingView(rootView: VisualMenuDesigner(studio: studio,project: URL(fileURLWithPath: "/tmp/fixture.bdproj"),source: nil,initialSession: session))
+        let host = NSHostingView(rootView: VisualMenuDesigner(studio: studio,project: URL(fileURLWithPath: "/tmp/fixture.bdproj"),source: nil,initialSession: session,initialWorkspace:"layout"))
         let window = NSWindow(contentRect: NSRect(x:0,y:0,width:1140,height:720),styleMask:[.borderless],backing:.buffered,defer:false)
         window.isReleasedWhenClosed = false; window.contentView = host
         defer { window.close() }

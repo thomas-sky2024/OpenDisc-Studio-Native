@@ -15,6 +15,9 @@ public struct VisualMenuElement: Codable, Identifiable, Equatable, Sendable {
     public var action: String
     public var box: [Int]
     public var font_size: Int
+    public var font_family: String?
+    public var font_weight: Int?
+    public var italic: Bool?
     public var radius: Int
     public var normal: VisualMenuState
     public var selected: VisualMenuState
@@ -41,11 +44,13 @@ public struct VisualMenuDocument: Codable, Equatable, Sendable {
     public var end_mode: String
     public var order: [String]
     public var pages: [VisualMenuPage]
+    public var node_positions: [String: [Int]]?
 }
 public struct VisualMenuSession: Decodable, Sendable {
     public struct Target: Decodable, Identifiable, Sendable {
         public let id: String
         public let label: String
+        public init(id: String, label: String) { self.id = id; self.label = label }
     }
     public var document: VisualMenuDocument
     public let targets: [Target]

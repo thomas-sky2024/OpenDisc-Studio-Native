@@ -4,7 +4,7 @@ import SwiftUI
 import AppKit
 import StudioCore
 
-private func visualColor(_ hex: String) -> Color {
+func visualColor(_ hex: String) -> Color {
     guard hex.count == 7, let value = UInt32(hex.dropFirst(), radix: 16) else { return .gray }
     return Color(red: Double((value >> 16) & 255)/255, green: Double((value >> 8) & 255)/255, blue: Double(value & 255)/255)
 }
@@ -31,8 +31,13 @@ struct VisualMenuDesigner: View {
     let project: URL
     let source: URL?
     var initialSession: VisualMenuSession? = nil
+    var initialWorkspace = "connections"
     @Environment(\.dismiss) private var dismiss
     @State private var step = 0
+    @State private var workspace = "connections"
+    @State private var graphZoom = 0.65
+    @State private var showUnusedAssets = false
+    @State private var graphTarget: String?
     @State private var preset = "cinema"
     @State private var theme = "macos-dark"
     @State private var document: VisualMenuDocument?
@@ -56,12 +61,18 @@ struct VisualMenuDesigner: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Visual Menu Designer").font(.title2.weight(.semibold))
-                    Text(["1 · Choose a layout", "2 · Review pages & playback", "3 · Design & connect"][step]).foregroundStyle(.secondary)
+                    Text(["1 · Choose a layout", "2 · Review pages & playback", "3 · Connect & design"][step]).foregroundStyle(.secondary)
                 }
                 Spacer()
                 if step > 0 {
                     Button("Undo") { restore(redo: false) }.disabled(!history.canUndo || pending)
                     Button("Redo") { restore(redo: true) }.disabled(!history.canRedo || pending)
+                }
+                if step == 2 {
+                    Picker("Workspace", selection: $workspace) {
+                        Label("Connections",systemImage:"point.3.connected.trianglepath.dotted").tag("connections")
+                        Label("Layout",systemImage:"rectangle.and.pencil.and.ellipsis").tag("layout")
+                    }.pickerStyle(.segmented).frame(width:260)
                 }
                 Text("HDMV · 1920 × 1080").font(.caption).foregroundStyle(.secondary)
             }
@@ -69,6 +80,7 @@ struct VisualMenuDesigner: View {
             Group {
                 if step == 0 { layoutStep }
                 else if step == 1 { structureStep }
+                else if workspace == "connections" { connectionStep }
                 else { designStep }
             }.frame(maxWidth: .infinity, maxHeight: .infinity).disabled(pending)
             if let error { Text(error).font(.callout).foregroundStyle(.red).textSelection(.enabled).lineLimit(4) }
@@ -90,6 +102,8 @@ struct VisualMenuDesigner: View {
             }
         }.padding(24).frame(width: 1140, height: 720)
             .task {
+                VisualMenuFonts.register(root: studio.root)
+                workspace = initialWorkspace
                 if let initialSession {
                     document = initialSession.document; targets = initialSession.targets
                     preset = initialSession.document.preset; theme = initialSession.document.theme ?? "cinema"
@@ -100,7 +114,6 @@ struct VisualMenuDesigner: View {
             }
             .onAppear { studio.visualDesignerUndo = { redo in restore(redo: redo) } }
             .onDisappear { studio.visualDesignerUndo = nil }
-            .onChange(of: pageID) { _, _ in elementID = nil }
             .onChange(of: theme) { _, value in
                 if step == 2, !pending, let document, (document.theme ?? "cinema") != value {
                     Task { await load(nextStep: 2) }
@@ -222,10 +235,17 @@ struct VisualMenuDesigner: View {
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("PAGES").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    List(document.pages, selection: Binding<String?>(get: { pageID }, set: { if let value = $0 { pageID = value } })) { page in Text(page.name).lineLimit(2).tag(page.id) }.scrollIndicators(.visible)
+                    List(document.pages, selection: Binding<String?>(get: { pageID }, set: { if let value = $0 { pageID = value; elementID = nil; graphTarget = nil } })) { page in Text(page.name).lineLimit(2).tag(page.id) }.scrollIndicators(.visible)
                     HStack {
                         Button { addPage() } label: { Label("Page", systemImage: "plus") }
                         Button(role: .destructive) { deletePage() } label: { Image(systemName: "trash") }.disabled(pageID == document.main)
+                    }
+                    if let pi = pageIndex {
+                        Text("LAYERS").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        List(document.pages[pi].elements, selection: Binding<String?>(get: { elementID }, set: { elementID = $0 })) { item in
+                            Label(item.label.isEmpty ? item.id : item.label,systemImage:item.kind == "button" ? "rectangle" : "textformat")
+                                .lineLimit(1).tag(item.id)
+                        }.frame(height:140).scrollIndicators(.visible).accessibilityLabel("Page elements")
                     }
                     Divider()
                     Text("Drag onto canvas").font(.caption).foregroundStyle(.secondary)
@@ -265,13 +285,85 @@ struct VisualMenuDesigner: View {
                     }.frame(maxWidth: .infinity)
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
-                            pageProperties(index)
                             if let elementIndex { elementProperties(page: index, element: elementIndex) }
+                            else { Text("Click an element or choose it in Layers to edit text, font and colors.").font(.callout).foregroundStyle(.secondary) }
+                            pageProperties(index)
                         }.padding(.trailing, 8)
                     }.scrollIndicators(.visible).frame(width: 260)
                 }
             }
         }
+    }
+
+    @ViewBuilder private var connectionStep: some View {
+        if let document {
+            let graph = VisualMenuGraph(document:document,targets:targets,includeUnusedAssets:showUnusedAssets)
+            HStack(alignment:.top,spacing:16) {
+                VStack(alignment:.leading,spacing:10) {
+                    HStack {
+                        Button("Add Page") { addPage() }.disabled(graphTarget != nil)
+                        Button("Disc Playback…") { step = 1 }
+                        Button("Auto Arrange") { self.document?.node_positions = nil }.disabled(document.node_positions == nil)
+                        Spacer()
+                        Text("\(Int(graphZoom*100))%").font(.caption.monospacedDigit()).frame(width:38)
+                        Slider(value:$graphZoom,in:0.15...1.5).frame(width:100).accessibilityLabel("Graph zoom")
+                    }
+                    Toggle("Show unused chapters & tracks",isOn:$showUnusedAssets).toggleStyle(.checkbox).font(.caption)
+                    VisualMenuGraphView(graph:graph,zoom:graphZoom,selectedNode:graphTarget ?? "menu:"+pageID,selectedPort:elementID,
+                        select: { node,port in
+                            NSApp.keyWindow?.makeFirstResponder(nil)
+                            if node.hasPrefix("menu:") { pageID=String(node.dropFirst(5));elementID=port;graphTarget=nil }
+                            else { graphTarget=node;elementID=nil }
+                            error=nil
+                        },openPage: { page in pageID=page;elementID=nil;graphTarget=nil;workspace="layout" },
+                        connect: { source,port,target in connect(page:String(source.dropFirst(5)),element:port,to:target) },
+                        move: { node,x,y in
+                            if self.document?.node_positions == nil { self.document?.node_positions = [:] }
+                            self.document?.node_positions?[node] = [x,y]
+                        },beginMove: { if let current=self.document { history.beginDrag(current) } },
+                        endMove: { if let current=self.document { history.endDrag(current) } })
+                    HStack(spacing:16) {
+                        Label("Activate",systemImage:"arrow.right").foregroundStyle(Color.accentColor)
+                        Label("Film ends",systemImage:"arrow.turn.down.right").foregroundStyle(.green)
+                        Label("Belongs to",systemImage:"line.diagonal").foregroundStyle(.secondary)
+                        Spacer();Text("\(graph.nodes.count) nodes").foregroundStyle(.secondary)
+                    }.font(.caption)
+                    Text("Drag a button’s output dot to a destination node. Drag headers to arrange; double-click a page to design it. Green/dotted relationships are derived from playback and film assets.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }.frame(maxWidth:.infinity,maxHeight:.infinity)
+                ScrollView {
+                    VStack(alignment:.leading,spacing:16) {
+                        if let target=graphTarget,let node=graph.nodes.first(where: { $0.id == target }) {
+                            Text(node.kind.capitalized).font(.headline)
+                            Text(node.title).textSelection(.enabled)
+                            Text(node.id).font(.caption.monospaced()).textSelection(.enabled).foregroundStyle(.secondary)
+                            Text(node.kind == "title" ? "Film end connections follow Disc Playback and film order. Chapters and tracks belong to this film." : "This is an input asset. Connect a page button to it; edit chapters and tracks in the Project workspace.").font(.callout).foregroundStyle(.secondary)
+                            if node.kind == "title" { Button("Disc Playback…") { step=1 } }
+                        } else if let pi=pageIndex {
+                            Button("Design Page Layout") { workspace="layout" }
+                            if let ei=elementIndex {
+                                Picker("State",selection:$previewState) {
+                                    Text("Normal").tag("normal");Text("Selected").tag("selected");Text("Activated").tag("activated")
+                                }
+                                elementProperties(page:pi,element:ei)
+                            } else {
+                                Text("Select a button row to edit its label, style or destination.").font(.callout).foregroundStyle(.secondary)
+                            }
+                            pageProperties(pi)
+                            Button("Delete Page",role:.destructive) { deletePage() }.disabled(pageID == document.main)
+                        }
+                    }.padding(.trailing,8)
+                }.frame(width:260).scrollIndicators(.visible)
+            }
+        }
+    }
+
+    private func connect(page:String,element:String,to target:String) {
+        guard var next=document else { return }
+        do {
+            try next.connect(page:page,element:element,to:target,targets:targets)
+            document=next;pageID=page;elementID=element;graphTarget=nil;error=nil
+        } catch { self.error=error.localizedDescription }
     }
 
     private func pageBinding<T>(_ index: Int, _ key: WritableKeyPath<VisualMenuPage,T>) -> Binding<T> {
@@ -284,7 +376,17 @@ struct VisualMenuDesigner: View {
     private func pageProperties(_ index: Int) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("PAGE").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            TextField("Page name", text: pageBinding(index, \.name)).textFieldStyle(.roundedBorder)
+            Text("Page name").font(.caption).foregroundStyle(.secondary)
+            TextField("Page name", text: Binding(get: { document!.pages[index].name },set: { value in
+                let id = document!.pages[index].id
+                document?.renamePage(id,to:value)
+            })).textFieldStyle(.roundedBorder).accessibilityIdentifier("visual-page-name")
+            Text("Stable ID: " + document!.pages[index].id).font(.caption2.monospaced()).foregroundStyle(.secondary)
+            if let heading = document!.pages[index].elements.firstIndex(where: { $0.id == "heading" && $0.kind == "text" }) {
+                Text("Heading on screen").font(.caption).foregroundStyle(.secondary)
+                TextField("Heading on screen",text:elementBinding(index,heading,\.label)).textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("visual-page-heading")
+            }
             Picker("Film context", selection: Binding(get: { document!.pages[index].film_id ?? "" }, set: { document?.pages[index].film_id = $0.isEmpty ? nil : $0 })) {
                 Text("Disc / navigation page").tag("")
                 ForEach(studio.summary?.films ?? []) { Text($0.name).tag($0.id) }
@@ -308,15 +410,23 @@ struct VisualMenuDesigner: View {
         let item = document!.pages[page].elements[element]
         let binding = Binding(get: { document!.pages[page].elements[element] }, set: { document?.pages[page].elements[element] = $0 })
         return VStack(alignment: .leading, spacing: 12) {
-            Divider()
             Text(item.kind == "button" ? "BUTTON" : "TEXT").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             TextEditor(text: elementBinding(page, element, \.label)).font(.body).frame(height: 72).border(.secondary.opacity(0.3))
+            Picker("Font", selection: Binding(get: { item.font_family ?? "Noto Sans" },set: { document?.pages[page].elements[element].font_family = $0 })) {
+                Text("Noto Sans").tag("Noto Sans");Text("Liberation Sans").tag("Liberation Sans")
+            }
+            Stepper("Font size: \(item.font_size)", value: elementBinding(page, element, \.font_size), in: 16...100)
+            HStack {
+                Toggle("Bold",isOn:Binding(get: { item.font_weight == 700 },set: { document?.pages[page].elements[element].font_weight = $0 ? 700 : 400 }))
+                Toggle("Italic",isOn:Binding(get: { item.italic ?? false },set: { document?.pages[page].elements[element].italic = $0 }))
+            }.toggleStyle(.checkbox)
+            VisualElementStateFields(element: binding, state: item.kind == "button" ? previewState : "normal")
             if item.role == "sequence" {
                 Text("This action follows disc playback/order. You can edit its label; review custom labels when changing playback mode.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if item.kind == "button" {
-                Picker("On activate", selection: elementBinding(page, element, \.action)) {
+                Picker("On activate", selection: Binding(get: { item.action },set: { connect(page:document!.pages[page].id,element:item.id,to:$0) })) {
                     Section("Pages") {
                         ForEach(document!.pages) { target in Text("Page · \(target.name)").tag("menu:" + target.id) }
                     }
@@ -329,7 +439,7 @@ struct VisualMenuDesigner: View {
                 }.disabled(item.role == "sequence")
                 if item.action.hasPrefix("menu:") {
                     Button("Design Destination Page") {
-                        pageID = String(item.action.dropFirst(5))
+                        pageID = String(item.action.dropFirst(5)); elementID = nil; graphTarget = nil
                     }.disabled(item.action == "menu:"+pageID)
                 }
                 Button("Create Linked Page…") { addPage(fromSelection: true) }
@@ -355,9 +465,7 @@ struct VisualMenuDesigner: View {
                     }
                 }
             }
-            Stepper("Font size: \(item.font_size)", value: elementBinding(page, element, \.font_size), in: 16...100)
             if item.kind == "button" { Stepper("Corner radius: \(item.radius)", value: elementBinding(page, element, \.radius), in: 0...32) }
-            VisualElementStateFields(element: binding, state: item.kind == "button" ? previewState : "normal")
             Button("Delete Element", role: .destructive) {
                 document?.pages[page].elements.remove(at: element); elementID = nil
             }
@@ -428,7 +536,7 @@ struct VisualMenuDesigner: View {
             guard var link = newElement(kind: "button", action: "menu:"+id, box: freeBox(on: document!.pages[pi])!) else { return }
             link.label = "New Page"; document?.pages[pi].elements.append(link)
         }
-        document?.pages.append(page); pageID = id; error = nil
+        document?.pages.append(page); pageID = id; elementID = nil; graphTarget = nil; error = nil
     }
 
     private func deletePage() {
@@ -436,7 +544,7 @@ struct VisualMenuDesigner: View {
         if document.pages.flatMap(\.elements).contains(where: { $0.action == "menu:"+pageID }) {
             error = "Change or remove the buttons linking to this page before deleting it."; return
         }
-        self.document?.pages.removeAll { $0.id == pageID }; pageID = document.main
+        self.document?.pages.removeAll { $0.id == pageID }; self.document?.node_positions?.removeValue(forKey:"menu:"+pageID); pageID = document.main; elementID = nil; graphTarget = nil
     }
 
     private func moveFilm(_ index: Int, by delta: Int) {
@@ -461,7 +569,7 @@ struct VisualMenuDesigner: View {
         guard !pending, let current = document, let previous = history.restore(current: current, redo: redo) else { return }
         document = previous
         preset = previous.preset; theme = previous.theme ?? "cinema"
-        elementID = nil; error = nil
+        elementID = nil; graphTarget = nil; error = nil
     }
 
     private func load(nextStep: Int? = nil) async {
@@ -525,64 +633,4 @@ private struct VisualElementStateFields: View {
     }
 }
 
-private struct VisualDesignCanvas: View {
-    let page: VisualMenuPage
-    let selected: String?
-    let state: String
-    let guides: Bool
-    let select: (String) -> Void
-    let move: (String, Int, Int) -> Void
-    let beginDrag: () -> Void
-    let endDrag: () -> Void
-    let drop: (String, Int, Int) -> Void
-    @State private var dragStart: [Int]?
-    @State private var backgroundImage: NSImage?
-
-    var body: some View {
-        GeometryReader { proxy in
-            let scale = proxy.size.width/1920
-            ZStack(alignment: .topLeading) {
-                Rectangle().fill(page.gradient ? AnyShapeStyle(LinearGradient(colors: [visualColor(page.color),visualColor(page.secondary)], startPoint: .topLeading, endPoint: .bottomTrailing)) : AnyShapeStyle(visualColor(page.color)))
-                if let image = backgroundImage {
-                    Image(nsImage: image).resizable().scaledToFill().frame(width: proxy.size.width, height: proxy.size.height)
-                        .clipped().opacity(Double(page.image_opacity)/100).allowsHitTesting(false)
-                }
-                ForEach(page.elements) { item in
-                    let look = item.kind == "text" || item.id != selected ? item.normal : state == "selected" ? item.selected : state == "activated" ? item.activated : item.normal
-                    if item.box.count == 4 {
-                        Text(item.label).font(.system(size: Double(item.font_size)*scale))
-                            .foregroundStyle(visualColor(look.text)).multilineTextAlignment(.leading)
-                            .padding(.horizontal,item.kind == "button" ? 24*scale : 0)
-                            .frame(width: max(1,Double(item.box[2])*scale),height: max(1,Double(item.box[3])*scale),alignment: item.kind == "button" ? .leading : .topLeading)
-                            .background(item.kind == "button" ? visualColor(look.fill).opacity(Double(look.opacity)/100) : .clear)
-                            .clipShape(RoundedRectangle(cornerRadius: Double(item.radius)*scale))
-                            .overlay(RoundedRectangle(cornerRadius: Double(item.radius)*scale).stroke(selected == item.id && guides ? Color.orange : item.kind == "button" ? visualColor(look.border) : .clear,lineWidth: selected == item.id && guides ? 2 : 3*scale))
-                            .position(x: Double(item.box[0]+item.box[2]/2)*scale,y: Double(item.box[1]+item.box[3]/2)*scale)
-                            .contentShape(Rectangle())
-                            .onTapGesture { select(item.id) }
-                            .gesture(DragGesture(minimumDistance: 2).onChanged { event in
-                                select(item.id)
-                                if dragStart == nil { beginDrag(); dragStart = item.box }
-                                guard let start = dragStart else { return }
-                                let x = max(96,min(1824-start[2],start[0]+Int((event.translation.width/scale/8).rounded())*8))
-                                let y = max(54,min(1026-start[3],start[1]+Int((event.translation.height/scale/8).rounded())*8))
-                                move(item.id,x,y)
-                            }.onEnded { _ in endDrag(); dragStart = nil })
-                            .accessibilityLabel(item.label)
-                    }
-                }
-                if guides {
-                    Rectangle().stroke(.white.opacity(0.4),style: StrokeStyle(lineWidth: 1,dash: [4,4]))
-                        .frame(width: proxy.size.width*0.9,height: proxy.size.height*0.9)
-                        .offset(x: proxy.size.width*0.05,y: proxy.size.height*0.05).allowsHitTesting(false)
-                }
-            }.clipped()
-                .dropDestination(for: String.self) { values, point in
-                    guard let value = values.first, ["visual-button","visual-text"].contains(value) else { return false }
-                    drop(value == "visual-button" ? "button" : "text",Int(point.x/scale),Int(point.y/scale)); return true
-                }
-        }.aspectRatio(16.0/9.0,contentMode: .fit)
-            .task(id: page.image) { backgroundImage = page.image.isEmpty ? nil : NSImage(contentsOfFile: page.image) }
-    }
-}
 #endif
