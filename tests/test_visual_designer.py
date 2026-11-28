@@ -21,6 +21,31 @@ class VisualMenuTests(unittest.TestCase):
             FilmNode('film-b','Film Two',fps=24,chapters=[],audio_tracks=[Track('audio-b','second.ac3','eng')])])
         self.project.settings.project_name='Bộ phim của tôi'
 
+    def test_fonts_node_positions_roundtrip_and_invalid_metadata(self):
+        design=seed(self.project,'sidebar')
+        heading=design['pages'][0]['elements'][0]
+        heading.update(font_family='Liberation Sans',font_weight=700,italic=True)
+        design['node_positions']={'menu:main':[128,256],'title:film-a':[880,100]}
+        source=self.root/'fonts-source';save_design(design,self.project,source)
+        reopened=load_design(self.project,source)
+        self.assertEqual(reopened['node_positions'],design['node_positions'])
+        self.assertEqual(reopened['pages'][0]['elements'][0],heading)
+        self.assertIn('font-family:MenuLiberation,sans-serif;font-weight:700;font-style:italic',(source/'main.html').read_text())
+        self.assertTrue((source/'assets/LiberationSans-Regular.ttf').is_file())
+        self.assertTrue((source/'assets/LICENSE-LiberationSans.txt').is_file())
+        self.assertEqual(restyle(design,self.project,'warm')['pages'][0]['elements'][0]['font_family'],'Liberation Sans')
+        for key,value in [('font_family','Bad;url(x)'),('font_weight',500),('italic','yes')]:
+            invalid=copy.deepcopy(design);invalid['pages'][0]['elements'][0][key]=value
+            with self.assertRaises(ValueError):validate(invalid,self.project)
+        for positions in [{'menu:missing':[1,2]},{'menu:main':[True,2]},{'menu:main':[-1,20]}]:
+            invalid=copy.deepcopy(design);invalid['node_positions']=positions
+            with self.assertRaises(ValueError):validate(invalid,self.project)
+        legacy=copy.deepcopy(design)
+        for page in legacy['pages']:
+            for item in page['elements']:
+                for key in ('font_family','font_weight','italic'):item.pop(key,None)
+        validate(legacy,self.project)
+
     def test_presets_and_asset_scoped_structure(self):
         for preset in ('cinema','cards','minimal','sidebar','gallery'):
             with self.subTest(preset=preset):
@@ -173,6 +198,8 @@ class VisualMenuTests(unittest.TestCase):
         self.project.films=self.project.films[:1]
         self.project.films[0].chapters=[];self.project.films[0].audio_tracks=[];self.project.films[0].subtitle_tracks=[]
         design=seed(self.project,'cards')
+        design['pages'][0]['elements'][0].update(font_family='Liberation Sans',font_weight=700,italic=True)
+        design['node_positions']={'menu:main':[128,256]}
         image=self.root/'background.png';Image.new('RGB',(1920,1080),'#21384A').save(image)
         design['pages'][0].update(image=str(image),image_opacity=45)
         source=self.root/'source';save_design(design,self.project,source)

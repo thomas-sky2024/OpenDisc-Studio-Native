@@ -11,10 +11,11 @@ import re
 import shutil
 import tempfile
 from core.script_menu import ROOT, context, manifest
-from modules.fonts import SUBTITLE_FONT_PATH
+from modules.fonts import SUBTITLE_FONT_PATH, MENU_FONT_PATH
 
 ID = re.compile(r'^[A-Za-z0-9_-]{1,64}$')
 COLOR = re.compile(r'^#[0-9a-fA-F]{6}$')
+FONTS = {'Noto Sans': 'NotoSans-Regular.ttf', 'Liberation Sans': 'LiberationSans-Regular.ttf'}
 
 
 THEMES = {
@@ -47,7 +48,7 @@ def appearance(fill, text, border):
 
 def element(key, label, action, box):
     return dict(id=key, role=None, kind='button' if action else 'text', label=label, action=action or '', box=box,
-                font_size=32 if action else 56, radius=8 if action else 0,
+                font_size=32 if action else 56, font_family='Noto Sans', font_weight=400, italic=False, radius=8 if action else 0,
                 normal=appearance('#202A36', '#F5F3EE', '#202A36'),
                 selected=appearance('#E6C98A', '#18202A', '#F2D9A5'),
                 activated=appearance('#FFFFFF', '#18202A', '#FFFFFF'))
@@ -167,6 +168,10 @@ def validate(data,project,draft=False):
     if any(not isinstance(i,str) or not ID.fullmatch(i) for i in page_ids) or len(page_ids)!=len(set(page_ids)):raise ValueError('Page IDs must be unique ASCII identifiers')
     if data.get('main') not in page_ids:raise ValueError('Choose a valid main page')
     allowed={x['id'] for x in targets(project)} | {'menu:'+i for i in page_ids}
+    positions=data.get('node_positions',{})
+    if not isinstance(positions,dict) or len(positions)>1000:raise ValueError('Invalid node positions')
+    for key,point in positions.items():
+        if key not in allowed or not isinstance(point,list) or len(point)!=2 or any(type(v) is not int or not 0<=v<=50000 for v in point):raise ValueError('Invalid node position or target')
     graph={p:set() for p in page_ids}
     def color(value):
         if not isinstance(value,str) or not COLOR.fullmatch(value):raise ValueError('Use #RRGGBB colors')
@@ -195,6 +200,9 @@ def validate(data,project,draft=False):
             x,y,w,h=box
             if not draft and (w<8 or h<8 or x<96 or y<54 or x+w>1824 or y+h>1026):raise ValueError('Keep elements inside the title-safe area (96,54)–(1824,1026)')
             integer(item.get('font_size'),16,100);integer(item.get('radius'),0,32)
+            if item.get('font_family','Noto Sans') not in FONTS:raise ValueError('Choose a bundled menu font')
+            if type(item.get('font_weight',400)) is not int or item.get('font_weight',400) not in (400,700):raise ValueError('Choose regular or bold text')
+            if type(item.get('italic',False)) is not bool:raise ValueError('Invalid italic option')
             for state in ('normal','selected','activated'):
                 style=item.get(state,{})
                 for key in ('fill','text','border'):color(style.get(key))
@@ -241,6 +249,8 @@ def save_design(data,project,destination,source=None):
         (staging/'assets').mkdir()
         shutil.copy2(SUBTITLE_FONT_PATH,staging/'assets/NotoSans-Regular.ttf')
         shutil.copy2(Path(SUBTITLE_FONT_PATH).parent/'LICENSE-NotoSans.txt',staging/'assets/LICENSE-NotoSans.txt')
+        shutil.copy2(MENU_FONT_PATH,staging/'assets/LiberationSans-Regular.ttf')
+        shutil.copy2(Path(MENU_FONT_PATH).parent/'LICENSE-LiberationSans.txt',staging/'assets/LICENSE-LiberationSans.txt')
         (staging/'AI_AUTHORING.md').write_text(
             '# Visual menu source and Code mode\n\n'
             'HTML/CSS/YAML are editable code. visual-design.json is the visual source snapshot. '
@@ -250,7 +260,7 @@ def save_design(data,project,destination,source=None):
             +(ROOT/'script_menu/AGENTS.md').read_text(encoding='utf-8'),encoding='utf-8')
         catalog=targets(project)+[dict(id='menu:'+p['id'],label='Page · '+p['name']) for p in data['pages']]
         (staging/'target-catalog.json').write_text(json.dumps(catalog,ensure_ascii=False,indent=2),encoding='utf-8')
-        css=["@font-face{font-family:MenuSans;src:url('assets/NotoSans-Regular.ttf')} *{box-sizing:border-box} html,body{margin:0;width:1920px;height:1080px;overflow:hidden;font-family:MenuSans,sans-serif} .backdrop{position:absolute;inset:0;background-size:cover;background-position:center} .element{position:absolute;margin:0;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.2} button.element{appearance:none;outline:none;border:3px solid;display:flex;align-items:center;text-align:left;padding:12px 24px;font-family:inherit} div.element{border:0;background:transparent}"]
+        css=["@font-face{font-family:MenuSans;src:url('assets/NotoSans-Regular.ttf')} @font-face{font-family:MenuLiberation;src:url('assets/LiberationSans-Regular.ttf')} *{box-sizing:border-box} html,body{margin:0;width:1920px;height:1080px;overflow:hidden;font-family:MenuSans,sans-serif} .backdrop{position:absolute;inset:0;background-size:cover;background-position:center} .element{position:absolute;margin:0;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.2} button.element{appearance:none;outline:none;border:3px solid;display:flex;align-items:center;text-align:left;padding:12px 24px;font-family:inherit} div.element{border:0;background:transparent}"]
         definitions=[]
         for page in data['pages']:
             image=page['image']
@@ -274,6 +284,8 @@ def save_design(data,project,destination,source=None):
             for item in page['elements']:
                 selector='[id="'+item['id']+'"].element';x,y,w,h=item['box']
                 rules.append(f'{selector}{{left:{x}px;top:{y}px;width:{w}px;height:{h}px;font-size:{item["font_size"]}px;border-radius:{item["radius"]}px}}')
+                family='MenuLiberation' if item.get('font_family')=='Liberation Sans' else 'MenuSans'
+                rules.append(f'{selector}{{font-family:{family},sans-serif;font-weight:{item.get("font_weight",400)};font-style:{"italic" if item.get("italic",False) else "normal"}}}')
                 for state,pseudo in [('normal',''),('selected',':focus'),('activated',':active')]:
                     style=item[state];fill=style['fill'];rgb=','.join(str(int(fill[i:i+2],16)) for i in (1,3,5))
                     rules.append(f'{selector}{pseudo}{{color:{style["text"]};'+(f'background:rgba({rgb},{style["opacity"]/100});border-color:{style["border"]};' if item['kind']=='button' else '')+'}')
