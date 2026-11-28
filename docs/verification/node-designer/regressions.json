@@ -1,0 +1,1064 @@
+[
+  {
+    "module": "test_3d_compliance",
+    "status": 0,
+    "tests": 8,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.994
+  },
+  {
+    "module": "test_about_dialog",
+    "status": 0,
+    "tests": 7,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.95
+  },
+  {
+    "module": "test_bdmv_navigation",
+    "status": 0,
+    "tests": 6,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.188
+  },
+  {
+    "module": "test_bdsim",
+    "status": 0,
+    "tests": 32,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.818
+  },
+  {
+    "module": "test_bdsim_scratch",
+    "status": 0,
+    "tests": 3,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.183
+  },
+  {
+    "module": "test_burn",
+    "status": 0,
+    "tests": 64,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 2.216
+  },
+  {
+    "module": "test_burn_linux",
+    "status": 0,
+    "tests": 22,
+    "skipped": 4,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.829
+  },
+  {
+    "module": "test_burn_mmc",
+    "status": 0,
+    "tests": 22,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.234
+  },
+  {
+    "module": "test_burn_windows",
+    "status": 0,
+    "tests": 34,
+    "skipped": 2,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.263
+  },
+  {
+    "module": "test_button_colors",
+    "status": 0,
+    "tests": 7,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.694
+  },
+  {
+    "module": "test_button_edit",
+    "status": 0,
+    "tests": 8,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.238
+  },
+  {
+    "module": "test_button_offers",
+    "status": 0,
+    "tests": 5,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.239
+  },
+  {
+    "module": "test_button_shapes",
+    "status": 0,
+    "tests": 24,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.49
+  },
+  {
+    "module": "test_button_sizes",
+    "status": 0,
+    "tests": 19,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.545
+  },
+  {
+    "module": "test_chapter_jumps",
+    "status": 0,
+    "tests": 13,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.184
+  },
+  {
+    "module": "test_disc_graph",
+    "status": 0,
+    "tests": 18,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.235
+  },
+  {
+    "module": "test_disc_size",
+    "status": 0,
+    "tests": 7,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.103
+  },
+  {
+    "module": "test_drag_spin",
+    "status": 0,
+    "tests": 6,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.505
+  },
+  {
+    "module": "test_e2e_export",
+    "status": 0,
+    "tests": 9,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 27.248
+  },
+  {
+    "module": "test_export_activity",
+    "status": 0,
+    "tests": 12,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.678
+  },
+  {
+    "module": "test_export_cleanup",
+    "status": 0,
+    "tests": 3,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.241
+  },
+  {
+    "module": "test_export_dialog",
+    "status": 0,
+    "tests": 13,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.888
+  },
+  {
+    "module": "test_export_next_step",
+    "status": 0,
+    "tests": 10,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.728
+  },
+  {
+    "module": "test_external_tools",
+    "status": 0,
+    "tests": 13,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.235
+  },
+  {
+    "module": "test_film_ends",
+    "status": 0,
+    "tests": 22,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.851
+  },
+  {
+    "module": "test_fixed_guides",
+    "status": 0,
+    "tests": 7,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.488
+  },
+  {
+    "module": "test_fonts",
+    "status": 0,
+    "tests": 6,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.238
+  },
+  {
+    "module": "test_gui_smoke_windows",
+    "status": 0,
+    "tests": 1,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.186
+  },
+  {
+    "module": "test_hdmv_opcodes",
+    "status": 0,
+    "tests": 14,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.189
+  },
+  {
+    "module": "test_igs_compiler",
+    "status": 0,
+    "tests": 1,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.186
+  },
+  {
+    "module": "test_igs_palette",
+    "status": 0,
+    "tests": 6,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.184
+  },
+  {
+    "module": "test_igs_pes",
+    "status": 0,
+    "tests": 3,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.18
+  },
+  {
+    "module": "test_igs_rle",
+    "status": 0,
+    "tests": 7,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.18
+  },
+  {
+    "module": "test_igs_segments",
+    "status": 0,
+    "tests": 7,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.185
+  },
+  {
+    "module": "test_igs_to_m2ts_pipeline",
+    "status": 0,
+    "tests": 1,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.183
+  },
+  {
+    "module": "test_inspector_selection",
+    "status": 0,
+    "tests": 15,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 3.284
+  },
+  {
+    "module": "test_interlaced_1080i",
+    "status": 0,
+    "tests": 6,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.183
+  },
+  {
+    "module": "test_iso_tools",
+    "status": 0,
+    "tests": 13,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.285
+  },
+  {
+    "module": "test_language_selector",
+    "status": 0,
+    "tests": 9,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.558
+  },
+  {
+    "module": "test_languages",
+    "status": 0,
+    "tests": 16,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.986
+  },
+  {
+    "module": "test_m2ts_writer",
+    "status": 0,
+    "tests": 6,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.176
+  },
+  {
+    "module": "test_media_paths",
+    "status": 0,
+    "tests": 22,
+    "skipped": 2,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.663
+  },
+  {
+    "module": "test_menu_author",
+    "status": 0,
+    "tests": 12,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 2.666
+  },
+  {
+    "module": "test_menu_backgrounds",
+    "status": 0,
+    "tests": 12,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.527
+  },
+  {
+    "module": "test_menu_design",
+    "status": 0,
+    "tests": 8,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.24
+  },
+  {
+    "module": "test_menu_designer",
+    "status": 0,
+    "tests": 19,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 4.311
+  },
+  {
+    "module": "test_menu_generator",
+    "status": 0,
+    "tests": 13,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 3.774
+  },
+  {
+    "module": "test_menu_groups",
+    "status": 0,
+    "tests": 10,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 3.151
+  },
+  {
+    "module": "test_menu_guides",
+    "status": 0,
+    "tests": 4,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.187
+  },
+  {
+    "module": "test_menu_guides_ui",
+    "status": 0,
+    "tests": 6,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.653
+  },
+  {
+    "module": "test_menu_layout",
+    "status": 0,
+    "tests": 9,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.184
+  },
+  {
+    "module": "test_menu_spacing",
+    "status": 0,
+    "tests": 8,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.94
+  },
+  {
+    "module": "test_menu_templates",
+    "status": 0,
+    "tests": 11,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.242
+  },
+  {
+    "module": "test_menu_tools",
+    "status": 0,
+    "tests": 19,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 2.248
+  },
+  {
+    "module": "test_meta_generator",
+    "status": 0,
+    "tests": 5,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.239
+  },
+  {
+    "module": "test_milestone1_safety",
+    "status": 0,
+    "tests": 13,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.278
+  },
+  {
+    "module": "test_milestone1b_gui",
+    "status": 0,
+    "tests": 5,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.204
+  },
+  {
+    "module": "test_milestone1b_recovery",
+    "status": 0,
+    "tests": 16,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.449
+  },
+  {
+    "module": "test_milestone1d_media",
+    "status": 0,
+    "tests": 24,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.504
+  },
+  {
+    "module": "test_milestone1dp_gui",
+    "status": 0,
+    "tests": 4,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.288
+  },
+  {
+    "module": "test_milestone1dp_media",
+    "status": 0,
+    "tests": 26,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.349
+  },
+  {
+    "module": "test_milestone1e_burn",
+    "status": 0,
+    "tests": 20,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.239
+  },
+  {
+    "module": "test_milestone2_studio",
+    "status": 0,
+    "tests": 20,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.344
+  },
+  {
+    "module": "test_milestone2_studio_gui",
+    "status": 0,
+    "tests": 4,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.726
+  },
+  {
+    "module": "test_milestone2a_gui",
+    "status": 0,
+    "tests": 6,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.887
+  },
+  {
+    "module": "test_milestone2a_objects",
+    "status": 0,
+    "tests": 9,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.236
+  },
+  {
+    "module": "test_milestone2fg",
+    "status": 0,
+    "tests": 16,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.424
+  },
+  {
+    "module": "test_milestone2fg_gui",
+    "status": 0,
+    "tests": 2,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.65
+  },
+  {
+    "module": "test_milestone3_mastering",
+    "status": 0,
+    "tests": 22,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.505
+  },
+  {
+    "module": "test_milestone4_audio_cd",
+    "status": 0,
+    "tests": 36,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.419
+  },
+  {
+    "module": "test_milestone4_gui",
+    "status": 0,
+    "tests": 4,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.557
+  },
+  {
+    "module": "test_milestone5_gui",
+    "status": 0,
+    "tests": 4,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.606
+  },
+  {
+    "module": "test_milestone5_runtime",
+    "status": 0,
+    "tests": 18,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.231
+  },
+  {
+    "module": "test_mpls_clpi_generator",
+    "status": 0,
+    "tests": 3,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.18
+  },
+  {
+    "module": "test_multipage_menu",
+    "status": 0,
+    "tests": 5,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.995
+  },
+  {
+    "module": "test_multititle_export",
+    "status": 0,
+    "tests": 7,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 2.002
+  },
+  {
+    "module": "test_mux_engine",
+    "status": 0,
+    "tests": 1,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.181
+  },
+  {
+    "module": "test_mvc_import",
+    "status": 0,
+    "tests": 13,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.43
+  },
+  {
+    "module": "test_mvctools",
+    "status": 0,
+    "tests": 12,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.348
+  },
+  {
+    "module": "test_native_bridge",
+    "status": 0,
+    "tests": 5,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.562
+  },
+  {
+    "module": "test_native_cd_parity",
+    "status": 0,
+    "tests": 9,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 4.153
+  },
+  {
+    "module": "test_native_edit",
+    "status": 0,
+    "tests": 12,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.233
+  },
+  {
+    "module": "test_native_markers",
+    "status": 0,
+    "tests": 4,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 22.916
+  },
+  {
+    "module": "test_native_menu_parity",
+    "status": 0,
+    "tests": 2,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 8.471
+  },
+  {
+    "module": "test_native_n2",
+    "status": 0,
+    "tests": 6,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.678
+  },
+  {
+    "module": "test_native_rle_parity",
+    "status": 0,
+    "tests": 2,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.774
+  },
+  {
+    "module": "test_no_buttons_menu",
+    "status": 0,
+    "tests": 1,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.934
+  },
+  {
+    "module": "test_node_editor",
+    "status": 0,
+    "tests": 32,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.717
+  },
+  {
+    "module": "test_node_frames",
+    "status": 0,
+    "tests": 11,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.218
+  },
+  {
+    "module": "test_palette_markers",
+    "status": 0,
+    "tests": 9,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.576
+  },
+  {
+    "module": "test_play_2d",
+    "status": 0,
+    "tests": 11,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.105
+  },
+  {
+    "module": "test_prepare_2d",
+    "status": 0,
+    "tests": 2,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 2.18
+  },
+  {
+    "module": "test_prepare_3d",
+    "status": 0,
+    "tests": 5,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 11.241
+  },
+  {
+    "module": "test_prepare_audio",
+    "status": 0,
+    "tests": 2,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.268
+  },
+  {
+    "module": "test_prepare_jobs",
+    "status": 0,
+    "tests": 40,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.183
+  },
+  {
+    "module": "test_prepare_page",
+    "status": 0,
+    "tests": 31,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 16.894
+  },
+  {
+    "module": "test_prepare_sources",
+    "status": 0,
+    "tests": 10,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.108
+  },
+  {
+    "module": "test_prepare_tasks",
+    "status": 0,
+    "tests": 19,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 8.382
+  },
+  {
+    "module": "test_project_io",
+    "status": 0,
+    "tests": 4,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.184
+  },
+  {
+    "module": "test_readme",
+    "status": 0,
+    "tests": 1,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.188
+  },
+  {
+    "module": "test_release_notes",
+    "status": 0,
+    "tests": 6,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.186
+  },
+  {
+    "module": "test_script_media_preflight",
+    "status": 0,
+    "tests": 3,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.236
+  },
+  {
+    "module": "test_script_menu",
+    "status": 0,
+    "tests": 13,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 12.357
+  },
+  {
+    "module": "test_selftest",
+    "status": 0,
+    "tests": 1,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.703
+  },
+  {
+    "module": "test_series",
+    "status": 0,
+    "tests": 12,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.887
+  },
+  {
+    "module": "test_sim_disc",
+    "status": 0,
+    "tests": 11,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.534
+  },
+  {
+    "module": "test_simulator_window",
+    "status": 0,
+    "tests": 19,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 3.714
+  },
+  {
+    "module": "test_srt_to_sup",
+    "status": 0,
+    "tests": 8,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.299
+  },
+  {
+    "module": "test_start_button",
+    "status": 0,
+    "tests": 8,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.95
+  },
+  {
+    "module": "test_studio",
+    "status": 0,
+    "tests": 29,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.658
+  },
+  {
+    "module": "test_studio_templates",
+    "status": 0,
+    "tests": 19,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 2.734
+  },
+  {
+    "module": "test_subtitle_style",
+    "status": 0,
+    "tests": 10,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.438
+  },
+  {
+    "module": "test_top_bar",
+    "status": 0,
+    "tests": 8,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.483
+  },
+  {
+    "module": "test_ui_platform",
+    "status": 0,
+    "tests": 9,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.666
+  },
+  {
+    "module": "test_video_compliance",
+    "status": 0,
+    "tests": 13,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.234
+  },
+  {
+    "module": "test_visual_designer",
+    "status": 0,
+    "tests": 16,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 32.459
+  },
+  {
+    "module": "test_visual_menu",
+    "status": 0,
+    "tests": 18,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.563
+  },
+  {
+    "module": "test_windows_behaviour",
+    "status": 0,
+    "tests": 5,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.155
+  }
+]

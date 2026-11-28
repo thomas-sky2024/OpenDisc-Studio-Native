@@ -1,0 +1,20 @@
+{
+  "python_modules": 118,
+  "python_cases": 1379,
+  "python_skips": 10,
+  "python_failed_modules": 0,
+  "targeted_python_cases": 64,
+  "swift_core_cases": 24,
+  "swift_app_cases": 14,
+  "native_interaction_method": "off-screen NSHostingView, NSView hitTest, AppKit pointer events and NSTextField edit delegate",
+  "sample_hdmv_pages": 7,
+  "sample_simulation": true,
+  "live_user_acceptance": "pending",
+  "physical_playback": "not verified",
+  "installer": "not built by user request",
+  "bdj": "not implemented",
+  "implementation_commits": [
+    "0f42bda",
+    "045e74d"
+  ]
+}

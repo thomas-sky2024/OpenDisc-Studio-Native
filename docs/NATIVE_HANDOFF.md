@@ -53,3 +53,11 @@ The old Linux logs remain historical. Real Apple SDK, local GUI, AVFoundation, f
 Source 0.4.0 adds New Visual alongside New Code, with five layouts × five styles, project-derived pages, film-scoped stream targets, linked-page editing, state/background properties and bounded Undo/Redo. HTML/CSS/YAML remain the compiler source; untouched visual folders can reopen via their checksum-guarded JSON model. See [menu guide](MENU_AUTHORING.md) and [test evidence](verification/visual-designer/README.md).
 
 29 Swift tests passed against the real Apple SDK. Python regression: 118 modules/1378 cases/10 skips; one CD module failed while the CLI was rebuilding and passed all nine cases on sequential retry. Final designer regressions and five canonical HDMV representative builds passed. Native interaction is tested off-screen only; live mouse/trackpad acceptance and physical Green House playback remain pending. BD-J remains rejected. User explicitly deferred installers; do not present the preliminary 0.4.0 app as the final source release.
+
+## Node workspace follow-up — 2026-11-28
+
+User feedback identified blocked element selection and unclear page-name/heading behavior. Replaced layered hit regions with one AppKit canvas surface and added Layers. Native name-field edits update the graph and untouched default heading without changing action IDs. Added bundled Noto Sans/Liberation Sans family, bold/italic and font export.
+
+Connections is now the first final-step workspace: editable page button ports, page/film/chapter/track destinations, derived film-end edges, distinct ownership lines, draggable persisted node positions and Undo. Layout uses the same model. Remote D-pad edges are still generated spatially by the compiler; individual directional-port editing remains future work. No installer or BD-J runtime was added. See [node guide](NODE_MENU_DESIGNER.md); exact test evidence is recorded separately.
+
+Node update verification: all 38 Swift cases and 118 Python modules (1379 cases, 10 platform skips) passed. Native hosting hit routes, pointer handlers, text-field rename and Undo are tested off-screen. Seven-page HDMV/font sample and source reopen passed. [Raw evidence](verification/node-designer/README.md) records scope and remaining acceptance. Implementation commits: 0f42bda and 045e74d.

@@ -7,7 +7,7 @@ Bản mã nguồn phát triển có hai cách thiết kế menu trong **Script M
 1. Mở project có các phim và đính kèm audio, phụ đề, chapters vào đúng phim.
 2. Chọn **Script Menu → New Visual…**. Chọn bố cục và phong cách độc lập.
 3. Nhấn **Next**, xem các trang được tạo từ dữ liệu project. Chọn thứ tự phim và chế độ kết thúc phim cho toàn đĩa.
-4. Nhấn **Next** để thiết kế. Chọn trang ở cột trái; kéo **Button** hoặc **Text** vào canvas, hoặc dùng **Add Button / Add Text**. Kéo phần tử theo lưới 8 px. Sửa vị trí, kích thước, cỡ chữ và nội dung trong bảng thuộc tính.
+4. Nhấn **Next** để mở sơ đồ **Connections**. Kéo đầu ra của nút sang node đích để nối logic; nhấp đúp trang hoặc chọn **Layout** để thiết kế. Xem [hướng dẫn node](NODE_MENU_DESIGNER.md). Trong Layout, chọn trang ở cột trái; kéo **Button** hoặc **Text** vào canvas, hoặc dùng **Add Button / Add Text**. Kéo phần tử theo lưới 8 px. Sửa vị trí, kích thước, cỡ chữ và nội dung trong bảng thuộc tính.
 5. Chọn **Normal / Selected / Activated** để sửa màu chữ, màu nền, viền, độ trong và bo góc của nút. Tắt **Guides** khi muốn xem hình ảnh không có đường hướng dẫn. Nền trang có màu đơn, gradient tĩnh hoặc ảnh PNG/JPEG/WebP với độ trong.
 6. Chọn đích của nút từ danh sách trang/phim/chapter/track thực tế. **Design Destination** chuyển sang trang đích đã có. **Create Linked Page** tạo trang con cùng nút quay lại. **Undo / Redo** khôi phục các chỉnh sửa; một lần kéo liên tục là một thao tác Undo.
 7. **Create Source…** tạo thư mục nguồn mới, rồi **Build + Test…** vào một thư mục kết quả mới. Kiểm tra báo cáo, mô phỏng và ảnh **HDMV** đọc lại trước khi xuất ISO/BDMV.
@@ -28,7 +28,7 @@ Bản mã nguồn phát triển có hai cách thiết kế menu trong **Script M
 | Warm | Màu kem, focus xanh trầm |
 | Cinema | Xanh đen, focus vàng |
 
-Có 25 kết hợp bố cục/phong cách. Đổi **Style** giữ vị trí, nội dung và liên kết; đổi bố cục tạo lại cấu trúc mẫu, có thể Undo. Soft Frost dùng đồ họa tĩnh: không có hiệu ứng kính/blur trực tiếp của macOS trên đầu Blu-ray. Font hiện dùng Noto Sans; có thể chỉnh cỡ chữ.
+Có 25 kết hợp bố cục/phong cách. Đổi **Style** giữ vị trí, nội dung và liên kết; đổi bố cục tạo lại cấu trúc mẫu, có thể Undo. Soft Frost dùng đồ họa tĩnh: không có hiệu ứng kính/blur trực tiếp của macOS trên đầu Blu-ray. Font hiện có Noto Sans và Liberation Sans; có thể chỉnh cỡ chữ, đậm và nghiêng.
 
 ## Phân cấp trang và dữ liệu
 
@@ -49,3 +49,5 @@ Canvas gốc 1920×1080; nút nằm trong vùng an toàn, không chồng nhau, 1
 Preview SwiftUI là bản nháp. Kết quả raster/HDMV sau Build + Test có giá trị đối chiếu; palette HDMV có thể làm màu khác nhẹ. Chưa có video nền, kéo tay nắm thay đổi kích thước, trình dựng Pop-up trực quan hoặc phát đĩa đồng bộ trong Designer. Chỉnh width/height qua thuộc tính. Nhấn Create Source để lưu trước khi đóng Designer; chưa có tự khôi phục bản nháp sau khi tắt app.
 
 HDMV được hỗ trợ trong phạm vi kiểm tra phần mềm đã ghi nhận. **BD-J/Xlet/BDJO chưa được triển khai và bị từ chối rõ ràng.** Chưa xác nhận thao tác kéo thả bằng chuột/trackpad trên cửa sổ thật hay phát trên đầu Green House. [Bằng chứng kiểm tra](verification/visual-designer/README.md) phân biệt các kết quả tự động và phần chưa kiểm thử.
+
+Bản cập nhật node sửa vùng nhận click theo đúng khung phần tử, thêm danh sách Layers và đồng bộ tên trang với tiêu đề mặc định. Các tiêu đề tùy chỉnh riêng được giữ khi đổi tên trang. Xem [thiết kế bằng node](NODE_MENU_DESIGNER.md) để phân biệt dây kích hoạt, kết thúc phim và quan hệ sở hữu.

@@ -39,3 +39,10 @@ Native/dist/release/OpenDisc Studio Native.app and OpenDisc Studio Native 0.3.1-
 - [complete for automated scope] Compiler/simulation regressions and Apple SDK tests; evidence recorded with commits.
 - [deferred by user] No new installer for this update. Physical playback and live mouse/trackpad acceptance remain pending.
 - Decisions: retain HDMV compiler; BD-J rejected until runtime exists. Static page backgrounds; no invented independent play-all/single policy. Code edits never silently overwritten by visual model.
+
+## Node-based menu editing and selection repair (2026-11-28)
+- [implemented; SDK pointer/text edit checks passed] Exact canvas hit regions, Layers selection and synchronized default heading rename; stable IDs/custom headings preserved.
+- [complete for tested scope] Two bundled font families, weight/italic controls, license-preserving source copy, legacy defaults and canonical HDMV export.
+- [implemented; SDK model/pointer checks passed] Node workspace shares actions: editable ports, scoped connections, distinct membership/end edges, node positions and Undo.
+- [complete for automated scope] 38 SDK tests, 118 Python modules/1379 cases/10 skips, 64 targeted cases, seven-page HDMV sample, documentation and commits. Live user/physical acceptance remains pending.
+- No installer requested. Retain code authoring and strict HDMV/film scope validation; BD-J remains unsupported.

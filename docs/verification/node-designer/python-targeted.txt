@@ -1,0 +1,74 @@
+test_all_layout_style_combinations_validate (tests.test_visual_designer.VisualMenuTests.test_all_layout_style_combinations_validate) ... ok
+test_bridge_restyle_accepts_private_payload_file (tests.test_visual_designer.VisualMenuTests.test_bridge_restyle_accepts_private_payload_file) ... ok
+test_canonical_compile_and_simulation (tests.test_visual_designer.VisualMenuTests.test_canonical_compile_and_simulation) ... ok
+test_fonts_node_positions_roundtrip_and_invalid_metadata (tests.test_visual_designer.VisualMenuTests.test_fonts_node_positions_roundtrip_and_invalid_metadata) ... ok
+test_generated_font_and_agent_contract_are_included (tests.test_visual_designer.VisualMenuTests.test_generated_font_and_agent_contract_are_included) ... ok
+test_generic_button_named_play_all_is_not_rewritten (tests.test_visual_designer.VisualMenuTests.test_generic_button_named_play_all_is_not_rewritten) ... ok
+test_geometry_routes_and_engine_rejection (tests.test_visual_designer.VisualMenuTests.test_geometry_routes_and_engine_rejection) ... ok
+test_local_image_copy_and_reopen (tests.test_visual_designer.VisualMenuTests.test_local_image_copy_and_reopen) ... ok
+test_new_folder_atomic_and_code_edits_protected (tests.test_visual_designer.VisualMenuTests.test_new_folder_atomic_and_code_edits_protected) ... ok
+test_paginate_and_invalid_references (tests.test_visual_designer.VisualMenuTests.test_paginate_and_invalid_references) ... ok
+test_playback_label_follows_global_policy_and_order (tests.test_visual_designer.VisualMenuTests.test_playback_label_follows_global_policy_and_order) ... ok
+test_presets_and_asset_scoped_structure (tests.test_visual_designer.VisualMenuTests.test_presets_and_asset_scoped_structure) ... ok
+test_restyle_preserves_layout_text_and_links (tests.test_visual_designer.VisualMenuTests.test_restyle_preserves_layout_text_and_links) ... ok
+test_sequence_button_label_can_be_localized (tests.test_visual_designer.VisualMenuTests.test_sequence_button_label_can_be_localized) ... ok
+test_translucent_style_preserves_focus_color_in_hdmv (tests.test_visual_designer.VisualMenuTests.test_translucent_style_preserves_focus_color_in_hdmv) ... ok
+test_wrong_film_scope_rejected (tests.test_visual_designer.VisualMenuTests.test_wrong_film_scope_rejected) ... ok
+test_bad_target (tests.test_visual_menu.Tests.test_bad_target) ... ok
+test_chapters_languages (tests.test_visual_menu.Tests.test_chapters_languages) ... ok
+test_dpad (tests.test_visual_menu.Tests.test_dpad) ... ok
+test_invalid_geometry (tests.test_visual_menu.Tests.test_invalid_geometry) ... ok
+test_invalid_state (tests.test_visual_menu.Tests.test_invalid_state) ... ok
+test_no_animation_fallback (tests.test_visual_menu.Tests.test_no_animation_fallback) ... ok
+test_no_bdj_fallback (tests.test_visual_menu.Tests.test_no_bdj_fallback) ... ok
+test_popup_binary (tests.test_visual_menu.Tests.test_popup_binary) ... ok
+test_popup_preview (tests.test_visual_menu.Tests.test_popup_preview) ... ok
+test_popup_roundtrip (tests.test_visual_menu.Tests.test_popup_roundtrip) ... ok
+test_pptx (tests.test_visual_menu.Tests.test_pptx) ... ok
+test_pptx_bad_target (tests.test_visual_menu.Tests.test_pptx_bad_target) ... ok
+test_pptx_unsupported (tests.test_visual_menu.Tests.test_pptx_unsupported) ... ok
+test_report (tests.test_visual_menu.Tests.test_report) ... ok
+test_roundtrip (tests.test_visual_menu.Tests.test_roundtrip) ... ok
+test_timeline (tests.test_visual_menu.Tests.test_timeline) ... ok
+test_unknown_fields (tests.test_visual_menu.Tests.test_unknown_fields) ... ok
+test_wizard_transaction (tests.test_visual_menu.Tests.test_wizard_transaction) ... ok
+test_fixed_position_wins (tests.test_button_shapes.TestLayout.test_fixed_position_wins) ... ok
+test_line_underlines_text_and_back (tests.test_button_shapes.TestLayout.test_line_underlines_text_and_back)
+Text ↔ Linie (v1.14.5): Unterstreichung an der Unterkante, eigene Breite bleibt, hin und zurück wie vorher. ... ok
+test_shapes_centred_in_place (tests.test_button_shapes.TestLayout.test_shapes_centred_in_place)
+Wechsel Text → Kreis: jede Form sitzt mittig dort, wo der Text-Button war (v1.12: core.menu_design.set_style). ... ok
+test_size_is_clamped (tests.test_button_shapes.TestLayout.test_size_is_clamped) ... ok
+test_text_specs_unchanged (tests.test_button_shapes.TestLayout.test_text_specs_unchanged) ... ok
+test_old_project_stays_text (tests.test_button_shapes.TestModel.test_old_project_stays_text) ... ok
+test_round_trip (tests.test_button_shapes.TestModel.test_round_trip) ... ok
+test_shape_color_exact_next_to_text_buttons (tests.test_button_shapes.TestPalette.test_shape_color_exact_next_to_text_buttons) ... ok
+test_without_priority_byte_identical (tests.test_button_shapes.TestPalette.test_without_priority_byte_identical) ... ok
+test_circle_corners_transparent (tests.test_button_shapes.TestShapeImage.test_circle_corners_transparent) ... ok
+test_few_palette_colors_per_state (tests.test_button_shapes.TestShapeImage.test_few_palette_colors_per_state) ... ok
+test_invisible_normal_state (tests.test_button_shapes.TestShapeImage.test_invisible_normal_state) ... ok
+test_line_is_one_solid_color (tests.test_button_shapes.TestShapeImage.test_line_is_one_solid_color) ... ok
+test_minimum_size (tests.test_button_shapes.TestShapeImage.test_minimum_size) ... ok
+test_opacity (tests.test_button_shapes.TestShapeImage.test_opacity) ... ok
+test_triangle_points_the_right_way (tests.test_button_shapes.TestShapeImage.test_triangle_points_the_right_way) ... ok
+test_shape_menu_on_simulated_disc (tests.test_button_shapes.TestSimulation.test_shape_menu_on_simulated_disc) ... ok
+test_inspector_style_and_undo (tests.test_button_shapes.TestStudioUI.test_inspector_style_and_undo) ... qt.qpa.fonts: Populating font family aliases took 238 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost.
+ok
+test_style_card_with_selected_button (tests.test_button_shapes.TestStudioUI.test_style_card_with_selected_button)
+v1.35: mit ausgewähltem Button steht der ganze Stil mit Farben beim Button, mit Hinweis aufs Menü. ... ok
+test_viewer_shows_invisible_shape_dotted (tests.test_button_shapes.TestStudioUI.test_viewer_shows_invisible_shape_dotted) ... ok
+test_colors_reach_text_specs (tests.test_button_shapes.TestTextButtonColors.test_colors_reach_text_specs) ... ok
+test_default_colors_look_as_before (tests.test_button_shapes.TestTextButtonColors.test_default_colors_look_as_before) ... ok
+test_opacity_zero_invisible (tests.test_button_shapes.TestTextButtonColors.test_opacity_zero_invisible) ... ok
+test_own_colors (tests.test_button_shapes.TestTextButtonColors.test_own_colors) ... ok
+test_black_pixel (tests.test_igs_palette.TestIGSPalette.test_black_pixel) ... ok
+test_entry_255_stays_transparent (tests.test_igs_palette.TestIGSPalette.test_entry_255_stays_transparent)
+Eintrag 255 wird nie vergeben (Panasonic löscht die Grafikebene damit). ... ok
+test_palette_builder_image (tests.test_igs_palette.TestIGSPalette.test_palette_builder_image) ... ok
+test_pds_payload_length (tests.test_igs_palette.TestIGSPalette.test_pds_payload_length) ... ok
+test_transparency (tests.test_igs_palette.TestIGSPalette.test_transparency) ... ok
+test_white_pixel (tests.test_igs_palette.TestIGSPalette.test_white_pixel) ... ok
+
+----------------------------------------------------------------------
+Ran 64 tests in 34.051s
+
+OK

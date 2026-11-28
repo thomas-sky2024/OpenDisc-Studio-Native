@@ -1,0 +1,47 @@
+{
+  "simulation": {
+    "ok": true,
+    "states": 1006,
+    "titles_reached": [
+      1
+    ],
+    "pages_reached": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        7,
+        0
+      ]
+    ],
+    "truncated": false,
+    "read_problems": []
+  },
+  "pages": 7,
+  "fonts": [
+    "Noto Sans",
+    "Liberation Sans"
+  ],
+  "node_positions_retained": true
+}
