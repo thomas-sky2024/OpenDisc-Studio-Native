@@ -61,3 +61,9 @@ Native/dist/release/OpenDisc Studio Native.app and OpenDisc Studio Native 0.3.1-
 - [complete; investigation only] Saved source/temp search found no newer edits; user confirmed Designer closed/reopened. Known source remains intact; no lost-edit recovery claimed.
 - [implemented; SDK tested] Durable visual autosave/recovery, copied backgrounds, Command-S and close/quit guards, recent sources and visible source path.
 - [tested]48 SDK cases, real backend draft/export/reopen round trip,119 Python modules/1385 cases/10 skips;0.4.3 app built and signed. All30 relocated runtime workflows passed; arm64 app deep/strict signature and338 archived production-source files verified; no DMG.
+
+
+## Video timing import (2026-11-29)
+- [tested] Original-file packet diagnosis and lossless separate raw extraction; image payloads unchanged, original hash unchanged.
+- [tested] Full container PTS check and corrected48000/1001→23.976 import/mux mapping;29 targeted/48 SDK cases and actual packaged-file checks passed.
+- [complete for software scope]120 Python modules/1395 cases/10 skips,48 SDK cases,31 relocated workflows; full107407-frame decode with no errors/drops/duplicates.0.4.4 signed/source archive verified; original unchanged. Hardware playback unverified. No DMG.

@@ -1,10 +1,10 @@
-# OpenDisc Studio Native 0.4.2 (development)
+# OpenDisc Studio Native 0.4.4 (development)
 
 SwiftUI + AppKit frontend for Apple Silicon, built and tested using the macOS 27.2 SDK. The retained Python S engine remains the authoring reference. Swift modules are introduced with differential tests. GPL-3.0; no MCP, physical burning UI or automatic main video/audio encoding.
 
 ## Build and run
 
-For interactive editing, open the `.app` from Finder. This session's latest standalone artifact is `Native/dist/0.4.2-simulation/OpenDisc Studio Native.app`; no new DMG was requested. A bare SwiftPM process was observed with prohibited activation and could leave keyboard input in Terminal. Version 0.4.1 configures regular activation during launch; macOS may still decline a background activation request. Click the app's window/Dock icon to bring it forward. Existing running processes must be relaunched to use new code.
+For interactive editing, open the `.app` from Finder. This session's latest standalone artifact is `Native/dist/0.4.4-video-timing/OpenDisc Studio Native.app`; no new DMG was requested. A bare SwiftPM process was observed with prohibited activation and could leave keyboard input in Terminal. Version 0.4.1 configures regular activation during launch; macOS may still decline a background activation request. Click the app's window/Dock icon to bring it forward. Existing running processes must be relaunched to use new code.
 
 
 From the repository root, install the declared Python dependencies and Playwright Chromium. For standalone packaging also install `Native/requirements-build.txt`.
@@ -95,3 +95,10 @@ Designer autosaves edits after a short pause, including unfinished designs that 
 **Open Visual…** offers a folder chooser and recent visual sources. The full current source path and **Reveal Source** appear in Script Menu. If a newer draft exists, opening the design offers **Resume Draft** or explicit **Discard Draft & Use Saved Source**. **Recover Design…** also finds drafts for project copies with the same film IDs; select the intended source/date. An unavailable or modified source never silently becomes a new template. Recovery restores the draft before refreshing project targets; changed project IDs still need correction before export.
 
 Drafts live under `~/Library/Application Support/OpenDisc Studio Native/Visual Drafts`, keyed by project/source. Each save appends an atomic revision; the last 20 JSON revisions are retained. Background images are copied into a checksum-named asset cache so moving the original does not break recovery. Source folders and original artwork are not modified. Drafts stay on this Mac; use Export Source to transfer a design. Autosave cannot recover edits lost before this version, and a sudden failure before the pending save completes can still lose the latest keystrokes.
+
+
+## Container timing and fractional AVC rates (0.4.4)
+
+Container import now reads every video packet PTS before extraction, sorts presentation order for B-frames, and checks a constant-rate grid within one container tick of rounding. Comparing `r_frame_rate` and `avg_frame_rate` alone is insufficient: rounded averages can differ on CFR files, while equal summaries can conceal irregular timestamps. Duplicates/gaps, missing timing and probe failures are rejected before output streams are written. No automatic retiming or encoding is performed.
+
+Raw AVC can report a doubled tick rate. The previous0.1-fps tolerance confused48000/1001 with48, producing24 instead of23.976 in title metadata and the muxer. Both paths now distinguish the two nominal rates. Reimport an affected raw title to create corrected metadata; this update does not silently rewrite existing projects that already store24. This does not certify GOP/HRD, overall Blu-ray conformance or physical playback. See [verification](../docs/verification/video-timing/README.md).

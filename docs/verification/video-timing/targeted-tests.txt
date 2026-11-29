@@ -1,0 +1,47 @@
+test_duplicate_presentation_times_rejected (tests.test_media_timing.ContainerTimingTests.test_duplicate_presentation_times_rejected) ... ok
+test_equal_rate_summaries_do_not_hide_variable_pts (tests.test_media_timing.ContainerTimingTests.test_equal_rate_summaries_do_not_hide_variable_pts) ... ok
+test_fractional_tick_rounding_and_b_frame_reordering (tests.test_media_timing.ContainerTimingTests.test_fractional_tick_rounding_and_b_frame_reordering) ... ok
+test_invalid_timing_never_imported (tests.test_media_timing.ContainerTimingTests.test_invalid_timing_never_imported) ... ok
+test_missing_or_insufficient_pts_rejected (tests.test_media_timing.ContainerTimingTests.test_missing_or_insufficient_pts_rejected) ... ok
+test_small_per_frame_drift_cannot_accumulate (tests.test_media_timing.ContainerTimingTests.test_small_per_frame_drift_cannot_accumulate) ... ok
+test_timestamp_probe_failure_is_not_cfr (tests.test_media_timing.ContainerTimingTests.test_timestamp_probe_failure_is_not_cfr) ... ok
+test_muxer_uses_same_fractional_rate_without_speeding_up_video (tests.test_media_timing.FractionalAVCRateTests.test_muxer_uses_same_fractional_rate_without_speeding_up_video) ... ok
+test_probe_distinguishes_fractional_and_integer_doubled_rates (tests.test_media_timing.FractionalAVCRateTests.test_probe_distinguishes_fractional_and_integer_doubled_rates) ... ok
+test_aac_rejected_without_artifacts (tests.test_native_n2.NativeImportTests.test_aac_rejected_without_artifacts) ... ok
+test_container_requires_consent (tests.test_native_n2.NativeImportTests.test_container_requires_consent) ... ok
+test_edit_copy (tests.test_native_n2.NativeImportTests.test_edit_copy) ... ok
+test_empty (tests.test_native_n2.NativeImportTests.test_empty) ... ok
+test_real_avc_ac3_import (tests.test_native_n2.NativeImportTests.test_real_avc_ac3_import) ... ok
+test_real_fractional_raw_import_keeps_23976 (tests.test_native_n2.NativeImportTests.test_real_fractional_raw_import_keeps_23976) ... ok
+test_rollback_batch (tests.test_native_n2.NativeImportTests.test_rollback_batch) ... ok
+test_anamorphic_aspect_ratio_dar (tests.test_video_compliance.TestVideoCompliance.test_anamorphic_aspect_ratio_dar)
+1920x1080 mit DAR 2.39:1 (oder 1312:549) muss als anamorph erkannt werden. ... ok
+test_anamorphic_aspect_ratio_sar (tests.test_video_compliance.TestVideoCompliance.test_anamorphic_aspect_ratio_sar)
+1920x1080 mit ungleichem SAR (z. B. 82:61) muss als anamorph erkannt werden. ... ok
+test_compliant_1080i50 (tests.test_video_compliance.TestVideoCompliance.test_compliant_1080i50)
+1080i50 (Interlaced 25 fps / 50 Halbbilder) ist voll BD-ROM konform und erzeugt keine Warnung. ... ok
+test_compliant_1080p24 (tests.test_video_compliance.TestVideoCompliance.test_compliant_1080p24)
+Ein standardkonformer 1080p24 Film (16:9, SAR 1:1) darf keine Warnungen erzeugen. ... ok
+test_compliant_720p50 (tests.test_video_compliance.TestVideoCompliance.test_compliant_720p50)
+720p50 ist ein gültiges BD-Format (1280x720 50p). ... ok
+test_detect_h264_psf (tests.test_video_compliance.TestVideoCompliance.test_detect_h264_psf)
+Testet die Erkennung von Fake-Interlaced / 25PsF anhand von SEI Optionen und SPS Header. ... ok
+test_exact_30_fps_hint (tests.test_video_compliance.TestVideoCompliance.test_exact_30_fps_hint)
+Exakt 30/60 fps (statt 30000/1001) bekommt einen Hinweis auf den Tonversatz, NTSC-Raten nicht. ... ok
+test_multiple_warnings (tests.test_video_compliance.TestVideoCompliance.test_multiple_warnings)
+Ein Stream mit 1080p25 UND 2.39:1 anamorph erzeugt beide Warnungen. ... ok
+test_non_standard_resolution (tests.test_video_compliance.TestVideoCompliance.test_non_standard_resolution)
+Ein beschnittener Stream wie 1920x800 muss als unkonform gemeldet werden. ... ok
+test_probe_video_details_on_instance (tests.test_video_compliance.TestVideoCompliance.test_probe_video_details_on_instance)
+Die Videoanalyse beim Import liest die ffprobe-Werte (v1.17.5: verwaistes @classmethod ließ jeden Import scheitern). ... ok
+test_project_state_warnings_aggregation (tests.test_video_compliance.TestVideoCompliance.test_project_state_warnings_aggregation)
+Prüft get_all_compliance_warnings() im ProjectState. ... ok
+test_unofficial_1080p25 (tests.test_video_compliance.TestVideoCompliance.test_unofficial_1080p25)
+1080p25 (Progressive) ist außerhalb der BD-ROM Spezifikation und muss gewarnt werden. ... ok
+test_unofficial_1080p30 (tests.test_video_compliance.TestVideoCompliance.test_unofficial_1080p30)
+1080p30 (Progressive 29.97/30 fps) muss gewarnt werden. ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 1.709s
+
+OK

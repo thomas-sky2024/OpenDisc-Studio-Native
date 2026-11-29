@@ -1,6 +1,6 @@
 # OpenDisc Studio Native
 
-**Native 0.4.3 development — macOS / Apple Silicon authoring workstation**
+**Native 0.4.4 development — macOS / Apple Silicon authoring workstation**
 
 GPL-3.0 derivative of OpenBDAuth. The SwiftUI/AppKit frontend calls the retained Python S authoring engine via a local CLI bridge. The original OpenBDAuth documentation is preserved in [README.upstream.md](README.upstream.md), [German README](README.de.md) and [CHANGELOG.md](CHANGELOG.md). See [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). This is an independent source snapshot, not the upstream Git history or an official upstream release.
 

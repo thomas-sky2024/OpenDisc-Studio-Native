@@ -1,0 +1,16 @@
+{
+  "fps": 23.976,
+  "tsmuxer_fps": "23.976",
+  "details": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 23.976,
+    "fps_raw": "48000/1001",
+    "codec_name": "h264",
+    "sar": "1:1",
+    "dar": "16:9",
+    "field_order": "progressive",
+    "is_interlaced": false,
+    "warnings": []
+  }
+}

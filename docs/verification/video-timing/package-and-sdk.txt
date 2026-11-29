@@ -1,0 +1,338 @@
+Building for debugging...
+[Using on-disk description]
+[2 / 26]
+[3 / 27] StudioCore
+[5 / 28] StudioCore
+Build complete! (1,97 secs)
+Test Suite 'All tests' started at 2026-11-29 19:18:23.137.
+Test Suite 'StudioCoreTests.xctest' started at 2026-11-29 19:18:23.139.
+Test Suite 'AudioCDTests' started at 2026-11-29 19:18:23.139.
+Test Case '-[StudioCoreTests.AudioCDTests testCancellationRemovesUnpublishedStage]' started.
+Test Case '-[StudioCoreTests.AudioCDTests testCancellationRemovesUnpublishedStage]' passed (0.121 seconds).
+Test Suite 'AudioCDTests' passed at 2026-11-29 19:18:23.260.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.121 (0.121) seconds
+Test Suite 'CancellationTests' started at 2026-11-29 19:18:23.260.
+Test Case '-[StudioCoreTests.CancellationTests testCancellationCleansUpAndStopsChildProcess]' started.
+Test Case '-[StudioCoreTests.CancellationTests testCancellationCleansUpAndStopsChildProcess]' passed (0.289 seconds).
+Test Suite 'CancellationTests' passed at 2026-11-29 19:18:23.548.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.289 (0.289) seconds
+Test Suite 'EngineTests' started at 2026-11-29 19:18:23.549.
+Test Case '-[StudioCoreTests.EngineTests testArguments]' started.
+Test Case '-[StudioCoreTests.EngineTests testArguments]' passed (0.000 seconds).
+Test Case '-[StudioCoreTests.EngineTests testJSON]' started.
+Test Case '-[StudioCoreTests.EngineTests testJSON]' passed (0.000 seconds).
+Test Case '-[StudioCoreTests.EngineTests testMissingPython]' started.
+Test Case '-[StudioCoreTests.EngineTests testMissingPython]' passed (0.000 seconds).
+Test Case '-[StudioCoreTests.EngineTests testProcessArgumentsAndFailure]' started.
+Test Case '-[StudioCoreTests.EngineTests testProcessArgumentsAndFailure]' passed (0.248 seconds).
+Test Case '-[StudioCoreTests.EngineTests testVisualDesignUsesTemporaryPayloadFile]' started.
+Test Case '-[StudioCoreTests.EngineTests testVisualDesignUsesTemporaryPayloadFile]' passed (0.135 seconds).
+Test Suite 'EngineTests' passed at 2026-11-29 19:18:23.933.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.384 (0.385) seconds
+Test Suite 'HistoryTests' started at 2026-11-29 19:18:23.933.
+Test Case '-[StudioCoreTests.HistoryTests testUndoBranchAndSave]' started.
+Test Case '-[StudioCoreTests.HistoryTests testUndoBranchAndSave]' passed (0.000 seconds).
+Test Suite 'HistoryTests' passed at 2026-11-29 19:18:23.934.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'MenuEditingTests' started at 2026-11-29 19:18:23.934.
+Test Case '-[StudioCoreTests.MenuEditingTests testSourcePatchPreservesTemplateAndIsReplaceable]' started.
+Test Case '-[StudioCoreTests.MenuEditingTests testSourcePatchPreservesTemplateAndIsReplaceable]' passed (0.000 seconds).
+Test Case '-[StudioCoreTests.MenuEditingTests testSpatialWrapAndExplicitLink]' started.
+Test Case '-[StudioCoreTests.MenuEditingTests testSpatialWrapAndExplicitLink]' passed (0.001 seconds).
+Test Suite 'MenuEditingTests' passed at 2026-11-29 19:18:23.935.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'MenuTests' started at 2026-11-29 19:18:23.935.
+Test Case '-[StudioCoreTests.MenuTests testPageLookup]' started.
+Test Case '-[StudioCoreTests.MenuTests testPageLookup]' passed (0.000 seconds).
+Test Suite 'MenuTests' passed at 2026-11-29 19:18:23.935.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'PCMTests' started at 2026-11-29 19:18:23.935.
+Test Case '-[StudioCoreTests.PCMTests testPCM]' started.
+Test Case '-[StudioCoreTests.PCMTests testPCM]' passed (0.002 seconds).
+Test Case '-[StudioCoreTests.PCMTests testWrongRate]' started.
+Test Case '-[StudioCoreTests.PCMTests testWrongRate]' passed (0.001 seconds).
+Test Suite 'PCMTests' passed at 2026-11-29 19:18:23.939.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'PlaybackTests' started at 2026-11-29 19:18:23.939.
+Test Case '-[StudioCoreTests.PlaybackTests testPlayableSeekingAndUnsupportedFallback]' started.
+Test Case '-[StudioCoreTests.PlaybackTests testPlayableSeekingAndUnsupportedFallback]' passed (0.240 seconds).
+Test Suite 'PlaybackTests' passed at 2026-11-29 19:18:24.179.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.240 (0.240) seconds
+Test Suite 'RLESliceTests' started at 2026-11-29 19:18:24.179.
+Test Case '-[StudioCoreTests.RLESliceTests testNonzeroDataIndicesPreserveExactRLE]' started.
+Test Case '-[StudioCoreTests.RLESliceTests testNonzeroDataIndicesPreserveExactRLE]' passed (0.000 seconds).
+Test Suite 'RLESliceTests' passed at 2026-11-29 19:18:24.179.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'RuntimeTests' started at 2026-11-29 19:18:24.179.
+Test Case '-[StudioCoreTests.RuntimeTests testBundledRuntimeIsRelativeAndRejectsTraversal]' started.
+Test Case '-[StudioCoreTests.RuntimeTests testBundledRuntimeIsRelativeAndRejectsTraversal]' passed (0.003 seconds).
+Test Case '-[StudioCoreTests.RuntimeTests testCheckoutDiscoveryAndLocalPython]' started.
+Test Case '-[StudioCoreTests.RuntimeTests testCheckoutDiscoveryAndLocalPython]' passed (0.002 seconds).
+Test Case '-[StudioCoreTests.RuntimeTests testExplicitEnvironmentOverridesSettings]' started.
+Test Case '-[StudioCoreTests.RuntimeTests testExplicitEnvironmentOverridesSettings]' passed (0.000 seconds).
+Test Suite 'RuntimeTests' passed at 2026-11-29 19:18:24.184.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'VisualDraftStoreTests' started at 2026-11-29 19:18:24.184.
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testBackgroundTextStylesButtonsAndDeletedPageSurviveRestart]' started.
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testBackgroundTextStylesButtonsAndDeletedPageSurviveRestart]' passed (0.006 seconds).
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testConcurrentSnapshotsAreBoundedAndRecoveryDismissIsExplicit]' started.
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testConcurrentSnapshotsAreBoundedAndRecoveryDismissIsExplicit]' passed (0.045 seconds).
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testCorruptNewestRevisionFallsBackAndFailedSaveKeepsLastGood]' started.
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testCorruptNewestRevisionFallsBackAndFailedSaveKeepsLastGood]' passed (0.007 seconds).
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testIncompleteDesignCanBeSavedWithoutCompiling]' started.
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testIncompleteDesignCanBeSavedWithoutCompiling]' passed (0.003 seconds).
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testIndependentStoresDoNotOverwriteEachOthersRevisions]' started.
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testIndependentStoresDoNotOverwriteEachOthersRevisions]' passed (0.004 seconds).
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testProjectCopiesCanFindCompatibleRecoveryButDifferentSourcesStaySeparate]' started.
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testProjectCopiesCanFindCompatibleRecoveryButDifferentSourcesStaySeparate]' passed (0.003 seconds).
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testRecoveredImagesAndLatestEditsExportThroughRealBackend]' started.
+Test Case '-[StudioCoreTests.VisualDraftStoreTests testRecoveredImagesAndLatestEditsExportThroughRealBackend]' passed (1.056 seconds).
+Test Suite 'VisualDraftStoreTests' passed at 2026-11-29 19:18:25.309.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.124 (1.125) seconds
+Test Suite 'VisualMenuGraphTests' started at 2026-11-29 19:18:25.310.
+Test Case '-[StudioCoreTests.VisualMenuGraphTests testConnectEnforcesFilmScopeAndManagedPlaybackWithoutPartialChanges]' started.
+Test Case '-[StudioCoreTests.VisualMenuGraphTests testConnectEnforcesFilmScopeAndManagedPlaybackWithoutPartialChanges]' passed (0.001 seconds).
+Test Case '-[StudioCoreTests.VisualMenuGraphTests testGraphMatchesCompilerPlaybackAndSeparatesAssetMembership]' started.
+Test Case '-[StudioCoreTests.VisualMenuGraphTests testGraphMatchesCompilerPlaybackAndSeparatesAssetMembership]' passed (0.001 seconds).
+Test Case '-[StudioCoreTests.VisualMenuGraphTests testNodePositionsAndTypographyRoundTripWithoutChangingActions]' started.
+Test Case '-[StudioCoreTests.VisualMenuGraphTests testNodePositionsAndTypographyRoundTripWithoutChangingActions]' passed (0.000 seconds).
+Test Case '-[StudioCoreTests.VisualMenuGraphTests testRenameChangesDefaultHeadingAndPreservesStableLinksAndCustomHeading]' started.
+Test Case '-[StudioCoreTests.VisualMenuGraphTests testRenameChangesDefaultHeadingAndPreservesStableLinksAndCustomHeading]' passed (0.000 seconds).
+Test Suite 'VisualMenuGraphTests' passed at 2026-11-29 19:18:25.312.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'VisualMenuHistoryTests' started at 2026-11-29 19:18:25.312.
+Test Case '-[StudioCoreTests.VisualMenuHistoryTests testContinuousDragIsOneUndoAction]' started.
+Test Case '-[StudioCoreTests.VisualMenuHistoryTests testContinuousDragIsOneUndoAction]' passed (0.000 seconds).
+Test Case '-[StudioCoreTests.VisualMenuHistoryTests testNewEditClearsRedoAndZeroMovementAddsNoHistory]' started.
+Test Case '-[StudioCoreTests.VisualMenuHistoryTests testNewEditClearsRedoAndZeroMovementAddsNoHistory]' passed (0.000 seconds).
+Test Suite 'VisualMenuHistoryTests' passed at 2026-11-29 19:18:25.313.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'StudioCoreTests.xctest' passed at 2026-11-29 19:18:25.313.
+	 Executed 31 tests, with 0 failures (0 unexpected) in 2.170 (2.174) seconds
+Test Suite 'All tests' passed at 2026-11-29 19:18:25.313.
+	 Executed 31 tests, with 0 failures (0 unexpected) in 2.170 (2.176) seconds
+Test Suite 'All tests' started at 2026-11-29 19:18:25.515.
+Test Suite 'StudioAppTests.xctest' started at 2026-11-29 19:18:25.516.
+Test Suite 'JobQueueTests' started at 2026-11-29 19:18:25.516.
+Test Case '-[StudioAppTests.JobQueueTests testCancelNativeJobThenContinueQueue]' started.
+Test Case '-[StudioAppTests.JobQueueTests testCancelNativeJobThenContinueQueue]' passed (0.015 seconds).
+Test Case '-[StudioAppTests.JobQueueTests testFIFOFailureAndRemoval]' started.
+Test Case '-[StudioAppTests.JobQueueTests testFIFOFailureAndRemoval]' passed (0.057 seconds).
+Test Suite 'JobQueueTests' passed at 2026-11-29 19:18:25.588.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.071 (0.072) seconds
+Test Suite 'MenuLayoutTests' started at 2026-11-29 19:18:25.588.
+Test Case '-[StudioAppTests.MenuLayoutTests testBuiltMenuCanScrollInShortWorkspace]' started.
+Test Case '-[StudioAppTests.MenuLayoutTests testBuiltMenuCanScrollInShortWorkspace]' passed (0.524 seconds).
+Test Case '-[StudioAppTests.MenuLayoutTests testSourceFileListAndLongCodeReachTheirEnds]' started.
+Test Case '-[StudioAppTests.MenuLayoutTests testSourceFileListAndLongCodeReachTheirEnds]' passed (0.368 seconds).
+Test Suite 'MenuLayoutTests' passed at 2026-11-29 19:18:26.480.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.892 (0.892) seconds
+Test Suite 'SourceEditingTests' started at 2026-11-29 19:18:26.480.
+Test Case '-[StudioAppTests.SourceEditingTests testExternalSourceChangeIsPreserved]' started.
+Test Case '-[StudioAppTests.SourceEditingTests testExternalSourceChangeIsPreserved]' passed (0.004 seconds).
+Test Case '-[StudioAppTests.SourceEditingTests testGeometryOnlyEditsSourceBufferUntilSaved]' started.
+Test Case '-[StudioAppTests.SourceEditingTests testGeometryOnlyEditsSourceBufferUntilSaved]' passed (0.003 seconds).
+Test Suite 'SourceEditingTests' passed at 2026-11-29 19:18:26.487.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'VisualDesignerTests' started at 2026-11-29 19:18:26.487.
+Test Case '-[StudioAppTests.VisualDesignerTests testDesignerUndoRoutingDoesNotOpenAnotherProject]' started.
+Test Case '-[StudioAppTests.VisualDesignerTests testDesignerUndoRoutingDoesNotOpenAnotherProject]' passed (0.001 seconds).
+Test Case '-[StudioAppTests.VisualDesignerTests testSessionHydratesCanvasAndEditableProperties]' started.
+Test Case '-[StudioAppTests.VisualDesignerTests testSessionHydratesCanvasAndEditableProperties]' passed (0.499 seconds).
+Test Suite 'VisualDesignerTests' passed at 2026-11-29 19:18:26.986.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.499 (0.499) seconds
+Test Suite 'VisualMenuPointerTests' started at 2026-11-29 19:18:26.986.
+Test Case '-[StudioAppTests.VisualMenuPointerTests testAutosaveAndCommandSRetainLatestTextAcrossEditorHosts]' started.
+Test Case '-[StudioAppTests.VisualMenuPointerTests testAutosaveAndCommandSRetainLatestTextAcrossEditorHosts]' passed (2.124 seconds).
+Test Case '-[StudioAppTests.VisualMenuPointerTests testCanvasClicksSelectSeparateButtonHeadingAndNoteInspectors]' started.
+Test Case '-[StudioAppTests.VisualMenuPointerTests testCanvasClicksSelectSeparateButtonHeadingAndNoteInspectors]' passed (0.762 seconds).
+Test Case '-[StudioAppTests.VisualMenuPointerTests testGraphHeaderDragPersistsPositionWithoutRewiring]' started.
+Test Case '-[StudioAppTests.VisualMenuPointerTests testGraphHeaderDragPersistsPositionWithoutRewiring]' passed (0.609 seconds).
+Test Case '-[StudioAppTests.VisualMenuPointerTests testGraphWireUpdatesSameDocumentAndUndoRestoresIt]' started.
+Test Case '-[StudioAppTests.VisualMenuPointerTests testGraphWireUpdatesSameDocumentAndUndoRestoresIt]' passed (0.610 seconds).
+Test Case '-[StudioAppTests.VisualMenuPointerTests testNativePageNameEditingUpdatesHeadingAndGraphWithoutChangingID]' started.
+Test Case '-[StudioAppTests.VisualMenuPointerTests testNativePageNameEditingUpdatesHeadingAndGraphWithoutChangingID]' passed (0.591 seconds).
+Test Case '-[StudioAppTests.VisualMenuPointerTests testPointerDragIsOneUndoAndRedo]' started.
+Test Case '-[StudioAppTests.VisualMenuPointerTests testPointerDragIsOneUndoAndRedo]' passed (0.753 seconds).
+Test Suite 'VisualMenuPointerTests' passed at 2026-11-29 19:18:32.436.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 5.449 (5.450) seconds
+Test Suite 'VisualSaveRoutingTests' started at 2026-11-29 19:18:32.436.
+Test Case '-[StudioAppTests.VisualSaveRoutingTests testCommandSaveTargetsActiveDesignerAndCloseGuardProtectsIt]' started.
+Test Case '-[StudioAppTests.VisualSaveRoutingTests testCommandSaveTargetsActiveDesignerAndCloseGuardProtectsIt]' passed (0.001 seconds).
+Test Case '-[StudioAppTests.VisualSaveRoutingTests testProjectSwitchCannotDestroyActiveDesigner]' started.
+Test Case '-[StudioAppTests.VisualSaveRoutingTests testProjectSwitchCannotDestroyActiveDesigner]' passed (0.001 seconds).
+Test Suite 'VisualSaveRoutingTests' passed at 2026-11-29 19:18:32.438.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'WindowPolicyTests' started at 2026-11-29 19:18:32.438.
+Test Case '-[StudioAppTests.WindowPolicyTests testSwiftUILifecycleDelegateReceivesForwardedCallback]' started.
+Test Case '-[StudioAppTests.WindowPolicyTests testSwiftUILifecycleDelegateReceivesForwardedCallback]' passed (0.001 seconds).
+Test Suite 'WindowPolicyTests' passed at 2026-11-29 19:18:32.439.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'StudioAppTests.xctest' passed at 2026-11-29 19:18:32.439.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 6.920 (6.922) seconds
+Test Suite 'All tests' passed at 2026-11-29 19:18:32.439.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 6.920 (6.923) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+Building for production...
+[2 / 10] StudioCore
+[3 / 10] StudioCore
+[5 / 11] StudioCore
+Build complete! (6,70 secs)
+69 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.10
+70 INFO: Python: 3.14.3
+78 INFO: Platform: macOS-27.2.1-arm64-arm-64bit-Mach-O
+78 INFO: Python environment: /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv
+79 INFO: wrote /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.cache/native-backend/OpenDiscBackend.spec
+83 INFO: Removing temporary files and cleaning cache in /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.cache/native-backend/config/pyinstaller
+916 INFO: Module search paths (PYTHONPATH):
+['/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native',
+ '/Users/tt/.pyenv/versions/3.14.3/lib/python314.zip',
+ '/Users/tt/.pyenv/versions/3.14.3/lib/python3.14',
+ '/Users/tt/.pyenv/versions/3.14.3/lib/python3.14/lib-dynload',
+ '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages',
+ '/Users/tt/.pyenv/versions/3.14.3/lib/python3.14/site-packages',
+ '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tools',
+ '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native']
+1513 INFO: Appending 'datas' from .spec
+1521 INFO: checking Analysis
+1521 INFO: Building Analysis because Analysis-00.toc is non existent
+1521 INFO: Looking for Python shared library...
+1525 INFO: Using Python shared library: /Users/tt/.pyenv/versions/3.14.3/lib/libpython3.14.dylib
+1525 INFO: Running Analysis Analysis-00.toc
+1525 INFO: Target bytecode optimization level: 0
+1525 INFO: Initializing module dependency graph...
+1525 INFO: Initializing module graph hook caches...
+1534 INFO: Analyzing modules for base_library.zip ...
+2415 INFO: Processing standard module hook 'hook-encodings.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+2680 INFO: Processing standard module hook 'hook-pickle.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+2856 INFO: Processing standard module hook 'hook-math.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+2955 INFO: Processing standard module hook 'hook-difflib.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+2964 INFO: Processing standard module hook 'hook-heapq.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+4976 INFO: Caching module dependency graph...
+4995 INFO: Analyzing /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/tools/native_job.py
+5034 INFO: Analyzing hidden import 'tools.visual_menu_check'
+5101 INFO: Processing standard module hook 'hook-platform.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+5129 INFO: Processing standard module hook 'hook-xml.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+5161 INFO: Processing standard module hook 'hook-sysconfig.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+5174 INFO: Processing standard module hook 'hook-_osx_support.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+5178 INFO: Processing standard module hook 'hook-_ctypes.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+5295 INFO: Processing standard module hook 'hook-PIL.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+5392 INFO: Processing standard module hook 'hook-PIL.Image.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+5604 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+5827 INFO: Processing standard module hook 'hook-PIL.ImageFilter.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+6516 INFO: Processing standard module hook 'hook-jsonschema.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+6681 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+6682 INFO: SetuptoolsInfo: initializing cached setuptools info...
+7145 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+7929 INFO: Processing standard module hook 'hook-jsonschema_specifications.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+7938 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+7979 INFO: Processing standard module hook 'hook-urllib3.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+8069 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+8069 INFO: Setuptools: 'backports' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.backports'!
+8074 INFO: Processing standard module hook 'hook-setuptools.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+8089 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+8114 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+8114 INFO: Setuptools: 'jaraco' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.jaraco'!
+8123 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+8123 INFO: Setuptools: 'more_itertools' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.more_itertools'!
+8239 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+8446 INFO: Processing standard module hook 'hook-setuptools._vendor.jaraco.text.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+9190 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+9190 INFO: Setuptools: 'tomli' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.tomli'!
+9951 INFO: Processing pre-safe-import-module hook 'hook-wheel.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/pre_safe_import_module'
+9952 INFO: Setuptools: 'wheel' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.wheel'!
+10345 INFO: Processing standard module hook 'hook-certifi.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+10381 INFO: Processing standard module hook 'hook-charset_normalizer.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+10572 INFO: Processing standard module hook 'hook-playwright.sync_api.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/playwright/_impl/__pyinstaller'
+12313 INFO: Processing standard module hook 'hook-webbrowser.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+14227 INFO: Processing standard module hook 'hook-jinja2.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+15490 INFO: Processing standard module hook 'hook-lxml.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+15703 INFO: Processing standard module hook 'hook-lxml.etree.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+16654 INFO: Analyzing hidden import 'core.color_tools'
+16660 INFO: Analyzing hidden import 'core.marker_edl'
+16668 INFO: Analyzing hidden import 'core.media_preflight'
+16705 INFO: Analyzing hidden import 'core.media_timing'
+16709 INFO: Analyzing hidden import 'core.menu_spacing'
+16718 INFO: Analyzing hidden import 'core.native_edit'
+16766 INFO: Analyzing hidden import 'core.node_frames'
+16802 INFO: Analyzing hidden import 'core.pptx_menu'
+16811 INFO: Analyzing hidden import 'core.recovery'
+16817 INFO: Analyzing hidden import 'core.release_notes'
+16823 INFO: Analyzing hidden import 'core.studio_runtime'
+16980 INFO: Analyzing hidden import 'core.visual_designer'
+17046 INFO: Analyzing hidden import 'modules.bdsim.source'
+17193 INFO: Analyzing hidden import 'modules.burn.checks'
+17202 INFO: Analyzing hidden import 'modules.burn.diagnostics'
+17205 INFO: Analyzing hidden import 'modules.burn.job'
+17212 INFO: Analyzing hidden import 'modules.edl_parser'
+17215 INFO: Analyzing hidden import 'modules.master_readback'
+17247 INFO: Analyzing hidden import 'modules.mastering'
+17270 INFO: Analyzing hidden import 'modules.multi_playitem'
+17272 INFO: Analyzing hidden import 'modules.prepare'
+17364 INFO: Analyzing hidden import 'modules.prepare.background'
+17369 INFO: Analyzing hidden import 'modules.prepare.checks'
+17372 INFO: Analyzing hidden import 'modules.prepare.runner'
+17390 INFO: Analyzing hidden import 'modules.prepare.selftest'
+17394 INFO: Analyzing hidden import 'mvctools.analyze'
+17413 INFO: Analyzing hidden import 'playwright.__main__'
+17415 INFO: Analyzing hidden import 'playwright._impl.__pyinstaller'
+17416 INFO: Analyzing hidden import 'playwright._impl._async_base'
+17421 INFO: Analyzing hidden import 'playwright.async_api'
+17427 INFO: Processing standard module hook 'hook-playwright.async_api.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/playwright/_impl/__pyinstaller'
+17899 INFO: Processing module hooks (post-graph stage)...
+18998 INFO: Processing standard module hook 'hook-lxml.isoschematron.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+19322 INFO: Processing standard module hook 'hook-PIL.SpiderImagePlugin.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks'
+19392 INFO: Processing standard module hook 'hook-lxml.objectify.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+19400 INFO: Performing binary vs. data reclassification (360 entries)
+19464 INFO: Looking for ctypes DLLs
+19490 WARNING: Library shlwapi required via ctypes not found
+19498 INFO: Analyzing run-time hooks ...
+19500 INFO: Including run-time hook 'pyi_rth_inspect.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/rthooks'
+19502 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/rthooks'
+19504 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/rthooks'
+19506 INFO: Including run-time hook 'pyi_rth_setuptools.py' from '/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/hooks/rthooks'
+19519 INFO: Creating base_library.zip...
+19530 INFO: Looking for dynamic libraries
+19730 INFO: Warnings written to /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.cache/native-backend/build/OpenDiscBackend/warn-OpenDiscBackend.txt
+19758 INFO: Graph cross-reference written to /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.cache/native-backend/build/OpenDiscBackend/xref-OpenDiscBackend.html
+19872 INFO: checking PYZ
+19872 INFO: Building PYZ because PYZ-00.toc is non existent
+19872 INFO: Building PYZ (ZlibArchive) /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.cache/native-backend/build/OpenDiscBackend/PYZ-00.pyz
+20560 INFO: Building PYZ (ZlibArchive) /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.cache/native-backend/build/OpenDiscBackend/PYZ-00.pyz completed successfully.
+20570 INFO: EXE target arch: arm64
+20570 INFO: Code signing identity: None
+20571 INFO: checking PKG
+20571 INFO: Building PKG because PKG-00.toc is non existent
+20571 INFO: Building PKG (CArchive) OpenDiscBackend.pkg
+20583 INFO: Building PKG (CArchive) OpenDiscBackend.pkg completed successfully.
+20584 INFO: Bootloader /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.venv/lib/python3.14/site-packages/PyInstaller/bootloader/Darwin-64bit/run
+20584 INFO: checking EXE
+20584 INFO: Building EXE because EXE-00.toc is non existent
+20584 INFO: Building EXE from EXE-00.toc
+20584 INFO: Copying bootloader EXE to /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.cache/native-backend/build/OpenDiscBackend/OpenDiscBackend
+20588 INFO: Converting EXE to target arch (arm64)
+20627 INFO: Removing signature(s) from EXE
+20646 INFO: Modifying Mach-O image UUID(s) in EXE
+20652 INFO: Appending PKG archive to EXE
+20654 INFO: Fixing EXE headers for code signing
+20668 INFO: Re-signing the EXE
+20728 INFO: Building EXE from EXE-00.toc completed successfully.
+20732 INFO: checking COLLECT
+20732 INFO: Building COLLECT because COLLECT-00.toc is non existent
+20732 INFO: Removing dir /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.cache/native-backend/dist/OpenDiscBackend
+20790 INFO: Building COLLECT COLLECT-00.toc
+26715 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+26722 INFO: Build complete! The results are available in: /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/.cache/native-backend/dist
+Standalone backend: /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/Native/dist/0.4.4-video-timing/.native-build.0XSIoN/OpenDisc Studio Native.app/Contents/Resources/Backend
+/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/Native/dist/0.4.4-video-timing/.native-build.0XSIoN/OpenDisc Studio Native.app/Contents/Info.plist: OK
+/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/Native/dist/0.4.4-video-timing/.native-build.0XSIoN/OpenDisc Studio Native.app: replacing existing signature
+Ad-hoc signed 132 Mach-O files and the app; distribution notarization not performed.
+Built: /Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/Native/dist/0.4.4-video-timing/OpenDisc Studio Native.app
+/Users/tt/Downloads/Bluray-burn/OpenDisc-Studio-Native/Native/dist/0.4.4-video-timing/OpenDisc Studio Native.app/Contents/MacOS/OpenDiscNative: Mach-O 64-bit executable arm64

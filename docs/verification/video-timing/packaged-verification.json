@@ -1,0 +1,9 @@
+{
+  "packaged_version": "0.4.4",
+  "raw_imported": true,
+  "fps": 23.976,
+  "raw_reported_tick_rate": "48000/1001",
+  "original_mp4_rejected": true,
+  "rejection": "convert_State Organs Unmasking Transplant Abuse In China-(1080p24)_Video_1.mp4: duplicate video presentation timestamps at frame 2; expected a constant 23.976024 fps timeline. Stream copy would discard this timing; prepare a CFR master externally. No transcoding performed.\n",
+  "original_sha256": "bfcae62b3e5a32f7e6afeb3ae96be789487c411d47f8a8b587b97fea849251ec"
+}
