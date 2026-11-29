@@ -3,6 +3,7 @@ from pathlib import Path
 import math, subprocess, re
 from core.media_preflight import probe
 from core.professional_media import inspect_file, inspect_streams
+from core.media_timing import check_container_cadence
 from core.disc_model import FilmNode, Track, new_id
 from modules.external_tools import find_tool, FFMPEG, FFPROBE
 from modules.video_tools import VideoTools
@@ -43,14 +44,9 @@ def make_film(source, assets, *, copy_containers=False):
         for s,suffix,kind in extlist:
             r=inspect_streams(str(src.with_suffix(suffix)),[s],'bd-hd',kind)
             if r.blocked: raise ValueError(r.text())
-        # Elementary extraction loses independent container timeline offsets. Refuse
-        # obvious offsets/VFR; do not claim exact sync for arbitrary containers.
-        from fractions import Fraction
-        def rate(s,k):
-            try: return Fraction(s.get(k,'0'))
-            except (ValueError,ZeroDivisionError,TypeError): return Fraction(0)
-        if rate(v,'avg_frame_rate') and rate(v,'r_frame_rate') and rate(v,'avg_frame_rate')!=rate(v,'r_frame_rate'):
-            raise ValueError(f'{src.name}: inconsistent frame rates; prepare a constant-frame-rate master externally.')
+        # Elementary extraction discards container timing. Equal summary rates
+        # can hide VFR, and unequal rates can be harmless timescale rounding.
+        check_container_cadence(src,v,ffprobe)
         starts=[float(s.get('start_time') or 0) for s,_,k in extlist if k in ('video','audio') and s.get('start_time') not in (None,'N/A')]
         if starts and max(starts)-min(starts)>0.001: raise ValueError(f'{src.name}: stream start offsets differ; prepare aligned elementary streams externally.')
         if any(k=='subtitle' for _,_,k in extlist) and starts and abs(starts[0])>0.001: raise ValueError('Container has nonzero media start and subtitles; prepare aligned streams externally.')

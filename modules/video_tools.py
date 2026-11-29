@@ -181,9 +181,7 @@ class VideoTools:
 
         # 2. Raw Stream Korrektur (23.976 / 24 fps verdoppelt -> 23.976 / 24.0)
         if 47.0 <= fps <= 48.5:
-            if abs(fps - 48.0) < 0.1:
-                return 24.0
-            return 23.976
+            return min((23.976,24.0),key=lambda value:abs(fps-2*value))
 
         # 3. 50/60 fps Unterscheidung:
         # 720p50 und 720p59.94 sind standardkonforme progressive Blu-ray-Formate!

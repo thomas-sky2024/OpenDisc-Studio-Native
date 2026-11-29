@@ -29,6 +29,16 @@ class NativeImportTests(unittest.TestCase):
         f=self.sample();p=self.d/'Disc.bdproj'
         with self.assertRaisesRegex(ValueError,'explicit'): new_project('new-disc',p,'Disc',[f])
         self.assertFalse(p.exists())
+    def test_real_fractional_raw_import_keeps_23976(self):
+        raw=self.d/'fractional.264';project=self.d/'fractional.bdproj'
+        subprocess.run([find_tool(FFMPEG),'-v','error','-f','lavfi','-i','color=s=1920x1080:r=24000/1001',
+            '-frames:v','24','-c:v','libx264','-threads','2','-pix_fmt','yuv420p','-level:v','4.1',
+            '-x264-params','force-cfr=0','-f','h264',str(raw)],check=True,capture_output=True,timeout=30)
+        new_project('new-disc',project,'Fractional',[raw])
+        film=load_disc_project(project).films[0]
+        self.assertEqual(film.video_details['fps_raw'],'48000/1001');self.assertEqual(film.fps,23.976)
+        from core.meta_builder import MetaBuilder
+        self.assertEqual(MetaBuilder(film)._get_tsmuxer_fps_str(film),'23.976')
     def test_edit_copy(self):
         f=self.sample();p=self.d/'Disc.bdproj';new_project('new-disc',p,'Disc',[f],True);old=p.read_bytes();fid=load_disc_project(p).films[0].id
         q=self.d/'edit.bdproj';edit_project(str(p),q,'rename',fid,'New name');self.assertEqual(load_disc_project(q).films[0].name,'New name');self.assertEqual(p.read_bytes(),old)

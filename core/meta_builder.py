@@ -61,7 +61,7 @@ class MetaBuilder:
 
         # Bei 24p / 23.976p H.264 Elementary Streams meldet ffprobe oft 48 fps (2 Felder pro Frame)
         if 47.0 <= fps_float <= 48.5:
-            fps_float = 24.0 if abs(fps_float - 48.0) < 0.1 else 23.976
+            fps_float = min((23.976,24.0),key=lambda value:abs(fps_float-2*value))
 
         # Bei 1080p 3D Streams (MVC vorhanden): Framerate darf niemals > 30 sein
         if getattr(title_or_state, "video_mvc", None) and fps_float > 30.0:
