@@ -48,8 +48,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <key>CFBundleName</key><string>OpenDisc Studio Native</string>
 <key>CFBundleDisplayName</key><string>OpenDisc Studio Native</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.4.3</string>
-<key>CFBundleVersion</key><string>12</string>
+<key>CFBundleShortVersionString</key><string>0.4.4</string>
+<key>CFBundleVersion</key><string>13</string>
 <key>CFBundleIconFile</key><string>OpenDisc.icns</string>
 <key>NSHumanReadableCopyright</key><string>GPL-3.0. OpenBDAuth contributors and OpenDisc Studio Native contributors.</string>
 <key>CFBundleDocumentTypes</key><array>

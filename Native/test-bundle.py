@@ -39,6 +39,14 @@ def main():
         empty = temp / 'empty.bdproj'; job('native_bridge.py', 'new-disc', empty, '--name', 'Empty', '--')
         inspected = job('native_bridge.py', 'inspect', empty); assert not json.loads(inspected.stdout)['films']
         ffmpeg = backend / 'tools/macos/ffmpeg'
+        fractional = temp/'fractional.264'
+        subprocess.run([str(ffmpeg),'-nostdin','-v','error','-f','lavfi','-i','color=s=1920x1080:r=24000/1001',
+            '-frames:v','24','-c:v','libx264','-threads','2','-pix_fmt','yuv420p','-level:v','4.1',
+            '-x264-params','force-cfr=0','-f','h264',str(fractional)],check=True,env=env,timeout=30)
+        fractional_project=temp/'fractional.bdproj'
+        job('native_bridge.py','new-disc',fractional_project,'--name','Fractional','--',fractional)
+        fractional_film=json.loads(fractional_project.read_text())['films'][0]
+        assert fractional_film['video_details']['fps_raw']=='48000/1001' and fractional_film['fps']==23.976
         good = temp / 'AVC-AC3.mp4'; bad = temp / 'AVC-AAC.mp4'
         subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-f', 'lavfi', '-i', 'color=s=1920x1080:r=24', '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000', '-t', '1', '-c:v', 'libx264', '-threads', '2', '-pix_fmt', 'yuv420p', '-level:v', '4.1', '-c:a', 'ac3', str(good)], check=True, env=env, timeout=30)
         subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(good), '-c:v', 'copy', '-c:a', 'aac', str(bad)], check=True, env=env, timeout=30)
