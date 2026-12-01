@@ -123,6 +123,47 @@ class VisualMenuTests(unittest.TestCase):
         self.assertTrue(any(t['id']=='subtitle:film-a:off' for t in json.loads(output.getvalue())))
         self.assertEqual({p.relative_to(self.root):p.read_bytes() for p in self.root.rglob('*') if p.is_file()},before)
 
+    def test_open_existing_menu_after_adding_film_preserves_authored_source(self):
+        design=seed(self.project,'sidebar','warm')
+        design['order'].reverse()
+        design['pages'][0]['elements'][0]['label']='Tiêu đề đã chỉnh'
+        design['node_positions']={'menu:main':[240,128]}
+        source=self.root/'existing-menu';save_design(design,self.project,source)
+        design=json.loads((source/'visual-design.json').read_text())
+        before={p.relative_to(source):p.read_bytes() for p in source.rglob('*') if p.is_file()}
+        self.project.films.append(FilmNode('film-c','New title',fps=24))
+        # Opening exposes the authored document to the editor; export still
+        # requires the editor's reconciled, complete playback order.
+        reopened=load_design(self.project,source)
+        self.assertEqual(reopened,design)
+        with self.assertRaisesRegex(ValueError,'Film list changed'):
+            save_design(reopened,self.project,self.root/'not-synchronized')
+        reopened['order'].append('film-c')
+        save_design(reopened,self.project,self.root/'updated-menu')
+        self.assertEqual(load_design(self.project,self.root/'updated-menu'),reopened)
+        self.assertEqual({p.relative_to(source):p.read_bytes() for p in source.rglob('*') if p.is_file()},before)
+
+    def test_visual_load_bridge_exposes_new_title_targets(self):
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        import io,sys
+        from tools.native_bridge import main
+        source=self.root/'existing-menu';save_design(seed(self.project),self.project,source)
+        self.project.films.append(FilmNode('film-c','New title',fps=24))
+        project=self.root/'with-added-title.bdproj';self.project.save_to_file(project)
+        output=io.StringIO()
+        with patch.object(sys,'argv',['native_bridge.py','visual-load',str(project),str(source)]),redirect_stdout(output):
+            self.assertEqual(main(),0)
+        session=json.loads(output.getvalue())
+        self.assertEqual(session['document']['order'],['film-a','film-b'])
+        self.assertIn('title:film-c',[t['id'] for t in session['targets']])
+
+    def test_opening_does_not_silently_drop_deleted_films(self):
+        source=self.root/'existing-menu';save_design(seed(self.project),self.project,source)
+        self.project.films.pop()
+        with self.assertRaisesRegex(ValueError,'Film list changed'):
+            load_design(self.project,source)
+
     def test_wrong_film_scope_rejected(self):
         design=seed(self.project)
         page=next(p for p in design['pages'] if p['id']=='tracks-1-1')

@@ -18,7 +18,9 @@ from modules.bdsim.player import (
 
 LEVELS = ("fehler", "warnung", "hinweis")
 LEVEL_ICON = {"fehler": "⛔", "warnung": "⚠", "hinweis": "ℹ"}
-DEFAULT_MAX_STATES = 100_000
+# Feature films with independent stream choices, chapters and full popup menus
+# exceed 500k valid states. Keep exploration bounded without merging states.
+DEFAULT_MAX_STATES = 8_000_000
 
 
 @dataclass
@@ -172,6 +174,9 @@ def _enqueue(player: Player, path: List[str], visited: set, queue: deque, max_st
         if len(visited) >= max_states:
             return False
         visited.add(snap)
+        # Exploration only reads the last diagnostic command at a dead end.
+        # Full routes are kept separately; past logs never affect transitions.
+        player.machine.log = player.machine.log[-1:]
         queue.append((player, path))
     return True
 

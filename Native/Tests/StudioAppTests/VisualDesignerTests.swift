@@ -29,6 +29,7 @@ final class VisualDesignerTests: XCTestCase {
     }
 
     @MainActor func testDesignerUndoRoutingDoesNotOpenAnotherProject() {
+        _ = NSApplication.shared
         let studio = Studio()
         var calls: [Bool] = []
         studio.visualDesignerUndo = { calls.append($0) }
@@ -36,6 +37,41 @@ final class VisualDesignerTests: XCTestCase {
         XCTAssertEqual(calls,[false,true])
         XCTAssertNil(studio.project)
         XCTAssertFalse(studio.busy)
+    }
+
+    @MainActor func testOpeningSourceAfterTitleImportAutosavesCompleteOrderAndRequiresExport() async throws {
+        _ = NSApplication.shared
+        let repo=URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let python=repo.appendingPathComponent(".venv/bin/python")
+        guard FileManager.default.isExecutableFile(atPath:python.path) else { throw XCTSkip("Repository Python environment required") }
+        let root=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
+        defer { try? FileManager.default.removeItem(at:root) }
+        let project=root.appendingPathComponent("added-title.bdproj"),source=root.appendingPathComponent("Source")
+        let process=Process();process.executableURL=python;process.currentDirectoryURL=repo
+        process.arguments=["-c","from core.disc_model import DiscProject,FilmNode; from core.visual_designer import seed,save_design; import sys; p=DiscProject(films=[FilmNode('film','Original',fps=24)]); save_design(seed(p),p,sys.argv[2]); p.films.append(FilmNode('new-film','Added title',fps=24)); p.save_to_file(sys.argv[1])",project.path,source.path]
+        try process.run();process.waitUntilExit();XCTAssertEqual(process.terminationStatus,0)
+        let original=try Data(contentsOf:source.appendingPathComponent("visual-design.json"))
+        let baseline=try JSONDecoder().decode(VisualMenuDocument.self,from:original)
+        let store=VisualDraftStore(root:root.appendingPathComponent("Recovery")),studio=Studio()
+        studio.root=repo.path;studio.python=python.path;studio.project=project
+        let host=NSHostingView(rootView:VisualMenuDesigner(studio:studio,project:project,source:source,draftStore:store))
+        let window=NSWindow(contentRect:NSRect(x:0,y:0,width:1140,height:720),styleMask:[.borderless],backing:.buffered,defer:false)
+        window.isReleasedWhenClosed=false;window.contentView=host
+        defer { window.close() }
+        var draft:VisualDraft?
+        for _ in 0..<30 {
+            try await Task.sleep(nanoseconds:100_000_000)
+            host.layoutSubtreeIfNeeded()
+            draft=try await store.latest(project:project,source:source)
+            if draft?.document.order==["film","new-film"] { break }
+        }
+        let saved=try XCTUnwrap(draft)
+        XCTAssertEqual(saved.document.order,["film","new-film"])
+        XCTAssertEqual(saved.document.pages,baseline.pages)
+        XCTAssertTrue(saved.needsExport)
+        XCTAssertTrue(studio.visualSourceNeedsExport,"The old source must not be offered for building after reconciliation")
+        XCTAssertEqual(try Data(contentsOf:source.appendingPathComponent("visual-design.json")),original)
     }
 
     @MainActor private func descendants(_ view:NSView) -> [NSView] {

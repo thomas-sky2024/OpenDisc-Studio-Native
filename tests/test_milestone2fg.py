@@ -36,6 +36,30 @@ class Tests(unittest.TestCase):
     self.assertEqual(old,self.p.to_dict())
  def test_patch_preserves(self):
     raw=self.film(1);before=self.read(raw);after=self.read(attach_popup(raw,'00022'));self.assertEqual(before.items[0].streams,after.items[0].streams[:-1]);self.assertEqual(before.marks,after.marks);self.assertEqual(after.ig_streams()[0].pid,0x1400);self.assertEqual(after.subpaths[0].clips,['00022']);self.assertEqual(before.duration_sec,after.duration_sec)
+ def test_patch_1080i_2997_preserves_streams_marks_and_duration(self):
+    raw=build_film_mpls('00001',12,29.97,[(0x80,'eng'),(0x80,'vie')],['vie'],[0,5])
+    before=self.read(raw);after=self.read(attach_popup(raw,'00022'))
+    self.assertEqual(before.items[0].streams,after.items[0].streams[:-1])
+    self.assertEqual(before.marks,after.marks);self.assertEqual(before.duration_sec,after.duration_sec)
+    self.assertEqual(after.subpaths[0].clips,['00022'])
+ def test_1080i_popup_graphics_use_2997_rate(self):
+    import struct
+    from modules.bdsim.disc import demux_pes_payloads
+    self.p.films[0].fps=29.97;self.p.settings.popup_pilot='bottom'
+    root=self.root/'interlaced-popup';build_simulation_disc(self.p,str(root))
+    disc=load_disc(str(root));self.assertFalse(disc.read_problems)
+    playlist=disc.playlists[1]
+    stream=root/'BDMV/STREAM'/(playlist.subpaths[0].clips[0]+'.m2ts')
+    rates=[]
+    for payload in demux_pes_payloads(str(stream),0x1400):
+     pos=0
+     while pos+3<=len(payload):
+      kind=payload[pos];size=struct.unpack_from('>H',payload,pos+1)[0]
+      if kind==0x18:rates.append(payload[pos+7]>>4)
+      pos+=size+3
+    self.assertTrue(rates);self.assertEqual(set(rates),{4})
+    player=Player(disc);player.insert_disc();player.press('ok');player.press('popup')
+    self.assertTrue(player.popup_visible);player.press('ok');self.assertFalse(player.popup_visible)
  def test_reject_existing_ig(self):
     with self.assertRaises(ValueError):attach_popup(attach_popup(self.film(1),'00022'),'00023')
  def test_reject_3d(self):

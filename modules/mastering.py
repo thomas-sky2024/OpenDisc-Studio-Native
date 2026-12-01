@@ -226,7 +226,9 @@ def master(output, label, mode, capacity=None, *, project=None, data_source=None
                 (tree/"CERTIFICATE").mkdir(exist_ok=True)
                 if any(p.name not in ("BDMV","CERTIFICATE") for p in tree.iterdir()): raise MasterError("Unexpected files in authored disc root; export stopped.")
                 checks['structure']=check_bdmv(tree)
-                if checks['structure']['navigation_errors']: raise MasterError('Navigation simulator found errors')
+                if checks['structure']['navigation_errors']:
+                    details = '; '.join(x['text'] for x in checks['structure']['navigation'] if x.get('level') == 'fehler')[:500]
+                    raise MasterError(f"Navigation simulator found errors: {details}" if details else 'Navigation simulator found errors')
                 if checks['structure']['navigation'] and not allow_warnings and any(x['level']=='warnung' for x in checks['structure']['navigation']): raise MasterError('Review navigation warnings; explicitly allow warnings to proceed.')
             else: checks['structure']='Data folder; no video-disc conformance claimed'
             payload=sum(p.stat().st_size for p in tree_files(tree)); validate_capacity(payload,capacity)

@@ -1,10 +1,10 @@
-# OpenDisc Studio Native 0.4.4 (development)
+# OpenDisc Studio Native 0.4.8 (development)
 
 SwiftUI + AppKit frontend for Apple Silicon, built and tested using the macOS 27.2 SDK. The retained Python S engine remains the authoring reference. Swift modules are introduced with differential tests. GPL-3.0; no MCP, physical burning UI or automatic main video/audio encoding.
 
 ## Build and run
 
-For interactive editing, open the `.app` from Finder. This session's latest standalone artifact is `Native/dist/0.4.4-video-timing/OpenDisc Studio Native.app`; no new DMG was requested. A bare SwiftPM process was observed with prohibited activation and could leave keyboard input in Terminal. Version 0.4.1 configures regular activation during launch; macOS may still decline a background activation request. Click the app's window/Dock icon to bring it forward. Existing running processes must be relaunched to use new code.
+For interactive editing, open the `.app` from Finder. This session's latest standalone artifact is `Native/dist/0.4.8-lpcm-fix/OpenDisc Studio Native.app`; no new DMG was requested. A bare SwiftPM process was observed with prohibited activation and could leave keyboard input in Terminal. Version 0.4.1 configures regular activation during launch; macOS may still decline a background activation request. Click the app's window/Dock icon to bring it forward. Existing running processes must be relaunched to use new code.
 
 
 From the repository root, install the declared Python dependencies and Playwright Chromium. For standalone packaging also install `Native/requirements-build.txt`.
@@ -102,3 +102,17 @@ Drafts live under `~/Library/Application Support/OpenDisc Studio Native/Visual D
 Container import now reads every video packet PTS before extraction, sorts presentation order for B-frames, and checks a constant-rate grid within one container tick of rounding. Comparing `r_frame_rate` and `avg_frame_rate` alone is insufficient: rounded averages can differ on CFR files, while equal summaries can conceal irregular timestamps. Duplicates/gaps, missing timing and probe failures are rejected before output streams are written. No automatic retiming or encoding is performed.
 
 Raw AVC can report a doubled tick rate. The previous0.1-fps tolerance confused48000/1001 with48, producing24 instead of23.976 in title metadata and the muxer. Both paths now distinguish the two nominal rates. Reimport an affected raw title to create corrected metadata; this update does not silently rewrite existing projects that already store24. This does not certify GOP/HRD, overall Blu-ray conformance or physical playback. See [verification](../docs/verification/video-timing/README.md).
+
+## Adding titles to an existing visual menu (0.4.5)
+
+After importing another title, **Edit Visual…** opens the saved layout and appends the new film to the existing playback order. The designer opens **Review pages & playback** and reports the added films. Continue to **Connections** to link a menu button to the new film, then **Export Source…** to a new folder before **Build + Test…**. Existing pages, artwork, text, links and custom playback order are retained. New film pages are not automatically generated in a customized design.
+
+Saved drafts remain discoverable after titles are added to a project revision. Resuming a draft refreshes targets and appends the new titles in the same way. Source checksums still protect Code edits, and removed or replaced film IDs still require repairing their links. Export and build retain strict validation of the complete current film list.
+
+The shared HDMV simulation budget is now 8,000,000 states. A two-film menu with independent chapter/audio/subtitle choices and full popups can exceed 500,000 states. Playback distinctions and the rejection of incomplete exploration remain unchanged; a higher cap does not turn a truncated run into a passing test.
+
+## Mixed-rate HDMV popups (0.4.6)
+
+Script popups also accept plain single-PlayItem AVC1080i29.97 titles. Playlist patching retains the original video/audio/subtitle stream attributes, chapter marks and duration. The IG composition and its CLPI/SubPath timing use29.97 instead of the former24p-only fallback. Existing3D/multi-angle/secondary-stream/extension checks remain in force;1080i25 is not enabled by this change. Main video/audio are never retimed or encoded.
+
+Open a popup source through **Script Menu → Open Source…**, then **Build + Test…**. Popup HTML/CSS/YAML uses the canonical Code workflow; the Visual Designer does not edit popup pages. Popup output is still experimental and software-verified only, with no physical-player certification.

@@ -28,6 +28,8 @@ private struct SubtitlePreview: Decodable {
     let cue: Int
     let image: String
     let cues: [Cue]
+    let wrapped_count: Int?
+    let overflow_cues: [Int]?
 }
 
 struct SubtitleStyleView: View {
@@ -98,6 +100,26 @@ struct SubtitleStyleView: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     cueSelector
+                    if let preview {
+                        let wrapped = preview.wrapped_count ?? 0
+                        let overflow = preview.overflow_cues ?? []
+                        if wrapped > 0 || !overflow.isEmpty {
+                            HStack(spacing: 12) {
+                                if wrapped > 0 {
+                                    Label("\(wrapped) long cue(s) auto-wrapped to safe area", systemImage: "text.justify.left")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                                if !overflow.isEmpty {
+                                    Label("\(overflow.count) cue(s) exceed vertical safe area", systemImage: "exclamationmark.triangle.fill")
+                                        .font(.caption).foregroundStyle(.orange)
+                                    Button("Inspect Cue #\(overflow[0] + 1)") {
+                                        selectedCue = overflow[0]
+                                        Task { await render() }
+                                    }.controlSize(.small)
+                                }
+                            }
+                        }
+                    }
                     Text("The preview reads the generated PGS bitmap. Video stills are for reference; playback on a disc player remains unverified.")
                         .font(.caption).foregroundStyle(.secondary)
                 }.frame(maxWidth: .infinity, alignment: .topLeading)
@@ -164,7 +186,7 @@ struct SubtitleStyleView: View {
             }
             if let cue = preview.cues.first(where: { $0.id == selectedCue }) {
                 Text("\(timestamp(cue.start)) → \(timestamp(cue.end))").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                Text(cue.text).font(.callout).lineLimit(3).textSelection(.enabled)
+                Text(cue.text).font(.callout).lineLimit(4).textSelection(.enabled)
             }
         }
     }

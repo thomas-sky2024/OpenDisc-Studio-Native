@@ -68,7 +68,7 @@ import StudioCore
             }
             content.layoutSubtreeIfNeeded()
             let canvas=try require(all(content).compactMap { $0 as? VisualCanvasHitView }.first,"Layout canvas not ready")
-            canvas.select("heading");await settle()
+            canvas.select(["heading"], "heading");await settle()
             let editor=try require(all(content).compactMap { $0 as? NSTextView }.first { $0.string == "CCC" },"Heading text editor not ready")
             guard window.makeFirstResponder(editor) else { throw NSError(domain:"OpenDiscKeyboardCheck",code:3,userInfo:[NSLocalizedDescriptionKey:"Text editor cannot become first responder"]) }
             report["editor_is_first_responder"]=window.firstResponder === editor

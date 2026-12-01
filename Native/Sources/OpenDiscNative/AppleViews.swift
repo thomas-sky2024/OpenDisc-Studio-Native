@@ -6,9 +6,13 @@ import WebKit
 import CryptoKit
 import StudioCore
 
-/// Non-interactive draft only. No scripts, filesystem access, or remote navigation.
+/// Non-interactive 1920x1080 draft only. No scripts, filesystem access, or remote navigation.
 struct DraftWebView: NSViewRepresentable {
     let html: String
+    var sourceRoot: URL? = nil
+    var filmNames: [String] = []
+    var scale: Double = 0.35
+    var showSafeArea: Bool = true
     final class Coordinator: NSObject, WKNavigationDelegate {
         var last: String?; var initial = true
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy)->Void) {
@@ -21,9 +25,10 @@ struct DraftWebView: NSViewRepresentable {
         let v=WKWebView(frame:.zero,configuration:cfg);v.navigationDelegate=context.coordinator;return v
     }
     func updateNSView(_ v: WKWebView,context:Context){
-        guard context.coordinator.last != html else{return};context.coordinator.last=html;context.coordinator.initial=true
-        let policy="<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'\">"
-        v.loadHTMLString("<!doctype html><html><head>"+policy+"</head><body>"+html+"</body></html>",baseURL:nil)
+        let rendered = InlineDraftRenderer.render(html: html, sourceRoot: sourceRoot, filmNames: filmNames, scale: scale, showSafeArea: showSafeArea)
+        guard context.coordinator.last != rendered else { return }
+        context.coordinator.last = rendered; context.coordinator.initial = true
+        v.loadHTMLString(rendered, baseURL: nil)
     }
 }
 struct NativeWaveform: View {

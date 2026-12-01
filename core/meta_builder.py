@@ -5,10 +5,12 @@ import tempfile
 from typing import Optional
 from pathlib import Path
 from modules.subtitles.srt_to_sup import convert_srt_to_sup
+from modules.lpcm_wav import ensure_canonical_pcm_wav
 
 class MetaBuilder:
-    def __init__(self, project_state):
+    def __init__(self, project_state, lpcm_dir: Optional[str] = None):
         self.state = project_state
+        self.lpcm_dir = lpcm_dir
 
     @staticmethod
     def _format_path(path: str) -> str:
@@ -144,21 +146,24 @@ class MetaBuilder:
 
         # 3. AUDIO-TRACKS
         for audio in getattr(title, "audio_tracks", []):
-            path = self._format_path(audio["path"])
+            raw_path = audio["path"]
             lang = audio.get("lang", "und")
-            path_lower = path.lower()
-            
+            path_lower = raw_path.lower()
+
             if path_lower.endswith('.wav'):
-                lines.append(f'A_LPCM, "{path}", lang={lang}')
-            elif path_lower.endswith(('.dts', '.dtshd', '.dts-hd')):
-                lines.append(f'A_DTS, "{path}", lang={lang}')
-            elif path_lower.endswith(('.thd', '.truehd', '.mlp')):
-                lines.append(f'A_MLP, "{path}", lang={lang}')
-            elif path_lower.endswith(('.ac3', '.eac3', '.ec3')):
-                lines.append(f'A_AC3, "{path}", lang={lang}')
+                wav_path = self._format_path(ensure_canonical_pcm_wav(raw_path, work_dir=self.lpcm_dir))
+                lines.append(f'A_LPCM, "{wav_path}", lang={lang}')
             else:
-                print(f"Warnung: Unbekanntes Audioformat bei {path}. Versuche als AC3 zu deklarieren.")
-                lines.append(f'A_AC3, "{path}", lang={lang}')
+                path = self._format_path(raw_path)
+                if path_lower.endswith(('.dts', '.dtshd', '.dts-hd')):
+                    lines.append(f'A_DTS, "{path}", lang={lang}')
+                elif path_lower.endswith(('.thd', '.truehd', '.mlp')):
+                    lines.append(f'A_MLP, "{path}", lang={lang}')
+                elif path_lower.endswith(('.ac3', '.eac3', '.ec3')):
+                    lines.append(f'A_AC3, "{path}", lang={lang}')
+                else:
+                    print(f"Warnung: Unbekanntes Audioformat bei {path}. Versuche als AC3 zu deklarieren.")
+                    lines.append(f'A_AC3, "{path}", lang={lang}')
 
         # 4. UNTERTITEL (Automatisch nach BD-ROM PGS konvertiert)
         for idx, sub in enumerate(getattr(title, "subtitle_tracks", []), start=1):
@@ -198,19 +203,22 @@ class MetaBuilder:
 
         # 2. EXTRAS AUDIO TRACKS
         for audio in self.state.extra_audio_tracks:
-            path = self._format_path(audio["path"])
+            raw_path = audio["path"]
             lang = audio["lang"]
-            path_lower = path.lower()
+            path_lower = raw_path.lower()
             if path_lower.endswith('.wav'):
-                lines.append(f'A_LPCM, "{path}", lang={lang}')
-            elif path_lower.endswith(('.dts', '.dtshd', '.dts-hd')):
-                lines.append(f'A_DTS, "{path}", lang={lang}')
-            elif path_lower.endswith(('.thd', '.truehd', '.mlp')):
-                lines.append(f'A_MLP, "{path}", lang={lang}')
-            elif path_lower.endswith(('.ac3', '.eac3', '.ec3')):
-                lines.append(f'A_AC3, "{path}", lang={lang}')
+                wav_path = self._format_path(ensure_canonical_pcm_wav(raw_path, work_dir=self.lpcm_dir))
+                lines.append(f'A_LPCM, "{wav_path}", lang={lang}')
             else:
-                lines.append(f'A_AC3, "{path}", lang={lang}')
+                path = self._format_path(raw_path)
+                if path_lower.endswith(('.dts', '.dtshd', '.dts-hd')):
+                    lines.append(f'A_DTS, "{path}", lang={lang}')
+                elif path_lower.endswith(('.thd', '.truehd', '.mlp')):
+                    lines.append(f'A_MLP, "{path}", lang={lang}')
+                elif path_lower.endswith(('.ac3', '.eac3', '.ec3')):
+                    lines.append(f'A_AC3, "{path}", lang={lang}')
+                else:
+                    lines.append(f'A_AC3, "{path}", lang={lang}')
 
         # 3. EXTRAS SUBTITLE TRACKS (Automatisch nach BD-ROM PGS konvertiert)
         for idx, sub in enumerate(getattr(self.state, "extra_subtitle_tracks", []), start=1):

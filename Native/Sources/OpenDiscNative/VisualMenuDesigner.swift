@@ -44,8 +44,10 @@ struct VisualMenuDesigner: View {
     @State private var theme = "macos-dark"
     @State private var document: VisualMenuDocument?
     @State private var targets: [VisualMenuSession.Target] = []
+    @State private var addedFilmIDs: [String] = []
     @State private var pageID = "main"
     @State private var elementID: String?
+    @State private var selectedIDs: Set<String> = []
     @State private var previewState = "normal"
     @State private var guides = true
     @State private var pending = false
@@ -96,6 +98,17 @@ struct VisualMenuDesigner: View {
                 Text("HDMV · 1920 × 1080").font(.caption).foregroundStyle(.secondary)
             }
             Divider()
+            if !addedFilmIDs.isEmpty {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label("\(addedFilmIDs.count) new films added to playback order", systemImage: "film.stack")
+                        Text("Connect new films to menu buttons in Connections, then Export Source before building.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Review Film Order") { step = 1 }
+                }
+            }
             Group {
                 if !recoveryChecked && !pending && error != nil { recoveryOpeningPanel }
                 else if recoveryCandidate != nil { recoveryPanel }
@@ -131,7 +144,8 @@ struct VisualMenuDesigner: View {
                     document = initialSession.document; targets = initialSession.targets
                     preset = initialSession.document.preset; theme = initialSession.document.theme ?? "cinema"
                     pageID = initialSession.document.main
-                    elementID = initialSession.document.pages.first(where: { $0.id == pageID })?.elements.first(where: { $0.kind == "button" })?.id
+                    let firstBtn = initialSession.document.pages.first(where: { $0.id == pageID })?.elements.first(where: { $0.kind == "button" })?.id
+                    setSelection(firstBtn.map { [$0] } ?? [], primary: firstBtn)
                     if source != nil { baselineDocument = initialSession.document }
                     step = 2
                 } else if source != nil { await load() }
@@ -282,14 +296,14 @@ struct VisualMenuDesigner: View {
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("PAGES").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    List(document.pages, selection: Binding<String?>(get: { pageID }, set: { if let value = $0 { pageID = value; elementID = nil; graphTarget = nil } })) { page in Text(page.name).lineLimit(2).tag(page.id) }.scrollIndicators(.visible)
+                    List(document.pages, selection: Binding<String?>(get: { pageID }, set: { if let value = $0 { pageID = value; setSelection([]); graphTarget = nil } })) { page in Text(page.name).lineLimit(2).tag(page.id) }.scrollIndicators(.visible)
                     HStack {
                         Button { addPage() } label: { Label("Page", systemImage: "plus") }
                         Button(role: .destructive) { deletePage() } label: { Image(systemName: "trash") }.disabled(pageID == document.main)
                     }
                     if let pi = pageIndex {
                         Text("LAYERS").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        List(document.pages[pi].elements, selection: Binding<String?>(get: { elementID }, set: { elementID = $0 })) { item in
+                        List(document.pages[pi].elements, selection: Binding<Set<String>>(get: { selectedIDs }, set: { setSelection($0) })) { item in
                             Label(item.label.isEmpty ? item.id : item.label,systemImage:item.kind == "button" ? "rectangle" : "textformat")
                                 .lineLimit(1).tag(item.id)
                         }.frame(height:140).scrollIndicators(.visible).accessibilityLabel("Page elements")
@@ -314,15 +328,21 @@ struct VisualMenuDesigner: View {
                             }.labelsHidden().frame(width: 120)
                         }
                         ScrollView {
-                            VisualDesignCanvas(page: document.pages[index], selected: elementID, state: previewState, guides: guides,
-                                select: { id in
+                            VisualDesignCanvas(page: document.pages[index], selectedIDs: selectedIDs, state: previewState, guides: guides,
+                                select: { ids, primary in
                                     NSApp.keyWindow?.makeFirstResponder(nil)
-                                    elementID = id
-                                }, move: moveElement,
+                                    setSelection(ids, primary: primary)
+                                }, updateBoxes: updateElementBoxes,
                                 beginDrag: { if let current = self.document { history.beginDrag(current) } },
                                 endDrag: { if let current = self.document { history.endDrag(current) } },
-                                drop: { kind, x, y in addElement(kind: kind, point: [x,y]) })
-                            Text("Draft layout · drag on an 8 px grid · Build + Test checks the rendered HTML and HDMV result.")
+                                drop: { kind, x, y in addElement(kind: kind, point: [x,y]) },
+                                nudge: { dx, dy in
+                                    guard !selectedIDs.isEmpty else { return }
+                                    self.document?.pages[index].moveElements(ids: selectedIDs, dx: dx, dy: dy)
+                                },
+                                deleteSelection: deleteSelectedElements,
+                                duplicateSelection: duplicateSelectedElements)
+                            Text("Draft layout · drag/resize on 8 px grid · Shift-click or drag empty space to multi-select · Arrow keys nudge.")
                                 .font(.caption).foregroundStyle(.secondary)
                             if let elementIndex {
                                 Text("\(document.pages[index].elements[elementIndex].id) → \(document.pages[index].elements[elementIndex].action)")
@@ -332,8 +352,9 @@ struct VisualMenuDesigner: View {
                     }.frame(maxWidth: .infinity)
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
-                            if let elementIndex { elementProperties(page: index, element: elementIndex) }
-                            else { Text("Click an element or choose it in Layers to edit text, font and colors.").font(.callout).foregroundStyle(.secondary) }
+                            if selectedIDs.count > 1 { multiSelectionProperties(page: index) }
+                            else if let elementIndex { elementProperties(page: index, element: elementIndex) }
+                            else { Text("Click an element, drag to marquee-select, or choose in Layers.").font(.callout).foregroundStyle(.secondary) }
                             pageProperties(index)
                         }.padding(.trailing, 8)
                     }.scrollIndicators(.visible).frame(width: 260)
@@ -351,7 +372,25 @@ struct VisualMenuDesigner: View {
                         Button("Add Page") { addPage() }.disabled(graphTarget != nil)
                         Button("Disc Playback…") { step = 1 }
                         Button("Auto Arrange") { self.document?.node_positions = nil }.disabled(document.node_positions == nil)
+                        Menu("Jump to…") {
+                            Section("Pages") {
+                                ForEach(document.pages) { page in
+                                    Button(page.name) { pageID = page.id; setSelection([]); graphTarget = nil }
+                                }
+                            }
+                            let assetNodes = graph.nodes.filter { $0.kind != "page" }
+                            if !assetNodes.isEmpty {
+                                Section("Films & Assets") {
+                                    ForEach(assetNodes) { node in
+                                        Button(node.title) { graphTarget = node.id; setSelection([]) }
+                                    }
+                                }
+                            }
+                        }.frame(width: 110)
                         Spacer()
+                        Button("Fit") {
+                            graphZoom = min(1.0, max(0.2, min(740.0 / graph.size.width, 460.0 / graph.size.height)))
+                        }
                         Text("\(Int(graphZoom*100))%").font(.caption.monospacedDigit()).frame(width:38)
                         Slider(value:$graphZoom,in:0.15...1.5).frame(width:100).accessibilityLabel("Graph zoom")
                     }
@@ -359,10 +398,10 @@ struct VisualMenuDesigner: View {
                     VisualMenuGraphView(graph:graph,zoom:graphZoom,selectedNode:graphTarget ?? "menu:"+pageID,selectedPort:elementID,
                         select: { node,port in
                             NSApp.keyWindow?.makeFirstResponder(nil)
-                            if node.hasPrefix("menu:") { pageID=String(node.dropFirst(5));elementID=port;graphTarget=nil }
-                            else { graphTarget=node;elementID=nil }
+                            if node.hasPrefix("menu:") { pageID=String(node.dropFirst(5));setSelection(port.map { [$0] } ?? [], primary: port);graphTarget=nil }
+                            else { graphTarget=node;setSelection([]) }
                             error=nil
-                        },openPage: { page in pageID=page;elementID=nil;graphTarget=nil;workspace="layout" },
+                        },openPage: { page in pageID=page;setSelection([]);graphTarget=nil;workspace="layout" },
                         connect: { source,port,target in connect(page:String(source.dropFirst(5)),element:port,to:target) },
                         move: { node,x,y in
                             if self.document?.node_positions == nil { self.document?.node_positions = [:] }
@@ -486,7 +525,7 @@ struct VisualMenuDesigner: View {
                 }.disabled(item.role == "sequence")
                 if item.action.hasPrefix("menu:") {
                     Button("Design Destination Page") {
-                        pageID = String(item.action.dropFirst(5)); elementID = nil; graphTarget = nil
+                        pageID = String(item.action.dropFirst(5)); setSelection([]); graphTarget = nil
                     }.disabled(item.action == "menu:"+pageID)
                 }
                 Button("Create Linked Page…") { addPage(fromSelection: true) }
@@ -513,16 +552,66 @@ struct VisualMenuDesigner: View {
                 }
             }
             if item.kind == "button" { Stepper("Corner radius: \(item.radius)", value: elementBinding(page, element, \.radius), in: 0...32) }
-            Button("Delete Element", role: .destructive) {
-                document?.pages[page].elements.remove(at: element); elementID = nil
+            HStack {
+                Button("Duplicate") { duplicateSelectedElements() }
+                Button("Delete Element", role: .destructive) { deleteSelectedElements() }
             }
         }
     }
 
-    private func moveElement(_ id: String, _ x: Int, _ y: Int) {
-        guard let pi = pageIndex, let ei = document?.pages[pi].elements.firstIndex(where: { $0.id == id }) else { return }
-        document?.pages[pi].elements[ei].box[0] = x
-        document?.pages[pi].elements[ei].box[1] = y
+    private func multiSelectionProperties(page: Int) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("SELECTION (\(selectedIDs.count))").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text("Align").font(.caption).foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                Button { document?.pages[page].alignElements(ids: selectedIDs, alignment: .left) } label: { Image(systemName: "align.horizontal.left") }.help("Align Left")
+                Button { document?.pages[page].alignElements(ids: selectedIDs, alignment: .centerX) } label: { Image(systemName: "align.horizontal.center") }.help("Align Center")
+                Button { document?.pages[page].alignElements(ids: selectedIDs, alignment: .right) } label: { Image(systemName: "align.horizontal.right") }.help("Align Right")
+                Button { document?.pages[page].alignElements(ids: selectedIDs, alignment: .top) } label: { Image(systemName: "align.vertical.top") }.help("Align Top")
+                Button { document?.pages[page].alignElements(ids: selectedIDs, alignment: .centerY) } label: { Image(systemName: "align.vertical.center") }.help("Align Middle")
+                Button { document?.pages[page].alignElements(ids: selectedIDs, alignment: .bottom) } label: { Image(systemName: "align.vertical.bottom") }.help("Align Bottom")
+            }
+            if selectedIDs.count >= 3 {
+                Text("Distribute").font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    Button("Horizontal") { document?.pages[page].distributeElements(ids: selectedIDs, axis: .horizontal) }
+                    Button("Vertical") { document?.pages[page].distributeElements(ids: selectedIDs, axis: .vertical) }
+                }
+            }
+            HStack {
+                Button("Duplicate") { duplicateSelectedElements() }
+                Button("Delete Selected", role: .destructive) { deleteSelectedElements() }
+            }
+        }
+    }
+
+    private func setSelection(_ ids: Set<String>, primary: String? = nil) {
+        selectedIDs = ids
+        if let primary, ids.contains(primary) { elementID = primary }
+        else if ids.count == 1 { elementID = ids.first }
+        else { elementID = nil }
+    }
+
+    private func updateElementBoxes(_ updates: [String: [Int]]) {
+        guard let pi = pageIndex else { return }
+        for (id, box) in updates {
+            if let ei = document?.pages[pi].elements.firstIndex(where: { $0.id == id }) {
+                document?.pages[pi].elements[ei].box = box
+            }
+        }
+    }
+
+    private func duplicateSelectedElements() {
+        guard let pi = pageIndex, !selectedIDs.isEmpty else { return }
+        if let created = document?.pages[pi].duplicateElements(ids: selectedIDs), !created.isEmpty {
+            setSelection(Set(created), primary: created.first)
+        }
+    }
+
+    private func deleteSelectedElements() {
+        guard let pi = pageIndex, !selectedIDs.isEmpty else { return }
+        document?.pages[pi].elements.removeAll { selectedIDs.contains($0.id) }
+        setSelection([])
     }
 
     private func freeBox(on page: VisualMenuPage) -> [Int]? {
@@ -559,7 +648,7 @@ struct VisualMenuDesigner: View {
         else if let free = freeBox(on: page) { box = free }
         else { error = "No free preset slot. Move or resize existing buttons, then drag a new element onto the canvas."; return }
         guard let element = newElement(kind: kind, action: "menu:"+(document?.main ?? "main"), box: box) else { return }
-        document?.pages[pi].elements.append(element); elementID = element.id; error = nil
+        document?.pages[pi].elements.append(element); setSelection([element.id], primary: element.id); error = nil
     }
 
     private func addPage(fromSelection: Bool = false) {
@@ -583,7 +672,7 @@ struct VisualMenuDesigner: View {
             guard var link = newElement(kind: "button", action: "menu:"+id, box: freeBox(on: document!.pages[pi])!) else { return }
             link.label = "New Page"; document?.pages[pi].elements.append(link)
         }
-        document?.pages.append(page); pageID = id; elementID = nil; graphTarget = nil; error = nil
+        document?.pages.append(page); pageID = id; setSelection([]); graphTarget = nil; error = nil
     }
 
     private func deletePage() {
@@ -591,7 +680,7 @@ struct VisualMenuDesigner: View {
         if document.pages.flatMap(\.elements).contains(where: { $0.action == "menu:"+pageID }) {
             error = "Change or remove the buttons linking to this page before deleting it."; return
         }
-        self.document?.pages.removeAll { $0.id == pageID }; self.document?.node_positions?.removeValue(forKey:"menu:"+pageID); pageID = document.main; elementID = nil; graphTarget = nil
+        self.document?.pages.removeAll { $0.id == pageID }; self.document?.node_positions?.removeValue(forKey:"menu:"+pageID); pageID = document.main; setSelection([]); graphTarget = nil
     }
 
     private func moveFilm(_ index: Int, by delta: Int) {
@@ -616,7 +705,10 @@ struct VisualMenuDesigner: View {
         guard !pending, let current = document, let previous = history.restore(current: current, redo: redo) else { return }
         document = previous
         preset = previous.preset; theme = previous.theme ?? "cinema"
-        elementID = nil; graphTarget = nil; error = nil
+        let validIDs = Set(previous.pages.first(where: { $0.id == pageID })?.elements.map(\.id) ?? [])
+        let kept = selectedIDs.intersection(validIDs)
+        setSelection(kept, primary: elementID.flatMap { kept.contains($0) ? $0 : nil })
+        graphTarget = nil; error = nil
     }
 
     private func load(nextStep: Int? = nil) async {
@@ -635,12 +727,16 @@ struct VisualMenuDesigner: View {
             let session = try JSONDecoder().decode(VisualMenuSession.self, from: Data(result.output.utf8))
             let sameLayout = document?.preset == session.document.preset
             if openingSource { baselineDocument = session.document }
-            document = session.document; targets = session.targets
+            var updated = session.document
+            let added = try updated.includeNewFilms(from: session.targets)
+            document = updated; targets = session.targets
+            addedFilmIDs = added
+            if !added.isEmpty { showUnusedAssets = true }
             if !sameLayout || !session.document.pages.contains(where: { $0.id == pageID }) {
-                pageID = session.document.main; elementID = nil
+                pageID = session.document.main; setSelection([])
             }
             preset = session.document.preset; theme = session.document.theme ?? "cinema"
-            step = nextStep ?? (openingSource ? 2 : 1)
+            step = nextStep ?? (openingSource && added.isEmpty ? 2 : 1)
         } catch { self.error = error.localizedDescription }
     }
 
@@ -725,6 +821,12 @@ struct VisualMenuDesigner: View {
                 let engine=Engine(.init(root:URL(fileURLWithPath:studio.root),python:URL(fileURLWithPath:studio.python)))
                 let result=try await engine.run(.visualTargets(project))
                 targets=try JSONDecoder().decode([VisualMenuSession.Target].self,from:Data(result.output.utf8))
+                var updated=draft.document
+                let added=try updated.includeNewFilms(from:targets)
+                if !added.isEmpty {
+                    addedFilmIDs=added;showUnusedAssets=true
+                    document=updated;step=1
+                }
             } catch { self.error="Draft restored. Project targets could not be refreshed: "+error.localizedDescription }
         }
     }

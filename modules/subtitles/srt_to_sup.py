@@ -149,6 +149,118 @@ def get_subtitle_font(text: str, font_size: int = 48) -> ImageFont.FreeTypeFont:
     return load_subtitle_font(font_size, needs_cjk=has_cjk(text))
 
 
+def _text_width(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont) -> int:
+    box = draw.textbbox((0, 0), text or ' ', font=font)
+    return box[2] - box[0]
+
+
+def _split_long_token(draw: ImageDraw.ImageDraw, token: str, font: ImageFont.FreeTypeFont, max_width: int) -> List[str]:
+    parts: List[str] = []
+    cur = ''
+    for ch in token:
+        cand = cur + ch
+        if cur and _text_width(draw, cand, font) > max_width:
+            parts.append(cur)
+            cur = ch
+        else:
+            cur = cand
+    if cur:
+        parts.append(cur)
+    return parts or [token]
+
+
+def wrap_subtitle_lines(
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    max_width: int,
+    draw: Optional[ImageDraw.ImageDraw] = None
+) -> Tuple[List[str], bool]:
+    """Wrap long subtitle lines at word (or character) boundaries to fit max_width pixels."""
+    if draw is None:
+        draw = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
+    raw_lines = text.splitlines() or ['']
+    out: List[str] = []
+    wrapped = False
+
+    for raw in raw_lines:
+        if not raw or _text_width(draw, raw, font) <= max_width:
+            out.append(raw)
+            continue
+        wrapped = True
+        words = raw.split()
+        if len(words) <= 1:
+            out.extend(_split_long_token(draw, raw.strip() or raw, font, max_width))
+            continue
+
+        # Expand any oversized single word before greedy packing
+        tokens: List[str] = []
+        had_split_word = False
+        for w in words:
+            if _text_width(draw, w, font) > max_width:
+                tokens.extend(_split_long_token(draw, w, font, max_width))
+                had_split_word = True
+            else:
+                tokens.append(w)
+
+        greedy: List[str] = []
+        cur = ''
+        for tok in tokens:
+            cand = f'{cur} {tok}'.strip() if cur else tok
+            if cur and _text_width(draw, cand, font) > max_width:
+                greedy.append(cur)
+                cur = tok
+            else:
+                cur = cand
+        if cur:
+            greedy.append(cur)
+
+        # Prefer a balanced 2-line split when a single long sentence wraps into 2 lines
+        if len(greedy) == 2 and not had_split_word and len(words) >= 2:
+            best = greedy
+            best_diff = None
+            for k in range(1, len(words)):
+                a = ' '.join(words[:k])
+                b = ' '.join(words[k:])
+                wa = _text_width(draw, a, font)
+                wb = _text_width(draw, b, font)
+                if wa <= max_width and wb <= max_width:
+                    diff = abs(wa - wb)
+                    if best_diff is None or diff < best_diff:
+                        best_diff = diff
+                        best = [a, b]
+            out.extend(best)
+        else:
+            out.extend(greedy)
+
+    return out or [''], wrapped
+
+
+def measure_subtitle_layout(
+    text: str,
+    options: dict,
+    font: Optional[ImageFont.FreeTypeFont] = None,
+    draw: Optional[ImageDraw.ImageDraw] = None
+):
+    """Wrap and measure a subtitle cue against the 1920x1080 safe area."""
+    from modules.subtitles.style import font_path
+    font_size, outline_size = options['font_size'], options['outline_size']
+    if font is None:
+        font = (get_subtitle_font(text, font_size) if options['font'] == 'noto'
+                else ImageFont.truetype(font_path(options), font_size))
+    if draw is None:
+        draw = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
+    pad = outline_size + options['shadow_size'] + 8
+    max_text_w = max(64, 1728 - pad * 2)
+    lines, wrapped = wrap_subtitle_lines(text, font, max_text_w, draw=draw)
+    boxes = [draw.textbbox((0, 0), line or ' ', font=font) for line in lines]
+    line_h = max(box[3] - box[1] for box in boxes) + int(font_size * 0.28)
+    img_w = ((max(box[2] - box[0] for box in boxes) + pad * 2 + 7) // 8) * 8
+    img_h = ((line_h * len(lines) + pad * 2 + 1) // 2) * 2
+    max_h = 1080 - options['bottom_margin'] - 54
+    fits = img_w <= 1728 and img_h <= max_h
+    return font, lines, boxes, line_h, pad, img_w, img_h, max_h, wrapped, fits
+
+
 def render_subtitle_image(
     text: str,
     font_size: int = 48,
@@ -161,20 +273,12 @@ def render_subtitle_image(
     Hintergrund und weichem Anti-Aliasing, und komprimiert via BD-ROM RLE.
     Gibt (img_w, img_h, pds_payload_bytes, rle_data_bytes) zurück.
     """
-    from modules.subtitles.style import normalize_style, font_path
+    from modules.subtitles.style import normalize_style
     options = normalize_style(style if style is not None else dict(font_size=font_size, outline_size=outline_size))
     font_size, outline_size = options['font_size'], options['outline_size']
-    font = (get_subtitle_font(text, font_size) if options['font'] == 'noto'
-            else ImageFont.truetype(font_path(options), font_size))
-    lines = text.splitlines() or ['']
-    draw = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
-    boxes = [draw.textbbox((0, 0), line or ' ', font=font) for line in lines]
-    line_h = max(box[3] - box[1] for box in boxes) + int(font_size * 0.28)
-    pad = outline_size + options['shadow_size'] + 8
-    img_w = ((max(box[2] - box[0] for box in boxes) + pad * 2 + 7) // 8) * 8
-    img_h = ((line_h * len(lines) + pad * 2 + 1) // 2) * 2
-    if img_w > 1728 or img_h > 1080 - options['bottom_margin'] - 54:
-        raise ValueError('Subtitle exceeds the safe area. Add line breaks or reduce the font size.')
+    font, lines, boxes, line_h, pad, img_w, img_h, max_h, _, fits = measure_subtitle_layout(text, options)
+    if not fits:
+        raise ValueError(f'Subtitle exceeds the safe area ({img_w}x{img_h} > 1728x{max_h}). Add line breaks or reduce the font size.')
     img = Image.new('RGBA', (img_w, img_h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     for index, (line, box) in enumerate(zip(lines, boxes)):

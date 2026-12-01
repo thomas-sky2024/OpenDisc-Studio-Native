@@ -12,6 +12,7 @@ struct CompiledCanvas: View {
     let canEdit: Bool
     let apply: (CompiledMenuModel.Page, String, [Int]) -> Void
     let activate: (String) -> Void
+    var locateInSource: ((CompiledMenuModel.Page, String) -> Void)? = nil
     @State private var selected: String?
     @State private var layout = false
     @State private var safe = true
@@ -75,7 +76,13 @@ struct CompiledCanvas: View {
                     ForEach(page.buttons) { Text($0.label.isEmpty ? $0.id : $0.label).tag($0.id) }
                 }
                 if let b = page.buttons.first(where: { $0.id == selected }) {
-                    Text(b.action).font(.caption.monospaced()).textSelection(.enabled)
+                    HStack {
+                        Text(b.action).font(.caption.monospaced()).textSelection(.enabled)
+                        Spacer()
+                        if let locateInSource, page.source_file != nil {
+                            Button("Find in Source") { locateInSource(page, b.id) }.controlSize(.small)
+                        }
+                    }
                     if layout {
                         HStack {
                             ForEach(0..<4) { i in

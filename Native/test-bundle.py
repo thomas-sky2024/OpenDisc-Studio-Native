@@ -92,16 +92,40 @@ def main():
         assert reopened['document']['node_positions'] == {'menu:main': [128, 256]}
         assert reopened['document']['pages'][0]['elements'][0]['font_family'] == 'Liberation Sans'
         assert (visual_source / 'assets/LICENSE-LiberationSans.txt').is_file()
+        # A newly imported title must not prevent reopening the authored menu.
+        added_project = temp / 'added-title.bdproj'
+        changed = json.loads(styled.read_text())
+        added = dict(changed['films'][0], id='added-film', name='Added film', is_main=False)
+        changed['films'].append(added)
+        added_project.write_text(json.dumps(changed))
+        changed_session = json.loads(job('native_bridge.py','visual-load',added_project,visual_source).stdout)
+        assert changed_session['document'] == reopened['document']
+        assert any(t['id']=='title:added-film' for t in changed_session['targets'])
+        changed_session['document']['order'].append('added-film')
+        added_request = temp / 'added-visual.json';added_request.write_text(json.dumps(changed_session['document']))
+        added_source = temp / 'AddedVisualSource'
+        job('native_bridge.py','visual-save',added_project,added_source,'@'+str(added_request))
+        assert json.loads((added_source/'visual-design.json').read_text())['order'][-1]=='added-film'
         visual_output = temp / 'VisualCompiled'
         job('script_menu.py', 'build', visual_source, styled, visual_output, '--simulate')
         simulation = json.loads((visual_output / 'report.json').read_text())['simulation']
-        assert simulation['max_states'] == 100000 and simulation['ok'] and not simulation['truncated']
+        assert simulation['max_states'] == 8000000 and simulation['ok'] and not simulation['truncated']
         visual_master = job('master_disc.py', 'export', '--project', visual_output / 'compiled.bdproj', '--out', temp / 'visualmasters', '--label', 'VISUAL', '--format', 'package', '--capacity', 'BD-25', '--allow-warnings').stdout.strip().splitlines()[-1]
         job('master_disc.py', 'verify', visual_master)
         assert list(Path(visual_master).glob('*.iso'))
         menu = temp / 'Menu'; output = temp / 'Compiled'
         job('script_menu.py', 'init', menu, '--template', 'minimal', '--popup')
         job('script_menu.py', 'build', menu, with_chapters, output, '--simulate')
+        interlaced_project = temp / 'interlaced-popup.bdproj'
+        interlaced = json.loads(with_chapters.read_text())
+        interlaced['films'][0]['fps'] = 29.97
+        interlaced['films'][0]['video_details'].update(fps=29.97, fps_raw='60000/1001', is_interlaced=True, field_order='tt')
+        interlaced_project.write_text(json.dumps(interlaced))
+        interlaced_output = temp / 'InterlacedPopupCompiled'
+        job('script_menu.py','build',menu,interlaced_project,interlaced_output,'--simulate')
+        interlaced_report = json.loads((interlaced_output/'report.json').read_text())
+        assert interlaced_report['simulation']['ok'] and not interlaced_report['simulation']['truncated']
+        assert interlaced_report['popup_titles']==[film]
         model = json.loads((output / 'menu-model.json').read_text())
         page = next(page for page in model['pages'] if page['id'] == 'chapters')
         assert any(button['label'] == 'Chapter test' and button['action'].startswith(f'chapter:{film}:')

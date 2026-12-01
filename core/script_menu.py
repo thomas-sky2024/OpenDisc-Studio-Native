@@ -334,7 +334,7 @@ def build(root,project,output,simulate=False):
             if data.get('popup'):
                 trial.settings.popup_pilot='script'
                 for f in trial.films:
-                    if f.is_3d or f.fps not in (23.976,24):raise ValueError('Popup pilot requires 2D 1080p AVC at 23.976/24')
+                    if f.is_3d or f.fps not in (23.976,24,29.97):raise ValueError('Popup pilot requires 2D AVC at 1080p23.976/24 or 1080i29.97')
                     if not ID.fullmatch(f.id):raise ValueError('Invalid film ID')
                     pages=[]
                     for d,vars in expand(data['popup'],songs,by_id[f.id]):

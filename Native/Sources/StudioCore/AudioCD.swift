@@ -20,7 +20,7 @@ private extension KeyedDecodingContainer {
     }
 }
 
-public struct AudioCDTrack: Codable, Identifiable, Sendable {
+public struct AudioCDTrack: Codable, Identifiable, Equatable, Sendable {
     public var id: String { source + ":" + String(start) } // UI rows use their ordinal for repeated ranges.
     public var source: String
     public var title = "", performer = "", isrc = ""
@@ -41,7 +41,7 @@ public struct AudioCDTrack: Codable, Identifiable, Sendable {
         pad = try c.value(Bool.self, .pad, default: false)
     }
 }
-public struct AudioCDProject: Codable, Sendable {
+public struct AudioCDProject: Codable, Equatable, Sendable {
     public var schema = "opendisc-cdda-1"
     public var title = "Audio CD", performer = "", catalog = ""
     public var minutes = 80
@@ -69,6 +69,31 @@ public struct AudioCDProject: Codable, Sendable {
     public func saveNew(_ url: URL) throws {
         let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try encoder.encode(self).write(to: url, options: .withoutOverwriting)
+    }
+}
+
+public struct AudioCDHistory: Sendable {
+    private var undo: [AudioCDProject] = []
+    private var redo: [AudioCDProject] = []
+    private var restoring = false
+    public init() {}
+    public var canUndo: Bool { !undo.isEmpty }
+    public var canRedo: Bool { !redo.isEmpty }
+    public mutating func reset() {
+        undo.removeAll(); redo.removeAll(); restoring = false
+    }
+    public mutating func record(from old: AudioCDProject?, to new: AudioCDProject?) {
+        if restoring { restoring = false; return }
+        guard let old, let new, old != new else { return }
+        undo.append(old)
+        if undo.count > 40 { undo.removeFirst() }
+        redo.removeAll()
+    }
+    public mutating func restore(current: AudioCDProject, redo forward: Bool) -> AudioCDProject? {
+        guard let target = forward ? redo.popLast() : undo.popLast() else { return nil }
+        if forward { undo.append(current) } else { redo.append(current) }
+        restoring = true
+        return target
     }
 }
 public struct AudioCDRow: Sendable {

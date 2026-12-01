@@ -56,6 +56,9 @@ final class VisualGraphCanvas: NSView {
     private var moving: VisualMenuGraph.Node?
     private var down=CGPoint.zero
     private var moved=false
+    private var panning=false
+    private var panWindowOrigin=CGPoint.zero
+    private var panClipOrigin=CGPoint.zero
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
     override func acceptsFirstMouse(for event:NSEvent?) -> Bool { true }
@@ -68,8 +71,15 @@ final class VisualGraphCanvas: NSView {
     }
     override func mouseDown(with event:NSEvent) {
         window?.makeFirstResponder(self)
-        down=point(event);moved=false
-        guard let node=node(at:down) else { return }
+        down=point(event);moved=false;panning=false
+        guard let node=node(at:down) else {
+            if let clip = enclosingScrollView?.contentView {
+                panning = true
+                panWindowOrigin = event.locationInWindow
+                panClipOrigin = clip.bounds.origin
+            }
+            return
+        }
         if let port=port(at:down,on:node), !port.locked {
             select(node.id,port.id);wiring=(node.id,port.id,node.output(port.id));wireEnd=down
         } else {
@@ -82,6 +92,16 @@ final class VisualGraphCanvas: NSView {
         needsDisplay=true
     }
     override func mouseDragged(with event:NSEvent) {
+        if panning, let scroll = enclosingScrollView {
+            let cur = event.locationInWindow
+            let maxX = max(0, bounds.width - scroll.contentSize.width)
+            let maxY = max(0, bounds.height - scroll.contentSize.height)
+            let nx = max(0, min(maxX, panClipOrigin.x - (cur.x - panWindowOrigin.x)))
+            let ny = max(0, min(maxY, panClipOrigin.y + (cur.y - panWindowOrigin.y)))
+            scroll.contentView.scroll(to: CGPoint(x: nx, y: ny))
+            scroll.reflectScrolledClipView(scroll.contentView)
+            return
+        }
         let p=point(event)
         if wiring != nil { wireEnd=p;needsDisplay=true;return }
         guard let node=moving,hypot(p.x-down.x,p.y-down.y)>=2 || moved else { return }
@@ -93,7 +113,7 @@ final class VisualGraphCanvas: NSView {
             connect(wire.node,wire.port,destination.id)
         }
         if moved { endMove() }
-        wiring=nil;moving=nil;moved=false;needsDisplay=true
+        wiring=nil;moving=nil;moved=false;panning=false;needsDisplay=true
     }
     override func draw(_ dirtyRect:NSRect) {
         NSColor.windowBackgroundColor.setFill();dirtyRect.fill()
@@ -109,9 +129,9 @@ final class VisualGraphCanvas: NSView {
         let lookup=Dictionary(uniqueKeysWithValues:graph.nodes.map { ($0.id,$0) })
         for edge in graph.edges {
             guard let source=lookup[edge.source],let target=lookup[edge.target] else { continue }
-            let selected=edge.source == selectedNode && (selectedPort == nil || edge.port == selectedPort)
+            let selected=(edge.source == selectedNode && (selectedPort == nil || edge.port == selectedPort)) || (edge.target == selectedNode && selectedPort == nil)
             let color: NSColor = edge.kind == "contains" ? .secondaryLabelColor : edge.kind == "playback" ? .systemGreen : .controlAccentColor
-            curve(from:source.output(edge.port),to:target.input,color:color.withAlphaComponent(selected ? 1 : 0.4),dash:edge.kind == "contains" ? [2,5] : edge.kind == "playback" ? [7,4] : [],width:selected ? 2.5 : 1.5)
+            curve(from:source.output(edge.port),to:target.input,color:color.withAlphaComponent(selected ? 1 : 0.35),dash:edge.kind == "contains" ? [2,5] : edge.kind == "playback" ? [7,4] : [],width:selected ? 2.5 : 1.5)
         }
         if let wire=wiring { curve(from:wire.point,to:wireEnd,color:.controlAccentColor,dash:[5,3],width:2.5) }
         for node in graph.nodes where node.rect.insetBy(dx:-20,dy:-20).intersects(visible) { draw(node) }

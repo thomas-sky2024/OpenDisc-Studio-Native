@@ -152,7 +152,7 @@ def seed(project, preset='cinema', theme='macos-dark'):
     return result
 
 
-def validate(data,project,draft=False):
+def validate(data,project,draft=False,allow_added_films=False):
     if not isinstance(data,dict) or len(json.dumps(data))>512000:raise ValueError('Visual design is invalid or too large')
     if data.get('format')!='opendisc-script-design':raise ValueError('Unsupported visual source format')
     if data.get('version')!=1:raise ValueError('Unsupported visual design version')
@@ -161,7 +161,11 @@ def validate(data,project,draft=False):
     if data.get('engine')!='hdmv':raise ValueError('BD-J runtime is not implemented; visual export currently requires HDMV')
     if data.get('end_mode') not in ('chain','single','repeat'):raise ValueError('Choose a playback policy')
     order=data.get('order',[])
-    if len(order)!=len(set(order)) or set(order)!={f.id for f in project.films}:raise ValueError('Film list changed. Create a new design or update its title order.')
+    project_ids={f.id for f in project.films}
+    if (not isinstance(order,list) or not all(isinstance(fid,str) for fid in order)
+            or len(order)!=len(set(order)) or not order or not set(order)<=project_ids
+            or (not allow_added_films and set(order)!=project_ids)):
+        raise ValueError('Film list changed. Create a new design or update its title order.')
     pages=data.get('pages',[])
     if not 1<=len(pages)<=60:raise ValueError('HDMV visual design supports 1–60 pages; reduce the number of pages')
     page_ids=[p.get('id') for p in pages]
@@ -321,7 +325,9 @@ def load_design(project,source):
         path=(root/name).resolve()
         if not path.is_relative_to(root) or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=digest:
             raise ValueError('Source changed in Code mode. Keep editing the HTML/CSS or create a new visual source; automatic HTML import is not supported.')
-    data=json.loads((root/'visual-design.json').read_text());validate(data,project)
+    # The editor needs to open the saved layout before it can append newly
+    # imported films. Saving/exporting still requires the full current order.
+    data=json.loads((root/'visual-design.json').read_text());validate(data,project,allow_added_films=True)
     for page in data['pages']:
         if page['image']:page['image']=str((root/page['image']).resolve())
     return data

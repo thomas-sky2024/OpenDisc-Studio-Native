@@ -27,6 +27,28 @@ final class VisualMenuGraphTests: XCTestCase {
         var history=VisualMenuHistory();history.record(from:old,to:doc)
         XCTAssertEqual(history.restore(current:doc,redo:false),old)
     }
+    func testNewFilmsAppendWithoutChangingCustomOrderPagesOrConnections() throws {
+        var doc=try fixture();doc.order.reverse()
+        doc.node_positions=["menu:main":[128,256]]
+        let original=doc
+        let catalog=targets + [.init(id:"title:film-c",label:"New film C"),.init(id:"title:film-d",label:"New film D")]
+        XCTAssertEqual(try doc.includeNewFilms(from:catalog),["film-c","film-d"])
+        XCTAssertEqual(doc.order,["film-b","film-a","film-c","film-d"])
+        XCTAssertEqual(doc.pages,original.pages)
+        XCTAssertEqual(doc.node_positions,original.node_positions)
+        XCTAssertNotEqual(doc,original,"Appending a film must mark the source as needing export")
+        XCTAssertEqual(try doc.includeNewFilms(from:catalog),[])
+        let graph=VisualMenuGraph(document:doc,targets:catalog)
+        XCTAssertTrue(graph.nodes.contains { $0.id=="title:film-c" })
+        XCTAssertTrue(graph.edges.contains { $0.source=="title:film-a" && $0.target=="title:film-c" && $0.kind=="playback" })
+    }
+    func testMissingOrDuplicateFilmsCannotSilentlyRewritePlayback() throws {
+        for order in [["film-a","missing"],["film-a","film-a"],[]] {
+            var doc=try fixture();doc.order=order;let before=doc
+            XCTAssertThrowsError(try doc.includeNewFilms(from:targets))
+            XCTAssertEqual(doc,before)
+        }
+    }
     func testConnectEnforcesFilmScopeAndManagedPlaybackWithoutPartialChanges() throws {
         var doc=try fixture()
         try doc.connect(page:"main",element:"choose",to:"menu:detail",targets:targets)
@@ -65,5 +87,29 @@ final class VisualMenuGraphTests: XCTestCase {
         XCTAssertEqual(node.x,128);XCTAssertEqual(node.y,256);XCTAssertEqual(node.ports.first?.target,action)
         let at=copy.element(at:CGPoint(x:200,y:190),on:"main")
         XCTAssertEqual(at?.id,"choose")
+    }
+    func testPageLayoutAlignDistributeMoveAndDuplicate() throws {
+        var doc = try fixture()
+        var extra1 = doc.pages[0].elements[1]; extra1.id = "b1"; extra1.box = [120, 140, 200, 80]; extra1.role = "sequence"
+        var extra2 = extra1; extra2.id = "b2"; extra2.box = [400, 220, 200, 80]; extra2.role = nil
+        var extra3 = extra1; extra3.id = "b3"; extra3.box = [900, 180, 200, 80]; extra3.role = nil
+        doc.pages[0].elements = [extra1, extra2, extra3]
+
+        doc.pages[0].alignElements(ids: ["b1", "b2", "b3"], alignment: .top)
+        XCTAssertEqual(doc.pages[0].elements.map { $0.box[1] }, [140, 140, 140])
+
+        doc.pages[0].distributeElements(ids: ["b1", "b2", "b3"], axis: .horizontal)
+        XCTAssertEqual(doc.pages[0].elements[1].box[0], 512) // midway between 120 and 900, snapped to 8px
+
+        doc.pages[0].moveElements(ids: ["b1", "b2"], dx: -100, dy: 0)
+        // b1 starts at 120, safeMinX is 96 -> group clamped to dx = -24, preserving spacing
+        XCTAssertEqual(doc.pages[0].elements[0].box[0], 96)
+        XCTAssertEqual(doc.pages[0].elements[1].box[0], 488)
+
+        let created = doc.pages[0].duplicateElements(ids: ["b1"])
+        XCTAssertEqual(created.count, 1)
+        let dup = try XCTUnwrap(doc.pages[0].elements.first { $0.id == created[0] })
+        XCTAssertNil(dup.role)
+        XCTAssertEqual(dup.box, [120, 164, 200, 80])
     }
 }

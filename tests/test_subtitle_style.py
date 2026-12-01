@@ -95,6 +95,39 @@ class SubtitleStyleTests(unittest.TestCase):
         self.assertTrue(any(a == 255 and r<20 for r,g,b,a in pixels))
         self.assertTrue(any(0<a<255 for r,g,b,a in pixels))
 
+    def test_long_single_line_srt_auto_wraps_inside_safe_area(self):
+        long_sentence = (
+            'Đây là một câu phụ đề tiếng Việt rất dài không có dấu xuống dòng thủ công '
+            'nhưng cần tự động ngắt dòng cân đối để không bao giờ vượt ra khỏi vùng an toàn.'
+        )
+        raw = build_sup_cue_bytes(long_sentence, 1, 4, style=normalize_style(dict(font_size=56)))
+        decoded = decode_sample(raw)
+        bbox = decoded.getbbox()
+        self.assertIsNotNone(bbox)
+        self.assertGreaterEqual(bbox[0], 96)
+        self.assertGreaterEqual(bbox[1], 54)
+        self.assertLessEqual(bbox[2], 1824)
+        self.assertLessEqual(bbox[3], 1026)
+
+        # Very long unspaced CJK / token also wraps inside safe width
+        cjk_long = '日本語の長い字幕テスト文が改行なしで続く場合でも安全領域内に収まることを確認します。' * 2
+        cjk_raw = build_sup_cue_bytes(cjk_long, 1, 3, style=normalize_style(dict(font_size=48)))
+        cjk_bbox = decode_sample(cjk_raw).getbbox()
+        self.assertGreaterEqual(cjk_bbox[0], 96)
+        self.assertLessEqual(cjk_bbox[2], 1824)
+
+    def test_preview_reports_wrapped_count_and_vertical_overflow_cues(self):
+        long_line = 'Một câu phụ đề dài hơn bình thường để hệ thống tự động xuống dòng trong vùng an toàn.'
+        too_tall = '\n'.join(['Dòng quá cao'] * 18)
+        self.srt.write_text(
+            f'1\n00:00:01,000 --> 00:00:03,000\n{long_line}\n\n'
+            f'2\n00:00:04,000 --> 00:00:06,000\n{too_tall}\n',
+            encoding='utf-8'
+        )
+        result = preview_subtitle(self.project, 'film', dict(id='sub', style=normalize_style(dict(font_size=56)), cue=0))
+        self.assertEqual(result['wrapped_count'], 1)
+        self.assertEqual(result['overflow_cues'], [1])
+
     def test_safe_area_and_overlap_rejection(self):
         with self.assertRaisesRegex(ValueError,'safe area'):
             build_sup_cue_bytes('Long subtitle '*100, 1,2)

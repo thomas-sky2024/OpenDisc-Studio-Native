@@ -77,7 +77,11 @@ public actor VisualDraftStore {
         let folders=(try? fm.contentsOfDirectory(at:root,includingPropertiesForKeys:nil)) ?? []
         return folders.compactMap { folder in
             for file in snapshots(folder) {
-                if let draft=try? read(file,directory:folder),(draft.project == project.standardizedFileURL.path || (filmIDs != nil && Set(draft.document.order) == filmIDs)) { return draft.needsExport ? draft : nil }
+                if let draft=try? read(file,directory:folder),
+                   (draft.project == project.standardizedFileURL.path ||
+                    (filmIDs.map { !draft.document.order.isEmpty && Set(draft.document.order).isSubset(of:$0) } == true)) {
+                    return draft.needsExport ? draft : nil
+                }
             }
             return nil
         }.sorted { $0.updated > $1.updated }

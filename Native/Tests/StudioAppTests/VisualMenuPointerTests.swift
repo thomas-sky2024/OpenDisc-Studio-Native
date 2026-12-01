@@ -141,5 +141,45 @@ final class VisualMenuPointerTests: XCTestCase {
         XCTAssertTrue(canvas.graph?.edges.contains { $0.source=="menu:main" && $0.target=="menu:detail" } == true)
         studio.undoFocused();try await settle();XCTAssertEqual(canvas.graph?.nodes.first { $0.id==node.id }?.x,node.x)
     }
+    @MainActor func testResizeHandleAndMultiSelectGroupMoveAndNudge() async throws {
+        let studio = Studio(); let (window, host) = try await host("layout", studio: studio); defer { window.close() }
+        let canvas = try XCTUnwrap(all(host).compactMap { $0 as? VisualCanvasHitView }.first)
+        let scale = canvas.bounds.width / 1920
+
+        // 1. Select 'choose' [120, 140, 560, 104] and drag bottom-right handle (680, 244) by (+64, +32)
+        try click(canvas, 200, 190); try await settle()
+        let brStart = CGPoint(x: 680 * scale, y: 244 * scale)
+        let brEnd = CGPoint(x: (680 + 64) * scale, y: (244 + 32) * scale)
+        canvas.mouseDown(with: try event(.leftMouseDown, point: brStart, in: canvas))
+        canvas.mouseDragged(with: try event(.leftMouseDragged, point: brEnd, in: canvas))
+        canvas.mouseUp(with: try event(.leftMouseUp, point: brEnd, in: canvas)); try await settle()
+        XCTAssertEqual(canvas.page?.elements.first { $0.id == "choose" }?.box, [120, 140, 624, 136])
+        studio.undoFocused(); try await settle()
+        XCTAssertEqual(canvas.page?.elements.first { $0.id == "choose" }?.box, [120, 140, 560, 104])
+
+        // 2. Shift-click 'heading' [800, 120, 980, 160] to multi-select both, then drag group by (+16, +24)
+        let headPt = CGPoint(x: 900 * scale, y: 180 * scale)
+        let shiftDown = try XCTUnwrap(NSEvent.mouseEvent(with: .leftMouseDown, location: canvas.convert(headPt, to: nil), modifierFlags: [.shift], timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 2, clickCount: 1, pressure: 1))
+        let shiftUp = try XCTUnwrap(NSEvent.mouseEvent(with: .leftMouseUp, location: canvas.convert(headPt, to: nil), modifierFlags: [.shift], timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 3, clickCount: 1, pressure: 1))
+        canvas.mouseDown(with: shiftDown); canvas.mouseUp(with: shiftUp); try await settle()
+        XCTAssertEqual(canvas.selectedIDs, ["choose", "heading"])
+
+        let dragStart = CGPoint(x: 200 * scale, y: 190 * scale)
+        let dragEnd = CGPoint(x: (200 + 16) * scale, y: (190 + 24) * scale)
+        canvas.mouseDown(with: try event(.leftMouseDown, point: dragStart, in: canvas))
+        canvas.mouseDragged(with: try event(.leftMouseDragged, point: dragEnd, in: canvas))
+        canvas.mouseUp(with: try event(.leftMouseUp, point: dragEnd, in: canvas)); try await settle()
+        XCTAssertEqual(canvas.page?.elements.first { $0.id == "choose" }?.box.prefix(2).map { $0 }, [136, 164])
+        XCTAssertEqual(canvas.page?.elements.first { $0.id == "heading" }?.box.prefix(2).map { $0 }, [816, 144])
+        studio.undoFocused(); try await settle()
+        XCTAssertEqual(canvas.page?.elements.first { $0.id == "choose" }?.box.prefix(2).map { $0 }, [120, 140])
+        XCTAssertEqual(canvas.page?.elements.first { $0.id == "heading" }?.box.prefix(2).map { $0 }, [800, 120])
+
+        // 3. Arrow-key nudge right by 8px
+        let rightArrow = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: 124))
+        canvas.keyDown(with: rightArrow); try await settle()
+        XCTAssertEqual(canvas.page?.elements.first { $0.id == "choose" }?.box[0], 128)
+        XCTAssertEqual(canvas.page?.elements.first { $0.id == "heading" }?.box[0], 808)
+    }
 }
 #endif

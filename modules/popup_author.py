@@ -1,5 +1,5 @@
 """Experimental 2D HDMV pop-up authoring, using an out-of-mux IG subpath.
-Only plain single-item 1080p24/23.976 playlists are accepted. Never modifies A/V.
+Only plain single-item AVC 1080p24/23.976 or 1080i29.97 playlists are accepted. Never modifies A/V.
 Not hardware-certified. Call on a newly generated BDMV, not an original disc.
 """
 import struct
@@ -8,6 +8,8 @@ from modules.mpls.mpls_generator import build_menu_mpls, _stream_entry, _stream_
 from modules.igs.layout import MenuButtonSpec
 from modules.igs.segments import build_set_stream_cmd, build_set_button_page_cmd
 from modules.bdmv.movie_object_generator import make_hdmv_cmd, cmd_jump_title
+
+POPUP_VIDEO_RATES = {0x61: 23.976, 0x62: 24.0, 0x44: 29.97}
 
 
 def unpack(fmt, data, offset): return struct.unpack_from(fmt,data,offset)
@@ -35,8 +37,8 @@ def plain_playlist(raw):
         p+=1+stn[p]
         if p>=len(stn) or stn[p]<1 or p+1+stn[p]>len(stn): raise ValueError('Invalid stream attributes')
         attrs.append(stn[p+1:p+1+stn[p]]); p+=1+stn[p]
-    if p!=len(stn) or len(attrs[0])<2 or attrs[0][0]!=0x1b or attrs[0][1] not in (0x61,0x62):
-        raise ValueError('Pilot supports only AVC 1080p23.976/24')
+    if p!=len(stn) or len(attrs[0])<2 or attrs[0][0]!=0x1b or attrs[0][1] not in POPUP_VIDEO_RATES:
+        raise ValueError('Pilot supports only AVC 1080p23.976/24 or 1080i29.97')
     start,end=unpack('>II',item,12)
     if end<=start: raise ValueError('Invalid clip duration')
     marks=raw[mark:]; nmarks=unpack('>H',marks,4)[0]
@@ -50,7 +52,7 @@ def plain_playlist(raw):
 def attach_popup(raw, clip_id, lang='eng'):
     if len(clip_id)!=5 or not clip_id.isascii() or not clip_id.isdigit(): raise ValueError('Invalid clip ID')
     pl,mark,item,stn,start,end,attr,marks=plain_playlist(raw)
-    fps=24.0 if attr==0x62 else 23.976
+    fps=POPUP_VIDEO_RATES[attr]
     reference=build_menu_mpls(bg_clip_id=item[:5].decode('ascii'),igs_clip_id=clip_id,
         duration_sec=(end-start)/45000,fps=fps,pts_in=start,lang=lang)
     a,b,_=unpack('>III',reference,8); end_item=a+12+unpack('>H',reference,a+10)[0]
@@ -129,7 +131,7 @@ def install_popups(bdmv_dir, title_names, style, lang='eng', enabled=None, scrip
                 specs=popup_pages(pl,title_names,style,enabled)
             stream=temp/f'{cid}.m2ts'; clpi=temp/f'{cid}.clpi'; playlist=temp/src.name
             generate_menu_subclip(output_m2ts_path=str(stream),output_clpi_path=str(clpi),pages_specs=specs,
-                duration_sec=(end-start)/45000,fps=24 if attr==0x62 else 23.976,lang=lang,pts_start_45k=start,popup=True)
+                duration_sec=(end-start)/45000,fps=POPUP_VIDEO_RATES[attr],lang=lang,pts_start_45k=start,popup=True)
             playlist.write_bytes(attach_popup(raw,cid,lang)); parsed=read_playlist(str(playlist),n)
             if parsed.items[0].streams[:-1]!=pl.items[0].streams or parsed.marks!=pl.marks or parsed.subpaths[0].clips!=[cid]: raise ValueError('Popup patch verification failed')
             if read_composition(str(stream),0x1400).ui_model!=1: raise ValueError('Not a popup IG stream')

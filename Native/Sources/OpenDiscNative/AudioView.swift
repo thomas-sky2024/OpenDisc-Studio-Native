@@ -23,12 +23,15 @@ struct AudioView: View {
                     let files = s.choose(multiple: true, ext: "wav")
                     guard !files.isEmpty else { return }
                     var p = AudioCDProject(); p.tracks = files.map { AudioCDTrack(source: $0.path, title: $0.deletingPathExtension().lastPathComponent) }
+                    s.cdHistory.reset()
                     project = p; selected = 0; dirty = true; s.cd = nil; overview = "Validate the layout before export."
                 }
                 Button("Save Copy…") {
                     guard let project, let u = s.saveURL(project.title+".cdproj") else { return }
                     do { try project.saveNew(u); s.cd = u; dirty = false } catch { s.log = error.localizedDescription; s.showLog = true }
                 }.disabled(project == nil)
+                Button("Undo") { s.undoCD(false) }.disabled(!s.cdHistory.canUndo)
+                Button("Redo") { s.undoCD(true) }.disabled(!s.cdHistory.canRedo)
                 Spacer()
                 Picker("Format", selection: $format) { ForEach(["bin", "wav", "both"], id: \.self) { Text($0.uppercased()).tag($0) } }.frame(width: 170)
             }.disabled(s.busy)
@@ -95,6 +98,7 @@ struct AudioView: View {
             }
         }.padding(24).onAppear { if project == nil, let cd = s.cd { load(cd) } }
             .onChange(of: selected) { _, _ in waveform = nil }
+            .onChange(of: s.cdProject) { old, new in s.cdHistory.record(from: old, to: new) }
     }
     private func binding<T>(_ key: WritableKeyPath<AudioCDProject, T>) -> Binding<T> {
         Binding(get: { project![keyPath: key] }, set: { project?[keyPath: key] = $0; dirty = true })
@@ -102,7 +106,7 @@ struct AudioView: View {
     private func track<T>(_ key: WritableKeyPath<AudioCDTrack, T>, at index: Int) -> Binding<T> {
         Binding(get: { project!.tracks[index][keyPath: key] }, set: { if project?.tracks.indices.contains(index) == true { project?.tracks[index][keyPath: key] = $0; dirty = true } })
     }
-    private func load(_ url: URL) { do { project = try AudioCDProject.load(url); s.cd = url; dirty = false; selected = project?.tracks.isEmpty == false ? 0 : nil; overview = "Validate the layout before export." } catch { s.log = error.localizedDescription; s.showLog = true } }
+    private func load(_ url: URL) { do { s.cdHistory.reset(); project = try AudioCDProject.load(url); s.cd = url; dirty = false; selected = project?.tracks.isEmpty == false ? 0 : nil; overview = "Validate the layout before export." } catch { s.log = error.localizedDescription; s.showLog = true } }
     private func allowSwitch() -> Bool {
         guard dirty else { return true }
         let a = NSAlert(); a.messageText = "Keep editing this album?"; a.informativeText = "Save a copy to retain your layout changes."

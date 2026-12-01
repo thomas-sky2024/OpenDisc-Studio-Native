@@ -36,17 +36,22 @@ enum Workspace: String, CaseIterable, Identifiable {
     @Published var cdSelection: Int?
     @Published var cdDirty = false
     @Published var cdOverview = ""
+    @Published var cdHistory = AudioCDHistory()
     @Published var jobs: [StudioJob] = []
+    @Published var priorJobs: [StudioJob] = []
     @Published var pendingJobs: [PendingStudioJob] = []
+    let jobStore: JobHistoryStore
     var jobTask: Task<Void, Never>?
     var activeJob: UUID?
-    init() {
+    init(jobStore: JobHistoryStore = .shared) {
+        self.jobStore = jobStore
         let env = ProcessInfo.processInfo.environment, defaults = UserDefaults.standard
         let config = RuntimeDiscovery.configuration(environment: env,
             savedRoot: defaults.string(forKey: "native.n2.root"), savedPython: defaults.string(forKey: "native.python"),
             executable: Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0]),
             resources: Bundle.main.resourceURL, workingDirectory: URL(fileURLWithPath: FileManager.default.currentDirectoryPath))
         root = config.root.path; python = config.python.path
+        priorJobs = jobStore.load()
     }
     func saveSettings() { UserDefaults.standard.set(root, forKey: "native.n2.root"); UserDefaults.standard.set(python, forKey: "native.python") }
     func run(_ cmd: EngineCommand, name: String, onSuccess: @escaping (String)->Void = {_ in}) {
@@ -70,8 +75,9 @@ enum Workspace: String, CaseIterable, Identifiable {
         }, onSuccess: onSuccess)
     }
     private func enqueue(id: UUID = UUID(), name: String, operation: @escaping @Sendable () async throws -> String, onSuccess: @escaping (String) -> Void) {
-        if jobs.count > 100 { jobs.removeAll { ["Completed", "Failed", "Cancelled", "Removed"].contains($0.state) } }
+        if jobs.count > 100 { jobs.removeAll { ["Completed", "Failed", "Cancelled", "Removed", "Interrupted"].contains($0.state) } }
         jobs.append(StudioJob(id: id, name: name, state: "Queued"))
+        jobStore.save(priorJobs + jobs)
         pendingJobs.append(PendingStudioJob(id: id, name: name, operation: operation, success: onSuccess))
         startNextJob()
     }
@@ -95,7 +101,17 @@ enum Workspace: String, CaseIterable, Identifiable {
             startNextJob()
         }
     }
-    private func setJob(_ id: UUID, _ state: String) { if let i = jobs.firstIndex(where: { $0.id == id }) { jobs[i].state = state } }
+    private func setJob(_ id: UUID, _ state: String) {
+        if let i = jobs.firstIndex(where: { $0.id == id }) {
+            jobs[i].state = state
+            jobStore.save(priorJobs + jobs)
+        }
+    }
+    func clearFinishedJobs() {
+        jobs.removeAll { $0.state != "Running" && $0.state != "Queued" }
+        priorJobs.removeAll()
+        jobStore.save(jobs)
+    }
     func cancelCurrentJob() { jobTask?.cancel(); status = "Cancelling…" }
     func removeQueued(_ id: UUID) { pendingJobs.removeAll { $0.id == id }; setJob(id, "Removed") }
     func openProject(_ url: URL, revision: Bool = false, loaded: @escaping () -> Void = {}) {
@@ -162,11 +178,21 @@ enum Workspace: String, CaseIterable, Identifiable {
         guard let url = redo ? history.redoURL : history.undoURL else { return }
         openProject(url, revision: true) { if redo { self.history.redo() } else { self.history.undo() } }
     }
+    func undoCD(_ redo: Bool = false) {
+        guard let current = cdProject, let next = cdHistory.restore(current: current, redo: redo) else { return }
+        cdProject = next
+        if let cdSelection, !next.tracks.indices.contains(cdSelection) {
+            self.cdSelection = next.tracks.isEmpty ? nil : next.tracks.count - 1
+        }
+        cdDirty = true
+    }
     var visualDesignerUndo: ((Bool) -> Void)?
     func undoFocused(_ redo: Bool = false) {
-        if let text = NSApp.keyWindow?.firstResponder as? NSTextView, let manager = text.undoManager {
+        if let text = NSApp.keyWindow?.firstResponder as? NSTextView, let manager = text.undoManager,
+           (redo ? manager.canRedo : manager.canUndo) {
             if redo { manager.redo() } else { manager.undo() }
         } else if let visualDesignerUndo { visualDesignerUndo(redo) }
+        else if workspace == .audio { undoCD(redo) }
         else { undoProject(redo) }
     }
     func canClose() -> Bool {

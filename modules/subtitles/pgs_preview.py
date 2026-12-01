@@ -8,10 +8,10 @@ import hashlib
 import io
 import struct
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from modules.igs.rle import decode_rle
-from modules.subtitles.style import normalize_style, styled_cues
-from modules.subtitles.srt_to_sup import build_sup_cue_bytes
+from modules.subtitles.style import normalize_style, styled_cues, font_path
+from modules.subtitles.srt_to_sup import build_sup_cue_bytes, has_cjk, measure_subtitle_layout
 
 
 def decode_sample(data):
@@ -87,6 +87,20 @@ def preview_subtitle(project, film_id, data):
     png = io.BytesIO(); decode_sample(sup).save(png, format='PNG')
     if source_digest(track.path) != digest:
         raise ValueError('The SRT changed. Preview again.')
+    draw = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
+    base_font = None if style['font'] == 'noto' else ImageFont.truetype(font_path(style), style['font_size'])
+    noto_font = ImageFont.truetype(font_path(style), style['font_size']) if style['font'] == 'noto' else None
+    wrapped_count = 0
+    overflow_cues = []
+    for i, (_, _, cue_text) in enumerate(cues):
+        cue_font = base_font if base_font is not None else (None if has_cjk(cue_text) else noto_font)
+        _, _, _, _, _, _, _, _, wrapped, fits = measure_subtitle_layout(cue_text, style, font=cue_font, draw=draw)
+        if wrapped:
+            wrapped_count += 1
+        if not fits:
+            overflow_cues.append(i)
     return dict(style=style, digest=digest, cue=index, image=base64.b64encode(png.getvalue()).decode(),
                 cues=[dict(id=i, start=a, end=b, text=t) for i,(a,b,t) in enumerate(cues)],
+                wrapped_count=wrapped_count,
+                overflow_cues=overflow_cues,
                 warnings=['PGS bitmap readback only; physical player playback is unverified.'])

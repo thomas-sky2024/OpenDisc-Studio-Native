@@ -76,6 +76,11 @@ final class VisualDraftStoreTests: XCTestCase {
         _ = try await store.save(document:fixture(),project:a,source:source,needsExport:true)
         let none=try await store.latest(project:a,source:nil);XCTAssertNil(none)
         let matches=await store.recoverable(project:b,filmIDs:["film"]);XCTAssertEqual(matches.count,1)
+        let added=await store.recoverable(project:b,filmIDs:["film","new-film"])
+        XCTAssertEqual(added.count,1,"Adding a title in a project revision must not hide its saved draft")
+        var updated=try XCTUnwrap(added.first).document
+        XCTAssertEqual(try updated.includeNewFilms(from:[.init(id:"title:film",label:"Film"),.init(id:"title:new-film",label:"New")]),["new-film"])
+        XCTAssertEqual(updated.pages,try fixture().pages)
         let different=await store.recoverable(project:b,filmIDs:["other"]);XCTAssertTrue(different.isEmpty)
     }
 

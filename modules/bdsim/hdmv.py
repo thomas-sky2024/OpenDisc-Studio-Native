@@ -250,6 +250,24 @@ class Registers:
 Report = Callable[[str, str, str], None]   # (Stufe, Code, Text)
 
 
+class _DeferredRandom:
+    """Keep the exact fork seed without allocating an unused MT state per edge."""
+    def __init__(self, seed):
+        self.seed = seed
+        self.value = None
+
+    def _get(self):
+        if self.value is None:
+            self.value = random.Random(self.seed)
+        return self.value
+
+    def random(self):
+        return self._get().random()
+
+    def randint(self, a, b):
+        return self._get().randint(a, b)
+
+
 class Machine:
     """
     HDMV-Maschine. Führt MovieObjects oder – im Menü – die Befehle eines Buttons aus.
@@ -283,7 +301,7 @@ class Machine:
         m.__dict__.update(self.__dict__)
         m.regs = self.regs.copy()
         m.log = list(self.log)
-        m._rng = random.Random(self._rng.random())
+        m._rng = _DeferredRandom(self._rng.random())
         return m
 
     def snapshot(self, ignore: frozenset = frozenset()) -> Tuple:
