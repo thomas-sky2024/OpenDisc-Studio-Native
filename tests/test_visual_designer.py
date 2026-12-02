@@ -281,4 +281,24 @@ class VisualMenuTests(unittest.TestCase):
         activated=Image.open(self.root/'compiled'/button['images']['activated']).convert('RGBA')
         self.assertNotEqual(selected.tobytes(),activated.tobytes())
 
+    def test_opening_succeeds_after_replacing_audio_track_while_save_stays_strict(self):
+        design=seed(self.project)
+        design['node_positions']={'menu:main':[120,240],'audio:film-a:audio-a':[500,300]}
+        source=self.root/'source';save_design(design,self.project,source)
+        self.project.films[0].audio_tracks[0].id='audio-new'
+        self.project.films[0].audio_tracks[0].lang='vie'
+        reopened=load_design(self.project,source)
+        current_targets=targets(self.project)
+        self.assertTrue(any(row['id']=='audio:film-a:audio-new' for row in current_targets))
+        self.assertFalse(any(row['id']=='audio:film-a:audio-a' for row in current_targets))
+        with self.assertRaises(ValueError):
+            save_design(reopened,self.project,self.root/'broken-out')
+        reopened['node_positions']={'menu:main':[120,240]}
+        for page in reopened['pages']:
+            for item in page['elements']:
+                if item.get('action')=='audio:film-a:audio-a':
+                    item['action']='audio:film-a:audio-new'
+        save_design(reopened,self.project,self.root/'fixed-out')
+        self.assertTrue((self.root/'fixed-out/visual-design.json').is_file())
+
 if __name__=='__main__':unittest.main()

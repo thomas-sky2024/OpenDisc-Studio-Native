@@ -35,7 +35,7 @@ import StudioCore
             Text("Keyboard acceptance check · no user project is opened")
                 .frame(width:900,height:500)
                 .sheet(isPresented:$presented) {
-                    VisualMenuDesigner(studio:studio,project:FileManager.default.temporaryDirectory.appendingPathComponent("OpenDisc-Keyboard-Check.bdproj"),source:nil,initialSession:session,initialWorkspace:"layout")
+                    VisualMenuDesigner(studio:studio,project:FileManager.default.temporaryDirectory.appendingPathComponent("OpenDisc-Keyboard-Check.bdproj"),source:nil,initialSession:session)
                 }
         }
     }

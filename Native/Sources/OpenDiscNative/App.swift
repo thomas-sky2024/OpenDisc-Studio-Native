@@ -24,7 +24,7 @@ enum Workspace: String, CaseIterable, Identifiable {
     var visualDesignerFlush: (() async -> Bool)?
     var visualDesignerCanClose: (() -> Bool)?
     func saveFocused() { if let save = visualDesignerSave { save() } else { saveCode() } }
-    @Published var source: URL?; @Published var build: URL?; @Published var compiled: URL?
+    @Published var source: URL?; @Published var build: URL?; @Published var builtForProject: URL?; @Published var compiled: URL?
     @Published var files: [URL] = []; @Published var selectedFile: URL?; @Published var code = ""; @Published var dirty = false
     var loadedCode = ""
     @Published var previews: [URL] = []; @Published var preview: URL?; @Published var compiledModel: CompiledMenuModel?
@@ -277,7 +277,7 @@ enum Workspace: String, CaseIterable, Identifiable {
             recent.removeAll { $0 == dir.path };recent.insert(dir.path,at:0)
             UserDefaults.standard.set(Array(recent.prefix(12)),forKey:"native.visual.sources")
         }
-        source = dir; files = []; selectedFile = nil; code = ""; previews = []; preview = nil; build = nil; compiled = nil; compiledModel = nil
+        source = dir; files = []; selectedFile = nil; code = ""; previews = []; preview = nil; build = nil; builtForProject = nil; compiled = nil; compiledModel = nil
         // Only edit regular source files inside the selected root, no symlinks.
         let root = dir.resolvingSymlinksInPath().standardizedFileURL.path
         if let e = FileManager.default.enumerator(at: dir, includingPropertiesForKeys: [.isRegularFileKey,.isSymbolicLinkKey], options: [.skipsHiddenFiles,.skipsPackageDescendants]) {
@@ -299,7 +299,7 @@ enum Workspace: String, CaseIterable, Identifiable {
         do {
             guard try String(contentsOf: selectedFile, encoding: .utf8) == loadedCode else { throw EngineError.invalid("Source changed on disk. Preserve your edits and reopen the file before saving.") }
             guard code.utf8.count <= 1_000_000 else { throw EngineError.invalid("Source exceeds the editor's 1 MB limit") }
-            try code.write(to: selectedFile, atomically: true, encoding: .utf8); loadedCode = code; dirty = false; status = "Source saved — rebuild required"; build = nil; compiled = nil; compiledModel = nil; previews = []; preview = nil
+            try code.write(to: selectedFile, atomically: true, encoding: .utf8); loadedCode = code; dirty = false; status = "Source saved — rebuild required"; build = nil; builtForProject = nil; compiled = nil; compiledModel = nil; previews = []; preview = nil
         }
         catch { status = error.localizedDescription }
     }
@@ -314,7 +314,7 @@ enum Workspace: String, CaseIterable, Identifiable {
         } catch { status = error.localizedDescription }
     }
     func loadBuild(_ dir: URL) {
-        build = dir; compiled = dir.appendingPathComponent("compiled.bdproj"); previews = []; compiledModel = (try? Data(contentsOf:dir.appendingPathComponent("menu-model.json"))).flatMap { try? JSONDecoder().decode(CompiledMenuModel.self,from:$0) }
+        build = dir; builtForProject = project; compiled = dir.appendingPathComponent("compiled.bdproj"); previews = []; compiledModel = (try? Data(contentsOf:dir.appendingPathComponent("menu-model.json"))).flatMap { try? JSONDecoder().decode(CompiledMenuModel.self,from:$0) }
         if let e = FileManager.default.enumerator(at: dir, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) { for case let u as URL in e where u.lastPathComponent == "hdmv-preview.png" || u.lastPathComponent == "preview.png" { previews.append(u) } }
         previews.sort { $0.path < $1.path }; preview = previews.first(where: {$0.lastPathComponent == "hdmv-preview.png"}) ?? previews.first
     }

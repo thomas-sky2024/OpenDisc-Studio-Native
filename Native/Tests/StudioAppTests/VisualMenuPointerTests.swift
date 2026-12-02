@@ -20,9 +20,9 @@ final class VisualMenuPointerTests: XCTestCase {
         detail.elements += [chapter,back];session.document.pages.append(detail)
         return session
     }
-    @MainActor private func host(_ workspace:String,studio:Studio,store:VisualDraftStore? = nil) async throws -> (NSWindow,NSHostingView<VisualMenuDesigner>) {
+    @MainActor private func host(studio:Studio,store:VisualDraftStore? = nil) async throws -> (NSWindow,NSHostingView<VisualMenuDesigner>) {
         _ = NSApplication.shared
-        let view=NSHostingView(rootView:VisualMenuDesigner(studio:studio,project:URL(fileURLWithPath:"/tmp/pointer-fixture.bdproj"),source:nil,initialSession:try fixture(),initialWorkspace:workspace,draftStore:store))
+        let view=NSHostingView(rootView:VisualMenuDesigner(studio:studio,project:URL(fileURLWithPath:"/tmp/pointer-fixture.bdproj"),source:nil,initialSession:try fixture(),draftStore:store))
         let window=NSWindow(contentRect:NSRect(x:0,y:0,width:1140,height:720),styleMask:[.borderless],backing:.buffered,defer:false)
         window.isReleasedWhenClosed=false;window.contentView=view
         view.layoutSubtreeIfNeeded();try await settle();view.layoutSubtreeIfNeeded()
@@ -48,7 +48,7 @@ final class VisualMenuPointerTests: XCTestCase {
         try XCTUnwrap(bitmap.representation(using:.png,properties:[:])).write(to:directory.appendingPathComponent(name+".png"))
     }
     @MainActor func testCanvasClicksSelectSeparateButtonHeadingAndNoteInspectors() async throws {
-        let (window,host)=try await host("layout",studio:Studio());defer { window.close() }
+        let (window,host)=try await host(studio:Studio());defer { window.close() }
         let canvas=try XCTUnwrap(all(host).compactMap { $0 as? VisualCanvasHitView }.first)
         try click(canvas,900,160);try await settle()
         XCTAssertTrue(all(host).contains { ($0 as? NSTextView)?.string=="CCC" },"Heading click must reveal its text inspector")
@@ -59,26 +59,23 @@ final class VisualMenuPointerTests: XCTestCase {
         XCTAssertNotNil(NSFont(name:"NotoSans-Regular",size:24),"Draft must register the same bundled family used by export")
         try snapshot(host,name:"layout-selection-font-colors")
     }
-    @MainActor func testNativePageNameEditingUpdatesHeadingAndGraphWithoutChangingID() async throws {
-        let studio=Studio();let (window,host)=try await host("connections",studio:studio);defer { window.close() }
-        let canvas=try XCTUnwrap(all(host).compactMap { $0 as? VisualGraphCanvas }.first)
-        let node=try XCTUnwrap(canvas.graph?.nodes.first { $0.id=="menu:main" })
-        let point=CGPoint(x:(node.x+100)*canvas.zoom,y:(node.y+20)*canvas.zoom)
-        canvas.mouseDown(with:try event(.leftMouseDown,point:point,in:canvas));canvas.mouseUp(with:try event(.leftMouseUp,point:point,in:canvas));try await settle()
+    @MainActor func testNativePageNameEditingUpdatesHeadingWithoutChangingID() async throws {
+        let studio=Studio();let (window,host)=try await host(studio:studio);defer { window.close() }
+        let canvas=try XCTUnwrap(all(host).compactMap { $0 as? VisualCanvasHitView }.first)
         let name=try XCTUnwrap(all(host).compactMap { $0 as? NSTextField }.first { $0.placeholderString=="Page name" })
         name.stringValue="Bộ sưu tập mới"
         name.delegate?.controlTextDidChange?(Notification(name:NSControl.textDidChangeNotification,object:name));try await settle()
-        XCTAssertEqual(canvas.graph?.nodes.first { $0.id=="menu:main" }?.title,"Bộ sưu tập mới")
         let heading=try XCTUnwrap(all(host).compactMap { $0 as? NSTextField }.first { $0.placeholderString=="Heading on screen" })
         XCTAssertEqual(heading.stringValue,"Bộ sưu tập mới")
-        XCTAssertTrue(canvas.graph?.edges.contains { $0.source=="menu:main" && $0.target=="menu:detail" } == true)
+        XCTAssertEqual(canvas.page?.id,"main")
+        XCTAssertEqual(canvas.page?.elements.first { $0.id=="choose" }?.action,"menu:detail")
     }
 
     @MainActor func testAutosaveAndCommandSRetainLatestTextAcrossEditorHosts() async throws {
         let root=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at:root) }
         let store=VisualDraftStore(root:root),studio=Studio()
-        let (window,host)=try await host("layout",studio:studio,store:store)
+        let (window,host)=try await host(studio:studio,store:store)
         let canvas=try XCTUnwrap(all(host).compactMap { $0 as? VisualCanvasHitView }.first)
         try click(canvas,900,160);try await settle()
         let editor=try XCTUnwrap(all(host).compactMap { $0 as? NSTextView }.first { $0.string=="CCC" })
@@ -92,7 +89,7 @@ final class VisualMenuPointerTests: XCTestCase {
         XCTAssertTrue(studio.visualSourceNeedsExport);XCTAssertTrue(studio.visualDesignerCanClose?() ?? false)
         window.close()
         // Opening a fresh editor must show recovery, never autosave its older scaffold over the draft.
-        let (second,secondHost)=try await self.host("layout",studio:Studio(),store:store)
+        let (second,secondHost)=try await self.host(studio:Studio(),store:store)
         defer { second.close() }
         try await Task.sleep(nanoseconds:550_000_000)
         XCTAssertTrue(all(secondHost).compactMap { $0 as? VisualCanvasHitView }.isEmpty,"Recovery choice must precede showing the older design")
@@ -101,7 +98,7 @@ final class VisualMenuPointerTests: XCTestCase {
     }
 
     @MainActor func testPointerDragIsOneUndoAndRedo() async throws {
-        let studio=Studio();let (window,host)=try await host("layout",studio:studio);defer { window.close() }
+        let studio=Studio();let (window,host)=try await host(studio:studio);defer { window.close() }
         let canvas=try XCTUnwrap(all(host).compactMap { $0 as? VisualCanvasHitView }.first)
         let scale=canvas.bounds.width/1920
         let start=CGPoint(x:200*scale,y:190*scale);let end=CGPoint(x:248*scale,y:214*scale)
@@ -112,37 +109,22 @@ final class VisualMenuPointerTests: XCTestCase {
         studio.undoFocused();try await settle();XCTAssertEqual(canvas.page?.elements.first?.box,[120,140,560,104])
         studio.undoFocused(true);try await settle();XCTAssertEqual(canvas.page?.elements.first?.box,[168,164,560,104])
     }
-    @MainActor func testGraphWireUpdatesSameDocumentAndUndoRestoresIt() async throws {
-        let studio=Studio();let (window,host)=try await host("connections",studio:studio);defer { window.close() }
-        let canvas=try XCTUnwrap(all(host).compactMap { $0 as? VisualGraphCanvas }.first)
-        let graph=try XCTUnwrap(canvas.graph)
-        let source=try XCTUnwrap(graph.nodes.first { $0.id=="menu:main" })
-        let destination=try XCTUnwrap(graph.nodes.first { $0.id=="title:film-b" })
-        let from=source.output("choose");let to=destination.input
-        let start=CGPoint(x:from.x*canvas.zoom,y:from.y*canvas.zoom);let end=CGPoint(x:to.x*canvas.zoom,y:to.y*canvas.zoom)
-        XCTAssertTrue(host.hitTest(canvas.convert(start,to:host.superview)) === canvas,"Node ports must receive pointer events through the scroll view")
-        canvas.mouseDown(with:try event(.leftMouseDown,point:start,in:canvas))
-        canvas.mouseDragged(with:try event(.leftMouseDragged,point:end,in:canvas))
-        canvas.mouseUp(with:try event(.leftMouseUp,point:end,in:canvas));try await settle()
-        XCTAssertTrue(canvas.graph?.edges.contains { $0.source=="menu:main" && $0.port=="choose" && $0.target=="title:film-b" } == true)
+    @MainActor func testDuplicateDeleteAndUndoInLayoutCanvas() async throws {
+        let studio=Studio();let (window,host)=try await host(studio:studio);defer { window.close() }
+        let canvas=try XCTUnwrap(all(host).compactMap { $0 as? VisualCanvasHitView }.first)
+        try click(canvas,200,190);try await settle()
+        let initialCount=canvas.page?.elements.count ?? 0
+        let dupEvent=try XCTUnwrap(NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:[.command],timestamp:0,windowNumber:window.windowNumber,context:nil,characters:"d",charactersIgnoringModifiers:"d",isARepeat:false,keyCode:2))
+        canvas.keyDown(with:dupEvent);try await settle()
+        XCTAssertEqual(canvas.page?.elements.count,initialCount+1)
+        let delEvent=try XCTUnwrap(NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:[],timestamp:0,windowNumber:window.windowNumber,context:nil,characters:"",charactersIgnoringModifiers:"",isARepeat:false,keyCode:51))
+        canvas.keyDown(with:delEvent);try await settle()
+        XCTAssertEqual(canvas.page?.elements.count,initialCount)
         studio.undoFocused();try await settle()
-        XCTAssertTrue(canvas.graph?.edges.contains { $0.source=="menu:main" && $0.port=="choose" && $0.target=="menu:detail" } == true)
-        try snapshot(host,name:"node-connections")
-        try snapshot(canvas,name:"node-canvas")
-    }
-    @MainActor func testGraphHeaderDragPersistsPositionWithoutRewiring() async throws {
-        let studio=Studio();let (window,host)=try await host("connections",studio:studio);defer { window.close() }
-        let canvas=try XCTUnwrap(all(host).compactMap { $0 as? VisualGraphCanvas }.first)
-        let node=try XCTUnwrap(canvas.graph?.nodes.first { $0.id=="menu:main" })
-        let start=CGPoint(x:(node.x+100)*canvas.zoom,y:(node.y+20)*canvas.zoom)
-        let end=CGPoint(x:start.x+64*canvas.zoom,y:start.y+32*canvas.zoom)
-        canvas.mouseDown(with:try event(.leftMouseDown,point:start,in:canvas));canvas.mouseDragged(with:try event(.leftMouseDragged,point:end,in:canvas));canvas.mouseUp(with:try event(.leftMouseUp,point:end,in:canvas));try await settle()
-        XCTAssertEqual(canvas.graph?.nodes.first { $0.id==node.id }?.x,node.x+64)
-        XCTAssertTrue(canvas.graph?.edges.contains { $0.source=="menu:main" && $0.target=="menu:detail" } == true)
-        studio.undoFocused();try await settle();XCTAssertEqual(canvas.graph?.nodes.first { $0.id==node.id }?.x,node.x)
+        XCTAssertEqual(canvas.page?.elements.count,initialCount+1)
     }
     @MainActor func testResizeHandleAndMultiSelectGroupMoveAndNudge() async throws {
-        let studio = Studio(); let (window, host) = try await host("layout", studio: studio); defer { window.close() }
+        let studio = Studio(); let (window, host) = try await host(studio: studio); defer { window.close() }
         let canvas = try XCTUnwrap(all(host).compactMap { $0 as? VisualCanvasHitView }.first)
         let scale = canvas.bounds.width / 1920
 

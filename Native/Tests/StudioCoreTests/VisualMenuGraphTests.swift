@@ -112,4 +112,71 @@ final class VisualMenuGraphTests: XCTestCase {
         XCTAssertNil(dup.role)
         XCTAssertEqual(dup.box, [120, 164, 200, 80])
     }
+
+    func testReconcileStreamsAndSyncTrackPages() throws {
+        var doc = try fixture()
+        doc.pages[1].elements.append(
+            VisualMenuElement(id: "note", kind: "text", role: nil, label: "1 chapters · 1 audio · 0 subtitles", action: "", box: [120, 80, 600, 40], font_size: 24, font_family: nil, font_weight: nil, italic: nil, radius: 0, normal: doc.pages[1].elements[0].normal, selected: doc.pages[1].elements[0].selected, activated: doc.pages[1].elements[0].activated)
+        )
+        var tracksPage = doc.pages[1]
+        tracksPage.id = "tracks-1-1"
+        tracksPage.name = "Film A · Tracks"
+        var audioBtn = tracksPage.elements[1]
+        audioBtn.id = "track-1"
+        audioBtn.label = "Audio · ENG"
+        audioBtn.action = "audio:film-a:a1"
+        var brokenBtn = audioBtn
+        brokenBtn.id = "track-2"
+        brokenBtn.label = "Audio · JPN"
+        brokenBtn.action = "audio:film-a:removed"
+        tracksPage.elements = [tracksPage.elements[0], audioBtn, brokenBtn]
+        doc.pages.append(tracksPage)
+        doc.node_positions = ["menu:main": [128, 256], "audio:film-a:removed": [400, 400]]
+
+        let updatedTargets: [VisualMenuSession.Target] = [
+            .init(id: "title:film-a", label: "Play · Film A"),
+            .init(id: "title:film-b", label: "Play · Film B"),
+            .init(id: "audio:film-a:a1", label: "Film A · Audio · vie · a1"),
+            .init(id: "audio:film-a:a2", label: "Film A · Audio · eng · a2"),
+            .init(id: "audio:film-b:b1", label: "Film B · Audio · eng · b1")
+        ]
+        let summaryJSON = ##"{"name":"Test","profile":"bdmv","start":null,"films":[{"id":"film-a","name":"Film A","video":null,"end":null,"frameRate":null,"audio":2,"subtitles":0,"chapters":1,"audioItems":[{"id":"a1","path":"/a1.wav","lang":"vie"},{"id":"a2","path":"/a2.wav","lang":"eng"}],"subtitleItems":[],"chapterItems":[{"id":"c1","time":"00:00:00.000","name":null}]}],"menus":[]}"##
+        let summary = try JSONDecoder().decode(DiscSummary.self, from: Data(summaryJSON.utf8))
+
+        let report = doc.reconcileStreams(with: updatedTargets, films: summary.films)
+        XCTAssertEqual(report.brokenButtons, 1)
+        XCTAssertEqual(report.newStreamTargets, 2) // audio:film-a:a2 and audio:film-b:b1
+        XCTAssertEqual(doc.node_positions, ["menu:main": [128, 256]])
+        XCTAssertEqual(doc.pages[1].elements.first(where: { $0.id == "note" })?.label, "1 chapters · 2 audio · 0 subtitles")
+        XCTAssertEqual(doc.pages[2].elements.first(where: { $0.id == "track-1" })?.label, "Audio · VIE")
+
+        let synced = doc.syncTrackPages(from: updatedTargets)
+        XCTAssertEqual(synced, 1)
+        let trackActions = doc.pages[2].elements.filter { $0.kind == "button" }.map(\.action)
+        XCTAssertEqual(trackActions, ["audio:film-a:a1", "audio:film-a:a2"])
+        let afterSync = doc.streamSyncReport(with: updatedTargets)
+        XCTAssertEqual(afterSync.brokenButtons, 0)
+        XCTAssertEqual(afterSync.newStreamTargets, 1) // film-b track has no tracks page in fixture
+    }
+
+    func testCatalogCheckDetectsTrackAndLanguageChanges() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("catalog-check-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let catalog = #"[{"id":"title:film-a","label":"Play · Film A"},{"id":"audio:film-a:a1","label":"Film A · Audio · eng · a1"}]"#
+        try catalog.write(to: dir.appendingPathComponent("target-catalog.json"), atomically: true, encoding: .utf8)
+
+        let matchingJSON = ##"{"name":"Test","profile":"bdmv","start":null,"films":[{"id":"film-a","name":"Film A","video":null,"end":null,"frameRate":null,"audio":1,"subtitles":0,"chapters":0,"audioItems":[{"id":"a1","path":"/a1.wav","lang":"eng"}],"subtitleItems":[],"chapterItems":[]}],"menus":[]}"##
+        let matching = try JSONDecoder().decode(DiscSummary.self, from: Data(matchingJSON.utf8))
+        XCTAssertNil(VisualMenuCatalogCheck.outOfSyncSummary(source: dir, summary: matching))
+
+        let langChangedJSON = ##"{"name":"Test","profile":"bdmv","start":null,"films":[{"id":"film-a","name":"Film A","video":null,"end":null,"frameRate":null,"audio":1,"subtitles":0,"chapters":0,"audioItems":[{"id":"a1","path":"/a1.wav","lang":"vie"}],"subtitleItems":[],"chapterItems":[]}],"menus":[]}"##
+        let langChanged = try JSONDecoder().decode(DiscSummary.self, from: Data(langChangedJSON.utf8))
+        XCTAssertNotNil(VisualMenuCatalogCheck.outOfSyncSummary(source: dir, summary: langChanged))
+
+        let trackReplacedJSON = ##"{"name":"Test","profile":"bdmv","start":null,"films":[{"id":"film-a","name":"Film A","video":null,"end":null,"frameRate":null,"audio":1,"subtitles":0,"chapters":0,"audioItems":[{"id":"a2","path":"/a2.wav","lang":"eng"}],"subtitleItems":[],"chapterItems":[]}],"menus":[]}"##
+        let trackReplaced = try JSONDecoder().decode(DiscSummary.self, from: Data(trackReplacedJSON.utf8))
+        XCTAssertNotNil(VisualMenuCatalogCheck.outOfSyncSummary(source: dir, summary: trackReplaced))
+    }
 }

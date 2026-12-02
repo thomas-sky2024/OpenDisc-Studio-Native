@@ -83,6 +83,22 @@ struct MenuView: View {
                     Spacer();Button("Resume Draft") { presentVisual(source:s.visualDraftOrigin) }
                 }.padding(8).background(.quaternary)
             }
+            if let source = s.source, let summary = s.summary,
+               FileManager.default.fileExists(atPath: source.appendingPathComponent("visual-design.json").path),
+               let syncIssue = VisualMenuCatalogCheck.outOfSyncSummary(source: source, summary: summary) {
+                HStack {
+                    Label("\(syncIssue) Click Edit Visual… to sync, then Export Source.", systemImage: "arrow.triangle.2.circlepath.circle.fill")
+                        .font(.callout).foregroundStyle(.orange)
+                    Spacer()
+                    Button("Edit Visual…") { presentVisual(source: source) }
+                        .disabled(s.project == nil || s.busy || s.dirty)
+                }.padding(8).background(.quaternary)
+            } else if s.build != nil && s.builtForProject != s.project {
+                HStack {
+                    Label("Project changed since the last Build + Test. Rebuild to refresh compiled menus.", systemImage: "exclamationmark.triangle")
+                        .font(.callout).foregroundStyle(.orange)
+                }.padding(8).background(.quaternary)
+            }
             HStack {
                 Picker("Template", selection: $template) { ForEach(["concert", "cinema", "minimal"], id: \.self) { Text($0.capitalized).tag($0) } }.frame(width: 190)
                 Toggle("Pop-up", isOn: $popup)

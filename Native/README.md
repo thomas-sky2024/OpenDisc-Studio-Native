@@ -1,10 +1,10 @@
-# OpenDisc Studio Native 0.4.8 (development)
+# OpenDisc Studio Native 0.4.9
 
 SwiftUI + AppKit frontend for Apple Silicon, built and tested using the macOS 27.2 SDK. The retained Python S engine remains the authoring reference. Swift modules are introduced with differential tests. GPL-3.0; no MCP, physical burning UI or automatic main video/audio encoding.
 
 ## Build and run
 
-For interactive editing, open the `.app` from Finder. This session's latest standalone artifact is `Native/dist/0.4.8-lpcm-fix/OpenDisc Studio Native.app`; no new DMG was requested. A bare SwiftPM process was observed with prohibited activation and could leave keyboard input in Terminal. Version 0.4.1 configures regular activation during launch; macOS may still decline a background activation request. Click the app's window/Dock icon to bring it forward. Existing running processes must be relaunched to use new code.
+For interactive editing, open the `.app` from Finder. This session's latest standalone artifact is `Native/dist/0.4.9-menu-sync/OpenDisc Studio Native.app`; no new DMG was requested. A bare SwiftPM process was observed with prohibited activation and could leave keyboard input in Terminal. Version 0.4.1 configures regular activation during launch; macOS may still decline a background activation request. Click the app's window/Dock icon to bring it forward. Existing running processes must be relaunched to use new code.
 
 
 From the repository root, install the declared Python dependencies and Playwright Chromium. For standalone packaging also install `Native/requirements-build.txt`.
@@ -116,3 +116,9 @@ The shared HDMV simulation budget is now 8,000,000 states. A two-film menu with 
 Script popups also accept plain single-PlayItem AVC1080i29.97 titles. Playlist patching retains the original video/audio/subtitle stream attributes, chapter marks and duration. The IG composition and its CLPI/SubPath timing use29.97 instead of the former24p-only fallback. Existing3D/multi-angle/secondary-stream/extension checks remain in force;1080i25 is not enabled by this change. Main video/audio are never retimed or encoded.
 
 Open a popup source through **Script Menu → Open Source…**, then **Build + Test…**. Popup HTML/CSS/YAML uses the canonical Code workflow; the Visual Designer does not edit popup pages. Popup output is still experimental and software-verified only, with no physical-player certification.
+
+## Project-to-menu stream sync and direct Layout editing (0.4.9)
+
+Replacing, deleting, or changing the language of audio/subtitle tracks in **Project** no longer locks out **Edit Visual…**. `load_design` accepts stale stream/chapter references when reopening an existing visual source while `save_design` keeps strict validation before exporting. Upon opening or resuming, `VisualMenuDocument.reconcileStreams` refreshes default `Audio · LANG` / `Subtitle · LANG` labels and film summary counts, surfaces broken or unlinked stream targets in a banner, and offers a one-click undoable **Sync Track Pages** action to rebuild `tracks-*` buttons. **Script Menu** also compares `target-catalog.json` against the current project summary and `builtForProject` to flag stale sources or compiled previews.
+
+The node-wiring **Connections** canvas (`VisualMenuGraphView`) has been removed from step 3 of the Visual Menu Designer. Step 3 now opens directly into the **Layout** canvas + inspector, where button targets are edited in **On activate** (scoped to the page's film context) with **Design Destination Page**, **Create Linked Page…**, and **Disc Playback…**. Legacy `visual-design.json` files and saved drafts containing `node_positions` remain compatible.

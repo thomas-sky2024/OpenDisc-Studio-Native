@@ -31,20 +31,16 @@ struct VisualMenuDesigner: View {
     let project: URL
     let source: URL?
     var initialSession: VisualMenuSession? = nil
-    var initialWorkspace = "connections"
     var initialRecovery: VisualDraft? = nil
     var draftStore: VisualDraftStore? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var step = 0
-    @State private var workspace = "connections"
-    @State private var graphZoom = 0.65
-    @State private var showUnusedAssets = false
-    @State private var graphTarget: String?
     @State private var preset = "cinema"
     @State private var theme = "macos-dark"
     @State private var document: VisualMenuDocument?
     @State private var targets: [VisualMenuSession.Target] = []
     @State private var addedFilmIDs: [String] = []
+    @State private var streamSyncReport: VisualMenuDocument.StreamSyncReport?
     @State private var pageID = "main"
     @State private var elementID: String?
     @State private var selectedIDs: Set<String> = []
@@ -78,7 +74,7 @@ struct VisualMenuDesigner: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Visual Menu Designer").font(.title2.weight(.semibold))
-                    Text(["1 · Choose a layout", "2 · Review pages & playback", "3 · Connect & design"][step]).foregroundStyle(.secondary)
+                    Text(["1 · Choose a layout", "2 · Review pages & playback", "3 · Design & link"][step]).foregroundStyle(.secondary)
                     if recoveryStore != nil {
                         Text(draftSaving ? "Saving design draft…" : draftProtected ? (savedAt.map { "Draft saved · "+$0.formatted(date:.omitted,time:.standard) } ?? "Source loaded · edits will autosave") : "Draft not saved yet")
                             .font(.caption).foregroundStyle(draftProtected ? Color.secondary : Color.orange)
@@ -89,12 +85,6 @@ struct VisualMenuDesigner: View {
                     Button("Undo") { restore(redo: false) }.disabled(!history.canUndo || pending)
                     Button("Redo") { restore(redo: true) }.disabled(!history.canRedo || pending)
                 }
-                if step == 2 {
-                    Picker("Workspace", selection: $workspace) {
-                        Label("Connections",systemImage:"point.3.connected.trianglepath.dotted").tag("connections")
-                        Label("Layout",systemImage:"rectangle.and.pencil.and.ellipsis").tag("layout")
-                    }.pickerStyle(.segmented).frame(width:260)
-                }
                 Text("HDMV · 1920 × 1080").font(.caption).foregroundStyle(.secondary)
             }
             Divider()
@@ -102,12 +92,37 @@ struct VisualMenuDesigner: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 4) {
                         Label("\(addedFilmIDs.count) new films added to playback order", systemImage: "film.stack")
-                        Text("Connect new films to menu buttons in Connections, then Export Source before building.")
+                        Text("Link new films to menu buttons in the inspector (On activate), then Export Source before building.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Button("Review Film Order") { step = 1 }
                 }
+            }
+            if let sync = streamSyncReport, sync.needsAttention {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label(streamSyncBannerTitle(sync), systemImage: "waveform.badge.exclamationmark")
+                            .foregroundStyle(sync.brokenButtons > 0 ? Color.orange : Color.primary)
+                        Text("Review button actions in the inspector (On activate) or sync track pages automatically, then Export Source before building.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Sync Track Pages") {
+                        guard var updated = document else { return }
+                        updated.syncTrackPages(from: targets)
+                        streamSyncReport = updated.streamSyncReport(with: targets)
+                        document = updated
+                        if !pageID.hasPrefix("tracks-"), let firstTracks = updated.pages.first(where: { $0.id.hasPrefix("tracks-") }) {
+                            pageID = firstTracks.id
+                            setSelection([])
+                        }
+                        step = 2
+                    }
+                    if step != 2 {
+                        Button("Review in Design") { step = 2 }
+                    }
+                }.padding(8).background(.quaternary)
             }
             Group {
                 if !recoveryChecked && !pending && error != nil { recoveryOpeningPanel }
@@ -115,7 +130,6 @@ struct VisualMenuDesigner: View {
                 else if source != nil && document == nil { sourceOpeningPanel }
                 else if step == 0 { layoutStep }
                 else if step == 1 { structureStep }
-                else if workspace == "connections" { connectionStep }
                 else { designStep }
             }.frame(maxWidth: .infinity, maxHeight: .infinity).disabled(pending)
             if let error { Text(error).font(.callout).foregroundStyle(.red).textSelection(.enabled).lineLimit(4) }
@@ -139,12 +153,14 @@ struct VisualMenuDesigner: View {
         }.padding(24).frame(width: 1140, height: 720)
             .task {
                 VisualMenuFonts.register(root: studio.root)
-                workspace = initialWorkspace
                 if let initialSession {
-                    document = initialSession.document; targets = initialSession.targets
-                    preset = initialSession.document.preset; theme = initialSession.document.theme ?? "cinema"
-                    pageID = initialSession.document.main
-                    let firstBtn = initialSession.document.pages.first(where: { $0.id == pageID })?.elements.first(where: { $0.kind == "button" })?.id
+                    var updated = initialSession.document
+                    let syncReport = updated.reconcileStreams(with: initialSession.targets, films: studio.summary?.films)
+                    document = updated; targets = initialSession.targets
+                    streamSyncReport = syncReport
+                    preset = updated.preset; theme = updated.theme ?? "cinema"
+                    pageID = updated.main
+                    let firstBtn = updated.pages.first(where: { $0.id == pageID })?.elements.first(where: { $0.kind == "button" })?.id
                     setSelection(firstBtn.map { [$0] } ?? [], primary: firstBtn)
                     if source != nil { baselineDocument = initialSession.document }
                     step = 2
@@ -177,6 +193,7 @@ struct VisualMenuDesigner: View {
                 history.record(from: old, to: new)
                 if let new, !new.pages.contains(where: { $0.id == pageID }) { pageID = new.main }
                 guard let new else { return }
+                if !targets.isEmpty { streamSyncReport = new.streamSyncReport(with: targets) }
                 studio.visualSourceNeedsExport = needsExport;studio.visualDraftOrigin = source
                 guard recoveryChecked,recoveryCandidate == nil else { return }
                 if storedDocumentChange == new { storedDocumentChange = nil;return }
@@ -184,6 +201,16 @@ struct VisualMenuDesigner: View {
                 editGeneration += 1
                 scheduleAutosave(new,generation:editGeneration)
             }
+    }
+
+    private func streamSyncBannerTitle(_ sync: VisualMenuDocument.StreamSyncReport) -> String {
+        if sync.brokenButtons > 0 && sync.newStreamTargets > 0 {
+            return "\(sync.brokenButtons) broken links · \(sync.newStreamTargets) unlinked audio/subtitle tracks"
+        }
+        if sync.brokenButtons > 0 {
+            return "\(sync.brokenButtons) menu buttons point to deleted or replaced tracks/chapters"
+        }
+        return "\(sync.newStreamTargets) new audio/subtitle tracks in project are not linked to menu buttons"
     }
 
     private let themeNames = ["macos-light":"macOS Light", "macos-dark":"macOS Dark", "soft-frost":"Soft Frost", "warm":"Warm", "cinema":"Cinema"]
@@ -296,7 +323,7 @@ struct VisualMenuDesigner: View {
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("PAGES").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    List(document.pages, selection: Binding<String?>(get: { pageID }, set: { if let value = $0 { pageID = value; setSelection([]); graphTarget = nil } })) { page in Text(page.name).lineLimit(2).tag(page.id) }.scrollIndicators(.visible)
+                    List(document.pages, selection: Binding<String?>(get: { pageID }, set: { if let value = $0 { pageID = value; setSelection([]) } })) { page in Text(page.name).lineLimit(2).tag(page.id) }.scrollIndicators(.visible)
                     HStack {
                         Button { addPage() } label: { Label("Page", systemImage: "plus") }
                         Button(role: .destructive) { deletePage() } label: { Image(systemName: "trash") }.disabled(pageID == document.main)
@@ -319,6 +346,7 @@ struct VisualMenuDesigner: View {
                             Button("Add Button") { addElement(kind: "button") }
                             Button("Add Text") { addElement(kind: "text") }
                             Toggle("Guides", isOn: $guides).toggleStyle(.checkbox)
+                            Button("Disc Playback…") { step = 1 }
                             Spacer()
                             Picker("Style", selection: $theme) {
                                 ForEach(["macos-light","macos-dark","soft-frost","warm","cinema"], id: \.self) { Text(themeNames[$0]!).tag($0) }
@@ -363,92 +391,11 @@ struct VisualMenuDesigner: View {
         }
     }
 
-    @ViewBuilder private var connectionStep: some View {
-        if let document {
-            let graph = VisualMenuGraph(document:document,targets:targets,includeUnusedAssets:showUnusedAssets)
-            HStack(alignment:.top,spacing:16) {
-                VStack(alignment:.leading,spacing:10) {
-                    HStack {
-                        Button("Add Page") { addPage() }.disabled(graphTarget != nil)
-                        Button("Disc Playback…") { step = 1 }
-                        Button("Auto Arrange") { self.document?.node_positions = nil }.disabled(document.node_positions == nil)
-                        Menu("Jump to…") {
-                            Section("Pages") {
-                                ForEach(document.pages) { page in
-                                    Button(page.name) { pageID = page.id; setSelection([]); graphTarget = nil }
-                                }
-                            }
-                            let assetNodes = graph.nodes.filter { $0.kind != "page" }
-                            if !assetNodes.isEmpty {
-                                Section("Films & Assets") {
-                                    ForEach(assetNodes) { node in
-                                        Button(node.title) { graphTarget = node.id; setSelection([]) }
-                                    }
-                                }
-                            }
-                        }.frame(width: 110)
-                        Spacer()
-                        Button("Fit") {
-                            graphZoom = min(1.0, max(0.2, min(740.0 / graph.size.width, 460.0 / graph.size.height)))
-                        }
-                        Text("\(Int(graphZoom*100))%").font(.caption.monospacedDigit()).frame(width:38)
-                        Slider(value:$graphZoom,in:0.15...1.5).frame(width:100).accessibilityLabel("Graph zoom")
-                    }
-                    Toggle("Show unused chapters & tracks",isOn:$showUnusedAssets).toggleStyle(.checkbox).font(.caption)
-                    VisualMenuGraphView(graph:graph,zoom:graphZoom,selectedNode:graphTarget ?? "menu:"+pageID,selectedPort:elementID,
-                        select: { node,port in
-                            NSApp.keyWindow?.makeFirstResponder(nil)
-                            if node.hasPrefix("menu:") { pageID=String(node.dropFirst(5));setSelection(port.map { [$0] } ?? [], primary: port);graphTarget=nil }
-                            else { graphTarget=node;setSelection([]) }
-                            error=nil
-                        },openPage: { page in pageID=page;setSelection([]);graphTarget=nil;workspace="layout" },
-                        connect: { source,port,target in connect(page:String(source.dropFirst(5)),element:port,to:target) },
-                        move: { node,x,y in
-                            if self.document?.node_positions == nil { self.document?.node_positions = [:] }
-                            self.document?.node_positions?[node] = [x,y]
-                        },beginMove: { if let current=self.document { history.beginDrag(current) } },
-                        endMove: { if let current=self.document { history.endDrag(current) } })
-                    HStack(spacing:16) {
-                        Label("Activate",systemImage:"arrow.right").foregroundStyle(Color.accentColor)
-                        Label("Film ends",systemImage:"arrow.turn.down.right").foregroundStyle(.green)
-                        Label("Belongs to",systemImage:"line.diagonal").foregroundStyle(.secondary)
-                        Spacer();Text("\(graph.nodes.count) nodes").foregroundStyle(.secondary)
-                    }.font(.caption)
-                    Text("Drag a button’s output dot to a destination node. Drag headers to arrange; double-click a page to design it. Green/dotted relationships are derived from playback and film assets.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }.frame(maxWidth:.infinity,maxHeight:.infinity)
-                ScrollView {
-                    VStack(alignment:.leading,spacing:16) {
-                        if let target=graphTarget,let node=graph.nodes.first(where: { $0.id == target }) {
-                            Text(node.kind.capitalized).font(.headline)
-                            Text(node.title).textSelection(.enabled)
-                            Text(node.id).font(.caption.monospaced()).textSelection(.enabled).foregroundStyle(.secondary)
-                            Text(node.kind == "title" ? "Film end connections follow Disc Playback and film order. Chapters and tracks belong to this film." : "This is an input asset. Connect a page button to it; edit chapters and tracks in the Project workspace.").font(.callout).foregroundStyle(.secondary)
-                            if node.kind == "title" { Button("Disc Playback…") { step=1 } }
-                        } else if let pi=pageIndex {
-                            Button("Design Page Layout") { workspace="layout" }
-                            if let ei=elementIndex {
-                                Picker("State",selection:$previewState) {
-                                    Text("Normal").tag("normal");Text("Selected").tag("selected");Text("Activated").tag("activated")
-                                }
-                                elementProperties(page:pi,element:ei)
-                            } else {
-                                Text("Select a button row to edit its label, style or destination.").font(.callout).foregroundStyle(.secondary)
-                            }
-                            pageProperties(pi)
-                            Button("Delete Page",role:.destructive) { deletePage() }.disabled(pageID == document.main)
-                        }
-                    }.padding(.trailing,8)
-                }.frame(width:260).scrollIndicators(.visible)
-            }
-        }
-    }
-
     private func connect(page:String,element:String,to target:String) {
         guard var next=document else { return }
         do {
             try next.connect(page:page,element:element,to:target,targets:targets)
-            document=next;pageID=page;elementID=element;graphTarget=nil;error=nil
+            document=next;pageID=page;elementID=element;error=nil
         } catch { self.error=error.localizedDescription }
     }
 
@@ -525,7 +472,7 @@ struct VisualMenuDesigner: View {
                 }.disabled(item.role == "sequence")
                 if item.action.hasPrefix("menu:") {
                     Button("Design Destination Page") {
-                        pageID = String(item.action.dropFirst(5)); setSelection([]); graphTarget = nil
+                        pageID = String(item.action.dropFirst(5)); setSelection([])
                     }.disabled(item.action == "menu:"+pageID)
                 }
                 Button("Create Linked Page…") { addPage(fromSelection: true) }
@@ -672,7 +619,7 @@ struct VisualMenuDesigner: View {
             guard var link = newElement(kind: "button", action: "menu:"+id, box: freeBox(on: document!.pages[pi])!) else { return }
             link.label = "New Page"; document?.pages[pi].elements.append(link)
         }
-        document?.pages.append(page); pageID = id; setSelection([]); graphTarget = nil; error = nil
+        document?.pages.append(page); pageID = id; setSelection([]); error = nil
     }
 
     private func deletePage() {
@@ -680,7 +627,7 @@ struct VisualMenuDesigner: View {
         if document.pages.flatMap(\.elements).contains(where: { $0.action == "menu:"+pageID }) {
             error = "Change or remove the buttons linking to this page before deleting it."; return
         }
-        self.document?.pages.removeAll { $0.id == pageID }; self.document?.node_positions?.removeValue(forKey:"menu:"+pageID); pageID = document.main; setSelection([]); graphTarget = nil
+        self.document?.pages.removeAll { $0.id == pageID }; self.document?.node_positions?.removeValue(forKey:"menu:"+pageID); pageID = document.main; setSelection([])
     }
 
     private func moveFilm(_ index: Int, by delta: Int) {
@@ -708,7 +655,7 @@ struct VisualMenuDesigner: View {
         let validIDs = Set(previous.pages.first(where: { $0.id == pageID })?.elements.map(\.id) ?? [])
         let kept = selectedIDs.intersection(validIDs)
         setSelection(kept, primary: elementID.flatMap { kept.contains($0) ? $0 : nil })
-        graphTarget = nil; error = nil
+        error = nil
     }
 
     private func load(nextStep: Int? = nil) async {
@@ -729,9 +676,10 @@ struct VisualMenuDesigner: View {
             if openingSource { baselineDocument = session.document }
             var updated = session.document
             let added = try updated.includeNewFilms(from: session.targets)
+            let syncReport = updated.reconcileStreams(with: session.targets, films: studio.summary?.films)
             document = updated; targets = session.targets
             addedFilmIDs = added
-            if !added.isEmpty { showUnusedAssets = true }
+            streamSyncReport = syncReport
             if !sameLayout || !session.document.pages.contains(where: { $0.id == pageID }) {
                 pageID = session.document.main; setSelection([])
             }
@@ -810,7 +758,7 @@ struct VisualMenuDesigner: View {
         error=nil
         storedDocumentChange=draft.document
         document=draft.document;preset=draft.document.preset;theme=draft.document.theme ?? "cinema"
-        pageID=draft.document.main;elementID=nil;step=2;workspace="layout"
+        pageID=draft.document.main;elementID=nil;step=2
         editGeneration += 1;savedGeneration=editGeneration;savedAt=draft.updated;lastSavedDraft=draft
         recoveryCandidate=nil;studio.visualSourceNeedsExport=true;studio.visualDraftOrigin=source
         if draft.project != project.standardizedFileURL.path || draft.source != source?.standardizedFileURL.path {
@@ -823,10 +771,10 @@ struct VisualMenuDesigner: View {
                 targets=try JSONDecoder().decode([VisualMenuSession.Target].self,from:Data(result.output.utf8))
                 var updated=draft.document
                 let added=try updated.includeNewFilms(from:targets)
-                if !added.isEmpty {
-                    addedFilmIDs=added;showUnusedAssets=true
-                    document=updated;step=1
-                }
+                let syncReport=updated.reconcileStreams(with:targets,films:studio.summary?.films)
+                streamSyncReport=syncReport
+                if !added.isEmpty { addedFilmIDs=added;step=1 }
+                if updated != draft.document { document=updated }
             } catch { self.error="Draft restored. Project targets could not be refreshed: "+error.localizedDescription }
         }
     }

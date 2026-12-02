@@ -152,7 +152,7 @@ def seed(project, preset='cinema', theme='macos-dark'):
     return result
 
 
-def validate(data,project,draft=False,allow_added_films=False):
+def validate(data,project,draft=False,allow_added_films=False,allow_stale_targets=False):
     if not isinstance(data,dict) or len(json.dumps(data))>512000:raise ValueError('Visual design is invalid or too large')
     if data.get('format')!='opendisc-script-design':raise ValueError('Unsupported visual source format')
     if data.get('version')!=1:raise ValueError('Unsupported visual design version')
@@ -175,7 +175,8 @@ def validate(data,project,draft=False,allow_added_films=False):
     positions=data.get('node_positions',{})
     if not isinstance(positions,dict) or len(positions)>1000:raise ValueError('Invalid node positions')
     for key,point in positions.items():
-        if key not in allowed or not isinstance(point,list) or len(point)!=2 or any(type(v) is not int or not 0<=v<=50000 for v in point):raise ValueError('Invalid node position or target')
+        is_stale_stream = allow_stale_targets and isinstance(key,str) and key.split(':',1)[0] in ('chapter','audio','subtitle')
+        if (key not in allowed and not is_stale_stream) or not isinstance(point,list) or len(point)!=2 or any(type(v) is not int or not 0<=v<=50000 for v in point):raise ValueError('Invalid node position or target')
     graph={p:set() for p in page_ids}
     def color(value):
         if not isinstance(value,str) or not COLOR.fullmatch(value):raise ValueError('Use #RRGGBB colors')
@@ -212,7 +213,8 @@ def validate(data,project,draft=False,allow_added_films=False):
                 for key in ('fill','text','border'):color(style.get(key))
                 integer(style.get('opacity'),0,100)
             if item['kind']=='button':
-                if not draft and item.get('action') not in allowed:raise ValueError('Unknown page/title/chapter/stream target: '+str(item.get('action')))
+                action_kind = str(item.get('action','')).split(':',1)[0]
+                if not draft and item.get('action') not in allowed and not (allow_stale_targets and action_kind in ('chapter','audio','subtitle')):raise ValueError('Unknown page/title/chapter/stream target: '+str(item.get('action')))
                 if not draft and item['action'].split(':')[0] in ('audio','subtitle') and page.get('film_id')!=item['action'].split(':')[1]:raise ValueError('Audio/subtitle choices must belong to this page’s film context')
                 if item['action'].startswith('menu:') and item['action'][5:] in graph:graph[page['id']].add(item['action'][5:])
                 if not draft and any(x<a+c and a<x+w and y<b+d and b<y+h for a,b,c,d in buttons):raise ValueError('Buttons overlap on '+page['name'])
@@ -326,8 +328,9 @@ def load_design(project,source):
         if not path.is_relative_to(root) or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=digest:
             raise ValueError('Source changed in Code mode. Keep editing the HTML/CSS or create a new visual source; automatic HTML import is not supported.')
     # The editor needs to open the saved layout before it can append newly
-    # imported films. Saving/exporting still requires the full current order.
-    data=json.loads((root/'visual-design.json').read_text());validate(data,project,allow_added_films=True)
+    # imported films or reconcile modified audio/subtitle/chapter tracks.
+    # Saving/exporting still enforces the complete, valid target set.
+    data=json.loads((root/'visual-design.json').read_text());validate(data,project,allow_added_films=True,allow_stale_targets=True)
     for page in data['pages']:
         if page['image']:page['image']=str((root/page['image']).resolve())
     return data
